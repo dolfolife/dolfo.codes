@@ -1,0 +1,24 @@
+sequenceDiagram
+    title Home Lab preparation and review
+    actor H as Human
+    participant L as Home Lab
+    participant C as Captured context
+    participant W as Isolated checkout
+    participant A as Coding agent
+    participant V as Independent checks
+    H->>L: Objective and optional attachments
+    L->>C: Capture paths and verify integrity
+    L->>W: Prepare committed-source snapshot
+    L->>A: Dispatch bounded work
+    A->>W: Prepare change
+    W->>V: Patch and checks
+    V-->>L: Independent evidence and agent reports
+    L-->>H: Patch and evidence for review
+    alt Request rework
+        H->>L: Request revision
+        L->>A: Return to preparation
+    else Accept
+        H->>L: Accept prepared result
+        L->>L: Record review decision
+    end
+    Note over H,L: Merge, deployment and publication are separate future or externally approved actions
