@@ -2,6 +2,8 @@
 
 Personal blog built with [Hugo](https://gohugo.io/) using the [PaperMod](https://github.com/adityatelange/hugo-PaperMod) theme.
 
+For architecture, task guidance, and safety boundaries, see the [engineering guide](docs/engineering.md). The [AI-readiness assessment](docs/ai-readiness.md) records current validation limits.
+
 ## Prerequisites
 
 - [Hugo](https://gohugo.io/installation/) v0.112.4 or later (Extended version recommended)
@@ -25,13 +27,7 @@ If you've already cloned the repository without the `--recursive` flag, initiali
 git submodule update --init --recursive
 ```
 
-**Important:** Ensure the theme is on the `master` branch for best compatibility:
-
-```bash
-cd themes/papermod
-git checkout master
-cd ../..
-```
+Keep the submodule at the commit recorded by the parent repository. Changing its revision is a separate dependency update.
 
 ### Running Locally
 
@@ -57,52 +53,15 @@ The generated files will be in the `public/` directory.
 
 ## Troubleshooting
 
-### Subresource Integrity (SRI) Error
+### Missing theme or layouts
 
-If you encounter an error like:
-```
-Failed to find a valid digest in the 'integrity' attribute for resource
-```
+Run `git submodule status`: a leading `-` means the pinned theme is not initialized. Initialize it as described above when network access is permitted. A successful Hugo exit alone does not guarantee a usable site: missing layouts can result in warnings and incomplete output.
 
-This typically happens when cached files have mismatched integrity hashes. To fix:
+For stale local output, build into a fresh temporary directory with `scripts/validate-site.sh`. Avoid deleting `public/`: its generated files are tracked in this repository.
 
-```bash
-# Remove generated files and cached assets
-rm -rf public/
-rm -rf resources/_gen/
+### Validation
 
-# Ensure the theme submodule is properly initialized
-git submodule update --init --recursive
-
-# Make sure the theme is on master branch (compatible with Hugo 0.151+)
-cd themes/papermod
-git checkout master
-cd ../..
-
-# Start the server again
-hugo serve
-```
-
-### Theme Not Found Error
-
-If Hugo can't find the theme, make sure the submodule is initialized:
-
-```bash
-git submodule update --init --recursive
-```
-
-### Layout Warnings or Template Errors
-
-If you see warnings about missing layouts or template errors, ensure the theme is on the `master` branch:
-
-```bash
-cd themes/papermod
-git checkout master
-cd ../..
-hugo serve
-```
-
-The theme's tagged versions (v7.0, v8.0) may have compatibility issues with newer Hugo versions. The `master` branch is the most stable.
+Run `scripts/validate-site.sh` with Hugo and the pinned PaperMod submodule installed. It builds to a temporary directory, checks key generated pages, and removes that temporary directory. It does not publish or modify `public/`. Hugo warnings and missing prerequisites should be investigated; the checks are smoke tests, not a substitute for reviewing the rendered site.
 
 ## Project Structure
 
@@ -114,8 +73,8 @@ The theme's tagged versions (v7.0, v8.0) may have compatibility issues with newe
 ├── static/           # Static assets (images, etc.)
 ├── themes/           # Hugo themes (git submodule)
 │   └── papermod/     # PaperMod theme
-├── public/           # Generated site (git ignored)
-├── resources/        # Hugo cache (git ignored)
+├── public/           # Generated site (tracked)
+├── scripts/          # Local validation
 ├── hugo.yaml         # Hugo configuration
 └── CNAME             # Custom domain configuration
 ```
@@ -140,7 +99,7 @@ Posts are stored in `content/posts/` and use markdown format with YAML frontmatt
 
 ## Deployment
 
-This site is configured to deploy to GitHub Pages (indicated by the CNAME file). The `public/` directory contains the built site.
+The existing GitHub Actions workflows build and deploy to Vercel on pushes to `develop` (preview) and `main` (production). They use Hugo 0.101.0, which differs from the prerequisite above; compatibility needs verification. `CNAME` exists, but does not establish the current hosting arrangement. Deployment requires secrets and is outside local validation. The tracked `public/` directory contains generated output.
 
 ## License
 
