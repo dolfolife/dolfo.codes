@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="510" viewBox="0 0 600 510" role="img" aria-labelledby="title desc">
+<title id="title">One editorial attempt</title>
+<desc id="desc">The host supplies context to a new microVM and checks output. Temporal manages waits and retries. Application records stay outside the VM.</desc>
+<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#12665e"/></marker></defs>
+<rect width="600" height="510" rx="18" fill="#f5f4ed"/>
+<g font-family="Arial, sans-serif" text-anchor="middle" fill="#143448">
+<text x="300" y="39" font-size="27" font-weight="700" fill="#143448">One editorial attempt</text>
+<rect x="18" y="60" width="564" height="302" rx="11" fill="#e1e9ee"/>
+<text x="300" y="93" font-size="23" font-weight="700" fill="#143448">Home Lab  /  host worker</text>
+<rect x="36" y="116" width="232" height="82" rx="11" fill="white"/>
+<text x="152" y="149" font-size="21" font-weight="700" fill="#143448">Context snapshot</text>
+<text x="152" y="178" font-size="20" font-weight="400" fill="#143448">Read only</text>
+<rect x="332" y="116" width="232" height="82" rx="11" fill="white"/>
+<text x="448" y="149" font-size="21" font-weight="700" fill="#143448">Returned files</text>
+<text x="448" y="178" font-size="20" font-weight="400" fill="#143448">Check, then hand off</text>
+<rect x="36" y="248" width="528" height="96" rx="11" fill="#143448"/>
+<text x="300" y="284" font-size="23" font-weight="700" fill="white">Docker Sandboxes  /  fresh microVM</text>
+<text x="300" y="318" font-size="20" font-weight="400" fill="white">Codex writes to a dedicated output directory</text>
+<path d="M152 198L152 248" stroke="#12665e" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M448 248L448 198" stroke="#12665e" stroke-width="3" marker-end="url(#tip)"/>
+<rect x="18" y="378" width="564" height="112" rx="11" fill="#d5eee8"/>
+<text x="300" y="411" font-size="22" font-weight="700" fill="#143448">Temporal coordinates waits and retries</text>
+<text x="300" y="442" font-size="20" font-weight="400" fill="#143448">Workflow history in PostgreSQL</text>
+<text x="300" y="471" font-size="20" font-weight="400" fill="#143448">Home Lab records in SQLite and local files</text>
+</g></svg>

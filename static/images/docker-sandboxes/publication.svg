@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="714" viewBox="0 0 600 714" role="img" aria-labelledby="title desc">
+<title id="title">Proposed editorial sequence</title>
+<desc id="desc">Owner review precedes release. Only verification of the published article allows the manager to prepare final social drafts.</desc>
+<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#12665e"/></marker></defs>
+<rect width="600" height="714" rx="18" fill="#f5f4ed"/>
+<g font-family="Arial, sans-serif" text-anchor="middle" fill="#143448">
+<text x="300" y="40" font-size="26" font-weight="700" fill="#143448">Proposed editorial sequence</text>
+<rect x="9" y="62" width="138" height="48" rx="11" fill="#143448"/>
+<text x="78" y="94" font-size="21" font-weight="700" fill="white">Owner</text>
+<path d="M78 110V445" stroke="#688592" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="231" y="62" width="138" height="48" rx="11" fill="#143448"/>
+<text x="300" y="94" font-size="21" font-weight="700" fill="white">Home Lab</text>
+<path d="M300 110V445" stroke="#688592" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="453" y="62" width="138" height="48" rx="11" fill="#143448"/>
+<text x="522" y="94" font-size="21" font-weight="700" fill="white">Developer</text>
+<path d="M522 110V445" stroke="#688592" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="189" y="147" font-size="20" font-weight="400" fill="#143448">Choose topic</text>
+<path d="M78 160L300 160" stroke="#12665e" stroke-width="3" marker-end="url(#tip)"/>
+<text x="411" y="213" font-size="20" font-weight="400" fill="#143448">Open case</text>
+<path d="M300 226L522 226" stroke="#12665e" stroke-width="3" marker-end="url(#tip)"/>
+<text x="411" y="279" font-size="20" font-weight="400" fill="#143448">Return files</text>
+<path d="M522 292L300 292" stroke="#12665e" stroke-width="3" marker-end="url(#tip)"/>
+<text x="189" y="345" font-size="20" font-weight="400" fill="#143448">Request review</text>
+<path d="M300 358L78 358" stroke="#12665e" stroke-width="3" marker-end="url(#tip)"/>
+<text x="189" y="411" font-size="20" font-weight="400" fill="#143448">Approve release</text>
+<path d="M78 424L300 424" stroke="#12665e" stroke-width="3" marker-end="url(#tip)"/>
+<rect x="24" y="446" width="552" height="94" rx="11" fill="#ffe2b7"/>
+<text x="300" y="482" font-size="23" font-weight="700" fill="#143448">Wait for publication</text>
+<text x="300" y="516" font-size="20" font-weight="400" fill="#143448">Can Home Lab verify the approved article online?</text>
+<path d="M300 540L300 594" stroke="#12665e" stroke-width="3" marker-end="url(#tip)"/>
+<text x="386" y="574" font-size="20" font-weight="700" fill="#143448">Only if yes</text>
+<rect x="24" y="596" width="552" height="94" rx="11" fill="#d5eee8"/>
+<text x="300" y="633" font-size="22" font-weight="700" fill="#143448">Manager drafts from the live page</text>
+<text x="300" y="666" font-size="20" font-weight="400" fill="#143448">I review the social copy</text>
+</g></svg>
