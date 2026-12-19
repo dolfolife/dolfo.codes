@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="730" viewBox="0 0 720 730" role="img" aria-labelledby="title detail">
+  <title id="title">One article, from topic selection to social drafts</title>
+  <desc id="detail">I select an idea, review the developer’s proposed article, then check the published page. Only then does the social manager prepare drafts for me. Posting is a separate choice.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 6 3 0 6" fill="none" stroke="#246149" stroke-width="1.25"/></marker>
+  </defs>
+  <rect width="720" height="730" rx="24" fill="#f7f6ef"/>
+  <g transform="translate(30 20) scale(.5)">
+  <g fill="#06472e" fill-rule="evenodd">
+    <path d="M64 5a15 15 0 1 1 0 30 15 15 0 1 1 0-30Zm0 17a3.3 3.8 0 1 1 0 7.6 3.3 3.8 0 1 1 0-7.6Z"/>
+    <path id="voice" d="M29 14a15 15 0 1 1 0 30 15 15 0 1 1 0-30Zm3 17a3.3 3.8 0 1 1 0 7.6 3.3 3.8 0 1 1 0-7.6Z"/>
+    <use href="#voice" transform="translate(128) scale(-1 1)"/>
+    <path d="M64 38q16 0 22 13 6-5 14-5c15 0 24 11 24 23q0 11-11 16l-12 30H83L64 98l-19 17H27L15 85Q4 80 4 69c0-12 9-23 24-23q8 0 14 5 6-13 22-13Z
+      M15 53l26 9 7 39-6 8H31L19 80h4a3 3 0 0 0 0-6h-6v-2h5a3 3 0 0 0 0-6h-3Z
+      M113 53l-26 9-7 39 6 8h11l12-29h-4a3 3 0 0 1 0-6h6v-2h-5a3 3 0 0 1 0-6h3Z
+      M45 62l19-8 19 8-7 36-12-10-12 10Z"/>
+  </g>
+  <path fill="none" stroke="#dc900a" stroke-width="5.6" d="m54 71 7 7 14-14"/>
+  </g>
+  <g font-family="system-ui, sans-serif" fill="#173629">
+    <text x="114" y="60" font-size="33" font-weight="680" letter-spacing="-1">One article, one Case</text>
+    <g text-anchor="middle" font-size="24" font-weight="600">
+      <rect x="30" y="110" width="104" height="56" rx="15" fill="#dcefaf"/>
+      <text x="82" y="147">Me</text>
+      <rect x="211" y="110" width="173" height="56" rx="15" fill="#06472e"/>
+      <text x="297" y="147" fill="white">Developer</text>
+      <rect x="449" y="110" width="242" height="56" rx="15" fill="#06472e"/>
+      <text x="570" y="147" fill="white">Social manager</text>
+    </g>
+    <path d="M82 166V624M297 166V424M570 166V624" stroke="#94a69a" stroke-dasharray="6 6" stroke-width="2"/>
+    <g fill="none" stroke="#246149" stroke-width="3" marker-end="url(#arrow)">
+      <path d="M82 236H291"/>
+      <path d="M297 323H88"/>
+      <path d="M82 513H564"/>
+      <path d="M570 604H88"/>
+    </g>
+    <g font-size="24" font-weight="550">
+      <text x="97" y="219">Select a topic</text>
+      <text x="97" y="307">Review the PR</text>
+      <rect x="30" y="370" width="660" height="78" rx="12" fill="#fae8c2"/>
+      <circle cx="82" cy="409" r="20" fill="#fffdf7"/>
+      <path d="m71 409 8 8 15-17" stroke="#784306" stroke-width="4" fill="none"/>
+      <text x="120" y="418" fill="#603812">Verify the article at its public URL</text>
+      <text x="97" y="496">Share the verified link</text>
+      <text x="97" y="587">Review X and LinkedIn drafts</text>
+    </g>
+    <rect x="30" y="648" width="660" height="58" rx="12" fill="#e1edd6"/>
+    <text x="360" y="686" text-anchor="middle" font-size="24" font-weight="600">Posting still needs my approval.</text>
+  </g>
+</svg>
