@@ -6,8 +6,8 @@ For architecture, task guidance, and safety boundaries, see the [engineering gui
 
 ## Prerequisites
 
-- [Hugo](https://gohugo.io/installation/) v0.112.4 or later (Extended version recommended)
-  - Tested with Hugo v0.151.0+extended
+- [Hugo Extended 0.147.9](https://github.com/gohugoio/hugo/releases/tag/v0.147.9) to reproduce PR validation
+- Python 3.9 or later for validation (standard library only)
 - Git
 
 ## Getting Started
@@ -61,7 +61,14 @@ For stale local output, build into a fresh temporary directory with `scripts/val
 
 ### Validation
 
-Run `scripts/validate-site.sh` with Hugo and the pinned PaperMod submodule installed. It builds to a temporary directory, checks key generated pages, and removes that temporary directory. It does not publish or modify `public/`. Hugo warnings and missing prerequisites should be investigated; the checks are smoke tests, not a substitute for reviewing the rendered site.
+Run the same checks as the read-only `validate-site` pull request job.
+
+```sh
+python3 -B scripts/test_check_generated.py
+sh scripts/validate-site.sh
+```
+
+The script checks the pinned PaperMod commit in Git checkouts and renders into a disposable directory. It checks the main pages, the title and body of each post listed by `hugo list published`, local image files, SVG structure, internal links and HTML anchors. Draft and scheduled articles follow Hugo’s production visibility rules. The check leaves `public/` alone and makes no requests to external link targets. Review the rendered content and images separately.
 
 ## Project Structure
 
@@ -99,7 +106,7 @@ Posts are stored in `content/posts/` and use markdown format with YAML frontmatt
 
 ## Deployment
 
-The existing GitHub Actions workflows build and deploy to Vercel on pushes to `develop` (preview) and `main` (production). They use Hugo 0.101.0, which differs from the prerequisite above; compatibility needs verification. `CNAME` exists, but does not establish the current hosting arrangement. Deployment requires secrets and is outside local validation. The tracked `public/` directory contains generated output.
+The separate preview and production workflows target Vercel on pushes to `develop` and `main`. Both still specify Hugo 0.101.0, which fails with the current theme. Their runner and build pins need independent review before relying on them for deployment. `CNAME` exists, but does not establish the current hosting arrangement. Deployment requires secrets and is outside local validation. The tracked `public/` directory contains generated output.
 
 ## License
 

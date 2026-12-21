@@ -1,0 +1,40 @@
+name: Validate site
+
+"on":
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the proposed site and pinned PaperMod revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install checksum-verified Hugo Extended
+        shell: bash
+        env:
+          HUGO_VERSION: '0.147.9'
+          HUGO_SHA256: cb077c25518c9263cd506baa2cec7016c41100b1ab4df1c93c110ff1718c98fc
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          archive="hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            -o "$archive" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/$archive"
+          echo "$HUGO_SHA256  $archive" | sha256sum -c -
+          mkdir hugo-bin
+          tar -xzf "$archive" -C hugo-bin hugo
+          echo "$RUNNER_TEMP/hugo-bin" >> "$GITHUB_PATH"
+
+      - name: Exercise the generated site checks
+        run: python3 -B scripts/test_check_generated.py
+
+      - name: Validate published posts, images and internal links
+        run: sh scripts/validate-site.sh
