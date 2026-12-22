@@ -96,3 +96,28 @@ Docker Sandboxes title, the Team Modes contents list, the mentoring table
 and WorkChoir code. Tab through the skip link and disclosure, follow a
 heading fragment, and compare copied text with the visible code. Repeat
 with clipboard permission denied, reduced motion and both system palettes.
+
+## Static payload budgets
+
+The [reproduction build](engineering.md#reproducing-release-checks) at
+2026-12-22T00:00:00Z produced the following uncompressed byte counts.
+Limits allow roughly 25% growth, rounded up for incremental changes.
+Individual limits catch a single large page or asset even when the
+collection stays under budget.
+
+| Public output | Measured bytes | Maximum bytes |
+| --- | ---: | ---: |
+| HTML across 36 pages | 168,852 | 220,000 |
+| Largest HTML page | 31,777 | 40,000 |
+| CSS | 5,110 | 6,500 |
+| JavaScript across both modules | 6,277 | 8,000 |
+| Search index at `/index.json` | 118,281 | 150,000 |
+| Media including icons | 609,984 | 770,000 |
+| Largest media file, `/favicon.svg` | 306,492 | 385,000 |
+| Entire public tree | 940,288 | 1,200,000 |
+
+The tree total counts each file once and includes feeds, catalogs and
+other formats. These sizes describe disk output. Browser transfer, cache
+behavior and user experience require separate measurements. Investigate
+growth by category and review new evidence before changing limits in
+`scripts/check_performance.ts`.
