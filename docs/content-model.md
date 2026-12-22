@@ -96,3 +96,23 @@ reference to a private, future or expired destination fails validation.
 Search is a utility page without topics or editorial relationships.
 Other pages, including About, participate in search and topic listings.
 Undated pages omit publication dates and sort last by stable ID.
+
+## Rehearsing an edit
+
+- For the example above, save `content/sample-note.md` and run
+  `deno task preview:draft sample-note`. Check `/posts/a-working-example/`.
+  Omit unknown dates. The draft is shown first for local review.
+- For a project revision, edit the existing record in a private local working
+  copy. Preserve the ID, slug and original publication date. Set the three
+  private draft fields from the example. Review lifecycle evidence separately
+  from the proposed wording and meaningful update date.
+- For a Lab draft, give the example a fresh ID and slug, set `type` to
+  `experiment` and record observed results separately from expectations.
+  Verify the entry at `/lab/{slug}/` and the limitations on its detail page.
+
+There is one source per ID. Changing a published record to draft removes it
+from the local public selection. Incoming public links and relationships
+must still resolve. If they would break, rehearse proposed text in a separate
+private example with a distinct ID and slug and leave the published record
+intact. Apply approved revisions to the original and discard the example
+before sharing. See [local review](publishing.md#local-draft-review).

@@ -4,7 +4,7 @@ import { ensure } from "../content/validate.ts";
 
 export const mirrorCatalog = "/knowledge/markdown.json";
 
-// Call only on the editorial subset returned by selectPublic.
+// Local review also renders a private draft. It never has a mirror.
 export function mirrorPath(entry: Entry) {
   return entry.status === "published" && entry.visibility === "public" &&
       entry.markdownApproved === true && entry.type !== "page"

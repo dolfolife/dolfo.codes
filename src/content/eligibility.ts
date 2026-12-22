@@ -1,5 +1,5 @@
 import { checkCollection } from "./collection.ts";
-import { publicAssets } from "./assets.ts";
+import { draftAssets, publicAssets } from "./assets.ts";
 import { ensure, instant } from "./validate.ts";
 import type { Entry } from "./types.ts";
 
@@ -27,4 +27,17 @@ export function selectDraft(entries: readonly Entry[], id: string) {
   );
   ensure(draft, "Expected a private draft");
   return { mode: "local-draft" as const, draft };
+}
+
+export async function selectPreview(
+  entries: readonly Entry[],
+  clock: Date,
+  id: string,
+) {
+  const { draft } = selectDraft(entries, id);
+  const published = await selectPublic(entries, clock);
+  const records = [draft, ...published.records];
+  checkCollection(records);
+  const media = await draftAssets(draft, records, published.assets);
+  return { draft, records, media, published };
 }

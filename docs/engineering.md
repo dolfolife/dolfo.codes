@@ -21,3 +21,26 @@ The scan includes untracked files in those trees. Compare against `git ls-files 
 ## Review
 
 Review source and asset changes against the [publishing rules](publishing.md). Check generated pages, image descriptions, keyboard use and external references separately. The offline checks do not request external URLs or run a browser. Keep the legacy snapshot and theme pin untouched. The manual release gates remain closed. Record sanitized reproduction steps and verification gaps without private data.
+
+## Draft isolation
+
+The public build and ordinary preview use `generate`. Only the build entry
+point writes a site and manifest. The separate `preview:draft` task grants
+loopback access at 127.0.0.1 port 8001 and no Deno write permission.
+`selectPreview` validates the public collection independently before checking
+the combined records. This prevents a draft from satisfying a missing public
+dependency. The shared renderer uses the combined set for reading, search
+and catalog review. Feeds and sitemap keep the public selection.
+
+The draft handler serves only the in-memory file map, checks host and origin,
+and sends no-store, no-referrer and noindex headers. SVG bytes pass through
+the Python build validator on stdin before serving. Treat Python and Pandoc
+as trusted subprocesses. No draft server runs in CI. The normal content tests
+include [in-memory preview scenarios](../tests/preview_test.ts) without network
+or Deno write grants. CI builds only public trees.
+
+For review, start with the [content model](content-model.md) and
+[publishing checklist](publishing.md). Trace source validation in
+`src/content/`, assembly in `src/build.ts`, presentation in `src/render/`
+and catalogs in `src/knowledge/`. Report changed paths, reproduction commands,
+observed results, unresolved evidence and any untested behavior.

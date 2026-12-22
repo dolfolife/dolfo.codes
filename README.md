@@ -1,6 +1,6 @@
 # dolfo.codes
 
-Dolfo’s personal website is generated offline from Markdown by strict TypeScript and Pandoc. This first replacement build covers Home, Writing, articles and Search. The historical Hugo configuration, pinned PaperMod revision and tracked `public/` snapshot remain available for rollback.
+Dolfo’s personal website is generated offline from Markdown by strict TypeScript and Pandoc. The same sources drive reading pages, Projects, Lab, Search and the public knowledge catalogs. The historical Hugo configuration, pinned PaperMod revision and tracked `public/` snapshot remain available for rollback.
 
 ## Local development
 
@@ -13,6 +13,14 @@ deno task preview
 ```
 
 Build prints a new directory under `.build/`. Open its `www/` tree for inspection. Keep the adjacent validation manifest private. Preview builds in memory and serves only public content at http://127.0.0.1:8000/. Restart after edits. Stop with Ctrl+C.
+
+### Review one private draft
+
+After creating the [sample draft](docs/content-model.md), run
+`deno task preview:draft sample-note`. Open http://127.0.0.1:8001/ directly and
+choose **View draft**. Substitute the stable ID for other drafts. This separate
+in-memory server includes eligible public entries. Use a trusted machine,
+never forward the port and stop with Ctrl+C. See the [review checklist](docs/publishing.md#local-draft-review).
 
 ## Validation
 
