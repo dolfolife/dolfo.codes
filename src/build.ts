@@ -14,8 +14,14 @@ import { connections } from "./render/reading.ts";
 import { createLayout } from "./render/layout.ts";
 import { projects } from "./render/projects.ts";
 import { lab } from "./render/lab.ts";
+import { compatibility, type RobotsPolicy } from "./render/compatibility.ts";
+import { sitemap } from "./render/feeds.ts";
 
-export async function generate(clock: Date, entries = loadCollection()) {
+export async function generate(
+  clock: Date,
+  entries = loadCollection(),
+  robots?: RobotsPolicy,
+) {
   const { records, assets } = await selectPublic(entries, clock);
   const page = records.find((e) => e.route === "/search/");
   const editorial = records.filter((e) => e !== page);
@@ -44,6 +50,9 @@ export async function generate(clock: Date, entries = loadCollection()) {
       typeof value === "string" ? new TextEncoder().encode(value) : value,
     );
   }
+  const legacy = compatibility(layout, posts, robots);
+  legacy.set("/sitemap.xml", sitemap(routes, editorial));
+  for (const [path, value] of legacy) write(path, value);
   const presentation = [
     "/assets/site.css",
     "/assets/reading.js",
@@ -93,6 +102,7 @@ export async function generate(clock: Date, entries = loadCollection()) {
     language: e.language,
     route: e.route,
     topics: e.topics,
+    tags: e.tags ?? [],
     publishedAt: e.publishedAt,
     updatedAt: e.updatedAt,
     author: e.author,
@@ -110,6 +120,7 @@ export async function generate(clock: Date, entries = loadCollection()) {
       utilities: [page.route],
       artifacts: [
         ...presentation,
+        ...[...legacy.keys()].filter((path) => !path.endsWith("/index.html")),
         ...mirrors,
         "/index.json",
         "/llms.txt",

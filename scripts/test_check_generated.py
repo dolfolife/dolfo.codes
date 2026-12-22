@@ -14,9 +14,9 @@ class GeneratedSiteTests(unittest.TestCase):
         route = "/posts/example/"
         self.manifest = {"resources": [{"route": route, "id": "example", "title": "Post", "language": "en", "topics": ["quality"],
                                         "publishedAt": "2026-01-01", "type": "article", "related": [], "author": "dolfo", "projects": []}],
-                         "generated": ["/agents/", "/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/"],
+                         "generated": ["/tags/", "/categories/", "/agents/", "/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/"],
                          "utilities": ["/search/"],
-                         "artifacts": ARTIFACTS.copy(),
+                         "artifacts": ARTIFACTS + ["/404.html", "/sitemap.xml", "/index.xml", "/posts/index.xml", "/tags/index.xml", "/categories/index.xml"],
                          "assets": ["/image.svg"]}
         (self.root / "assets").mkdir()
         for asset in ("assets/site.css", "assets/reading.js", "assets/search.js"):
@@ -33,7 +33,21 @@ class GeneratedSiteTests(unittest.TestCase):
         (self.root / "knowledge/projects.json").write_text('{"version":1,"projects":[]}')
         (self.root / "llms.txt").write_text("".join(f"- [Link]({ORIGIN}{link})\n"
             for link in ["/agents/", *CATALOGS, "/posts/", "/topics/"]))
-        for url in ("/agents/", "/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/", "/search/", route):
+        urls = [*self.manifest["generated"], "/search/", route]
+        self.sitemap = self.root / "sitemap.xml"
+        self.sitemap.write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(
+            f"<url><loc>{ORIGIN}{url}</loc>" + ("<lastmod>2026-01-01</lastmod>" if url == route else "") + "</url>"
+            for url in sorted(urls)) + "</urlset>")
+        for url in ("/", "/posts/", "/tags/", "/categories/"):
+            feed = self.root / url[1:] / "index.xml"
+            feed.parent.mkdir(exist_ok=True)
+            item = (f'<item><title>Post</title><link>{ORIGIN}{route}</link><guid isPermaLink="true">{ORIGIN}{route}</guid>'
+                    '<pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate></item>') if url in ("/", "/posts/") else ""
+            feed.write_text('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+                            f'<title>Feed</title><link>{ORIGIN}{url}</link><description>Posts</description>'
+                            f'<atom:link href="{ORIGIN}{url}index.xml" rel="self" type="application/rss+xml"/>'
+                            f'{item}</channel></rss>')
+        for url in urls:
             path = self.root / url[1:] / "index.html"
             path.parent.mkdir(parents=True, exist_ok=True)
             section = "/" if url == "/" else "/" + url.split("/")[1] + "/"
@@ -49,6 +63,7 @@ class GeneratedSiteTests(unittest.TestCase):
                 extra = "".join(f'<a href="{link}">Catalog</a>' for link in DISCOVERY)
             path.write_text(
                 '<html lang="en"><link rel="index" type="application/json" href="/knowledge/index.json">'
+                '<link rel="alternate" type="application/rss+xml" title="Writing" href="/index.xml">'
                 '<a href="/agents/">For Agents</a>'
                 f'<link rel="canonical" href="{ORIGIN}{url}"><link rel="stylesheet" href="/assets/site.css">'
                 f'<a href="#site:main">Skip</a><nav aria-label="Primary">{nav}</nav>'
@@ -58,6 +73,10 @@ class GeneratedSiteTests(unittest.TestCase):
                 '<a href="/#top">Home</a><a href="/posts/example/">Post</a>'
                 '<img alt="Diagram" src="/image.svg"></main>'
             )
+            if url in ("/tags/", "/categories/"):
+                path.write_text(path.read_text().replace('<a href="/posts/example/">Post</a>', ''))
+        (self.root / "404.html").write_text((self.root / "tags/index.html").read_text().replace(
+            f'<link rel="canonical" href="{ORIGIN}/tags/">', ''))
         self.search = self.root / "search/index.html"
         self.search.write_text(self.search.read_text() + '<script type="module" src="/assets/search.js"></script>')
         self.page = path
@@ -70,6 +89,18 @@ class GeneratedSiteTests(unittest.TestCase):
 
     def errors(self):
         return "\n".join(check_site(self.root, self.manifest))
+
+    def test_xml(self):
+        for old, new in (("2026-01-01", "2026-01-02"), ("/posts/example/", "/private/")):
+            raw = self.sitemap.read_text()
+            self.sitemap.write_text(raw.replace(old, new))
+            self.assertIn("invalid sitemap", self.errors())
+            self.sitemap.write_text(raw)
+        feed = self.root / "index.xml"
+        feed.write_text(feed.read_text().replace("/posts/example/", "/private/"))
+        self.assertIn("inconsistent RSS", self.errors())
+        feed.write_text("<rss>")
+        self.assertIn("malformed RSS", self.errors())
 
     def test_knowledge(self):
         doc = json.loads(self.catalog.read_text())
