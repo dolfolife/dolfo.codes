@@ -1,3 +1,5 @@
+import { catalogs } from "./knowledge/catalog.ts";
+import { agents, discovery } from "./knowledge/discovery.ts";
 import { loadCollection } from "./content/collection.ts";
 import { selectPublic } from "./content/eligibility.ts";
 import { ensure } from "./content/validate.ts";
@@ -22,16 +24,17 @@ export async function generate(clock: Date, entries = loadCollection()) {
     "Missing search or articles",
   );
   ensure(
-    !page.topics.length && !connections(page).length &&
-      editorial.every((e) => !connections(e).includes(page.id)),
+    !page.translationOf && !page.topics.length && !connections(page).length &&
+      editorial.every((e) =>
+        e.translationOf !== page.id && !connections(e).includes(page.id)
+      ),
     "Search is a utility page",
   );
   const work = editorial.filter((e) => e.type === "project");
   const practical = editorial.filter(inLab);
   const generated = [...generatedRoutes(editorial)];
-  const layout = createLayout(
-    new Set([...generated, ...records.map((e) => e.route)]),
-  );
+  const routes = new Set([...generated, ...records.map((e) => e.route)]);
+  const layout = createLayout(routes);
   const files = new Map<string, Uint8Array>();
   function write(path: string, value: string | Uint8Array) {
     ensure(!files.has(path), "Duplicate output " + path);
@@ -51,6 +54,12 @@ export async function generate(clock: Date, entries = loadCollection()) {
   }
   write("/posts/archive/index.html", archive(layout, posts));
   const groups = hubs(editorial);
+  const knowledge = catalogs(editorial, groups);
+  for (const [path, data] of Object.entries(knowledge)) {
+    write(path, JSON.stringify(data) + "\n");
+  }
+  write("/llms.txt", discovery(routes));
+  write("/agents/index.html", agents(layout));
   write("/topics/index.html", topicIndex(layout, groups));
   for (const group of groups) {
     write(group.route + "index.html", topicPage(layout, group));
@@ -80,7 +89,11 @@ export async function generate(clock: Date, entries = loadCollection()) {
     topics: e.topics,
     publishedAt: e.publishedAt,
     updatedAt: e.updatedAt,
-    related: connections(e),
+    author: e.author,
+    summary: e.summary,
+    translationOf: e.translationOf,
+    projects: e.projects ?? [],
+    related: e.related ?? [],
     lifecycle: e.type === "project" ? e.lifecycle : undefined,
   }));
   return {
@@ -89,7 +102,12 @@ export async function generate(clock: Date, entries = loadCollection()) {
       resources,
       generated,
       utilities: [page.route],
-      artifacts: [...presentation, "/index.json"],
+      artifacts: [
+        ...presentation,
+        "/index.json",
+        "/llms.txt",
+        ...Object.keys(knowledge),
+      ],
       assets,
     },
   };

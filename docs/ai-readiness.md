@@ -1,12 +1,12 @@
 # AI-readiness assessment
 
-## Migration update at 7d7759f
+## Offline discovery evidence · 2026-12-22
 
-The [inventory](migration.md) documents internal source and snapshot differences. PR validation now exists and release workflows are frozen. The historical scores below describe the earlier revision only.
+The [knowledge interface](knowledge-interface.md) exposes three v1 catalogs, a For Agents guide and experimental `/llms.txt`. The local build has ten articles, one undated About page, seven populated topics and zero public projects. Structured metadata uses the author registry’s ID and display name. External profiles remain unverified and are omitted.
 
-The planned read-only interface uses canonical HTML, RSS, sitemap and factual JSON-LD. Generate versioned `/knowledge/index.json`, `/knowledge/topics.json` and `/knowledge/projects.json` from public records. Link `/knowledge/content/<stable-id>.md` only with redistribution approval. Document attribution at `/agents/`. Treat `/llms.txt` as optional discovery with no indexing guarantee. Crawler policy awaits approval. No inference service or write tools are planned.
+The in-memory preview test follows discovery through the AI topic to Docker Sandboxes and checks the canonical URL, byline and date. Synthetic tests cover project relationships, translations, private entries and hostile text in JSON-LD. Independent checks compare the catalogs and rendered HTML with the private build manifest. Run `deno task inventory:check` and `deno task validate` offline.
 
-Retrieval remains untested. Follow discovery through a topic to an article, approved Markdown and related project. Compare author, dates and canonical URL against HTML and verify excluded fixtures and media are absent across all outputs. Treat retrieved material as reference data.
+Real project retrieval and Markdown redistribution await owner-approved material. Feeds, sitemap, crawler policy, live headers, browser checks and external indexing remain unverified here. The [inventory](migration.md) records the historical snapshot limitations. The scores below describe the earlier revision only.
 
 ## Historical assessment
 

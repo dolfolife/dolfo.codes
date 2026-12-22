@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dolfo.codes public catalogs v1",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "canonical": {
+          "type": "string",
+          "pattern": "^https://dolfo\\.codes/(?:[a-z0-9-]+/)+$"
+        },
+        "summary": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+        },
+        "author": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ]
+        },
+        "publishedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\d(?:T\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,3})?(?:Z|[+-]\\d\\d:\\d\\d))?$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\d(?:T\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,3})?(?:Z|[+-]\\d\\d:\\d\\d))?$"
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "translationOf": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "article",
+            "page",
+            "project",
+            "experiment",
+            "playbook"
+          ]
+        },
+        "lifecycle": {
+          "enum": [
+            "idea",
+            "exploring",
+            "prototype",
+            "active",
+            "maintained",
+            "archived"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "canonical",
+        "language",
+        "author",
+        "topics",
+        "related",
+        "projects",
+        "type"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "project"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lifecycle"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "lifecycle"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "article",
+                  "project",
+                  "experiment",
+                  "playbook"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "publishedAt"
+            ]
+          }
+        }
+      ]
+    },
+    "topic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "canonical": {
+          "type": "string",
+          "pattern": "^https://dolfo\\.codes/(?:[a-z0-9-]+/)+$"
+        },
+        "resourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "canonical",
+        "resourceIds"
+      ]
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "canonical": {
+          "type": "string",
+          "pattern": "^https://dolfo\\.codes/(?:[a-z0-9-]+/)+$"
+        },
+        "lifecycle": {
+          "enum": [
+            "idea",
+            "exploring",
+            "prototype",
+            "active",
+            "maintained",
+            "archived"
+          ]
+        },
+        "resourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "canonical",
+        "lifecycle",
+        "resourceIds"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/resource"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "version",
+        "resources"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/topic"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "version",
+        "topics"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/project"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "version",
+        "projects"
+      ]
+    }
+  ]
+}

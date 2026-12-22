@@ -24,6 +24,7 @@ export function routeFor(m: Metadata) {
       "/lab/playbooks/",
       "/topics/",
       "/knowledge/",
+      "/agents/",
       "/tags/",
       "/categories/",
       "/images/",
@@ -53,7 +54,13 @@ export function inLab(e: Metadata) {
 }
 
 export function generatedRoutes(entries: readonly Metadata[]) {
-  const routes = new Set(["/", "/posts/", "/posts/archive/", "/topics/"]);
+  const routes = new Set([
+    "/agents/",
+    "/",
+    "/posts/",
+    "/posts/archive/",
+    "/topics/",
+  ]);
   for (const e of entries) {
     if (e.type === "project") routes.add("/projects/");
     if (inLab(e)) routes.add("/lab/");

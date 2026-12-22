@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from check_generated import check_site, ORIGIN
+from check_generated import check_site, ORIGIN, ARTIFACTS, DISCOVERY, CATALOGS, structured
 
 
 class GeneratedSiteTests(unittest.TestCase):
@@ -13,15 +13,27 @@ class GeneratedSiteTests(unittest.TestCase):
         self.root = Path(tmp.name)
         route = "/posts/example/"
         self.manifest = {"resources": [{"route": route, "id": "example", "title": "Post", "language": "en", "topics": ["quality"],
-                                        "publishedAt": "2026-01-01", "type": "article", "related": []}],
-                         "generated": ["/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/"],
+                                        "publishedAt": "2026-01-01", "type": "article", "related": [], "author": "dolfo", "projects": []}],
+                         "generated": ["/agents/", "/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/"],
                          "utilities": ["/search/"],
-                         "artifacts": ["/assets/reading.js", "/assets/search.js", "/assets/site.css", "/index.json"],
+                         "artifacts": ARTIFACTS.copy(),
                          "assets": ["/image.svg"]}
         (self.root / "assets").mkdir()
         for asset in ("assets/site.css", "assets/reading.js", "assets/search.js"):
             (self.root / asset).write_bytes((Path(__file__).parent.parent / asset).read_bytes())
-        for url in ("/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/", "/search/", route):
+        entry = self.manifest["resources"][0]
+        self.catalog = self.root / "knowledge/index.json"
+        self.catalog.parent.mkdir()
+        row = dict(entry, canonical=ORIGIN + route, author={"id": "dolfo", "name": "Dolfo"})
+        del row["route"]
+        self.catalog.write_text(json.dumps(dict(version=1, resources=[row])))
+        (self.root / "knowledge/topics.json").write_text(json.dumps(dict(version=1, topics=[
+            dict(id="quality", name="Architecture and quality", canonical=ORIGIN + "/topics/quality/",
+                 resourceIds=["example"])])))
+        (self.root / "knowledge/projects.json").write_text('{"version":1,"projects":[]}')
+        (self.root / "llms.txt").write_text("".join(f"- [Link]({ORIGIN}{link})\n"
+            for link in ["/agents/", *CATALOGS, "/posts/", "/topics/"]))
+        for url in ("/agents/", "/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/", "/search/", route):
             path = self.root / url[1:] / "index.html"
             path.parent.mkdir(parents=True, exist_ok=True)
             section = "/" if url == "/" else "/" + url.split("/")[1] + "/"
@@ -30,10 +42,18 @@ class GeneratedSiteTests(unittest.TestCase):
                 f'<a href="{href}"' + (f' aria-current="{state}"' if href == section else "") + f'>{href}</a>'
                 for href in ("/", "/posts/", "/topics/", "/search/")
             )
+            extra = ""
+            if url == route:
+                extra = f'<script type="application/ld+json">{json.dumps(structured(entry))}</script>'
+            if url == "/agents/":
+                extra = "".join(f'<a href="{link}">Catalog</a>' for link in DISCOVERY)
             path.write_text(
+                '<html lang="en"><link rel="index" type="application/json" href="/knowledge/index.json">'
+                '<a href="/agents/">For Agents</a>'
                 f'<link rel="canonical" href="{ORIGIN}{url}"><link rel="stylesheet" href="/assets/site.css">'
                 f'<a href="#site:main">Skip</a><nav aria-label="Primary">{nav}</nav>'
-                '<main id="site:main"><a href="/topics/quality/">Quality</a><span id="top"></span>'
+                f'<main id="site:main">{extra}<nav aria-label="Topics"><a href="/topics/quality/">Quality</a></nav>'
+                '<span id="top"></span><p>By Dolfo</p>'
                 '<article><time datetime="2026-01-01"></time><h1>Post</h1><section>Text</section></article>'
                 '<a href="/#top">Home</a><a href="/posts/example/">Post</a>'
                 '<img alt="Diagram" src="/image.svg"></main>'
@@ -50,6 +70,21 @@ class GeneratedSiteTests(unittest.TestCase):
 
     def errors(self):
         return "\n".join(check_site(self.root, self.manifest))
+
+    def test_knowledge(self):
+        doc = json.loads(self.catalog.read_text())
+        for field, value in (("id", "private"), ("canonical", ORIGIN + "/unknown/"),
+                             ("markdown", "/missing.md"), ("projects", ["private"])):
+            self.catalog.write_text(json.dumps(dict(version=1, resources=[{**doc["resources"][0], field: value}])))
+            self.assertIn("inconsistent knowledge", self.errors())
+        raw = self.page.read_text()
+        for old, new in (("By Dolfo", "By DolfoX"), ("Person", "Unknown"), ("BreadcrumbList", "Article"), ('lang="en"', 'lang="es"')):
+            self.page.write_text(raw.replace(old, new))
+            self.assertIn("inconsistent JSON-LD", self.errors())
+        self.page.write_text(raw.replace('"headline": "Post"', '"headline": "<Post>"'))
+        self.assertIn("unsafe or malformed JSON-LD", self.errors())
+        (self.root / "llms.txt").write_text("- [Private](https://dolfo.codes/unknown/)")
+        self.assertIn("invalid discovery manifest", self.errors())
 
     def test_internal_links_and_images(self):
         self.assertEqual(self.errors(), "")

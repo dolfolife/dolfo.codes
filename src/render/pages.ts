@@ -105,6 +105,13 @@ export function resource(
       e.summary ? `<p class="lead">${escape(e.summary)}</p>` : ""
     }
  ${e.type === "project" ? projectDetails(e) : ""}
+ ${
+      e.translationOf
+        ? `<p><a href="${
+          entries.find((item) => item.id === e.translationOf)!.route
+        }">Original version</a></p>`
+        : ""
+    }
  <p class="meta">By ${escape(authors[e.author].name)}${
       e.publishedAt ? " · Published " + date(e.publishedAt) : ""
     }${e.updatedAt ? " · Updated " + date(e.updatedAt) : ""}${
@@ -139,5 +146,6 @@ export function resource(
  ${more.length ? `<aside><h2>Related work</h2>${list(more, true)}</aside>` : ""}
  ${hasCode ? '<script type="module" src="/assets/reading.js"></script>' : ""}`,
     e.language,
+    e,
   );
 }
