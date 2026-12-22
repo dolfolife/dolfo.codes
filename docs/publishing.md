@@ -40,7 +40,15 @@ Pages and Search are excluded. Review text, code, references and asset rights
 before approval. The mirror links to existing public images. To withdraw only
 the mirror, clear approval and verify the next clean build removes its file,
 catalog row and HTML link. Review host removal separately before release.
-All real mirrors remain pending separate owner approval in PR 7.
+The owner approved only `content/posts/introducing-workchoir.md`. Keep
+`markdownApproved` false on the WorkChoir project and every other record.
+Any change to this permission requires updating the expected mirror set in
+the discovery smoke test and the eligibility and migration tests.
+
+The article’s `projects` array points to `workchoir`. The project page derives
+the return link automatically. Keep the project description, lifecycle and
+public links in `content/projects/workchoir.md`. Both records use 2026-12-19
+as their publication date and omit `updatedAt`.
 
 Pandoc reads eligible bodies from stdin using sandboxed CommonMark and emits
 JSON for destination checks. Asset selection and rendering reject raw HTML,

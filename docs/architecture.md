@@ -17,6 +17,15 @@ Each editorial page includes a Schema.org graph with a Person byline and Breadcr
 
 `deno task validate` compares two builds at one clock. The offline TypeScript checker evaluates the subset of JSON Schema used by the three catalogs and validates calendar dates and ID uniqueness. Python independently reconstructs catalog membership and metadata from the private manifest and registries, then checks rendered facts, links and scripts. Schema changes must keep both checks and their negative fixtures in sync.
 
+### WorkChoir discovery
+
+The origin article declares the project ID once. The project page and catalog
+derive the reverse link from selected records. This keeps both directions in
+sync and preserves the original article body and Docker relationship.
+Markdown approval belongs to the article alone. The real discovery check
+requires exactly its catalog row and file, while synthetic collections can
+still exercise other approval combinations.
+
 ## Search index
 
 The ordered `/index.json` array retains `title`, `summary`, plain `content` and absolute `permalink`. A missing summary uses the first 180 text units. Each row also carries `type`, `topics` (controlled IDs), `language` and a `terms` dictionary. Only editorial resources from `selectPublic` enter the array, including undated pages. Search itself and generated navigation have no rows. Python checks the full ordered route list, metadata and independently reconstructed term weights.
@@ -25,7 +34,7 @@ The generator and browser share a tokenizer in `assets/search.js`. It lowercases
 
 ### Offline comparison on 2026-12-22
 
-Run `deno task search:measure`. Deno 2.9.8 on aarch64-apple-darwin generated 11 records at `2026-12-22T00:00:00Z`. The uncompressed UTF-8 array grew from 71,506 bytes for the four legacy fields to 116,960 bytes. The baseline lowercases and scans joined fields in collection order. Both runs use the same in-memory records. Times are median microseconds per query over nine batches of 500 after 100 warmups. They exclude loading, parsing, excerpt generation and browser rendering.
+The following baseline predates the WorkChoir project page. Deno 2.9.8 on aarch64-apple-darwin generated 11 records at `2026-12-22T00:00:00Z`. The uncompressed UTF-8 array grew from 71,506 bytes for the four legacy fields to 116,960 bytes. The baseline lowercases and scans joined fields in collection order. Both runs use the same in-memory records. Times are median microseconds per query over nine batches of 500 after 100 warmups. They exclude loading, parsing, excerpt generation and browser rendering.
 
 | Query | Substring µs | Weighted µs | Hits in both | First result, baseline → weighted |
 | --- | ---: | ---: | ---: | --- |

@@ -26,10 +26,17 @@ Deno.test("migrated metadata and Markdown match the frozen sources", async () =>
         (entry.publishedAt ?? null) === old.date && !entry.updatedAt &&
         entry.status === (old.draft ? "draft" : "published") &&
         entry.visibility === (old.draft ? "private" : "public") &&
-        (!entry.markdownApproved || (!old.draft && old.kind !== "search")) &&
+        entry.markdownApproved === (old.id === "workchoir-origin") &&
         JSON.stringify(entry.tags ?? []) === JSON.stringify(old.tags),
       "Metadata drift for " + old.id,
     );
+    if (entry.id === "workchoir-origin") {
+      ensure(
+        entry.related?.includes("docker-sandboxes") &&
+          entry.projects?.join() === "workchoir",
+        "Origin relationships changed",
+      );
+    }
     let original = entry.body;
     if (old.id === "tdd") {
       const [edit] = edits;

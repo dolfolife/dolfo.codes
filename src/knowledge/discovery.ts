@@ -42,7 +42,7 @@ export function agents(layout: Layout, available = false) {
 <p>The <code>related</code> and <code>projects</code> arrays contain resource IDs. The project catalog lists public projects, their lifecycle and linked resources. An empty list means no public entries.</p>
 ${
       available
-        ? "<p>Match the resource ID in the Markdown catalog’s <code>mirrors</code> array and follow <code>markdownUrl</code> when present.</p>"
+        ? "<p>Match the resource ID in the Markdown catalog’s <code>mirrors</code> array and follow <code>markdownUrl</code> when present. Compare its header with the content catalog. Follow the article’s <code>projects</code> IDs in the project catalog and check that each project lists the article in <code>resourceIds</code>.</p>"
         : ""
     }
 <h2>Attribution</h2>

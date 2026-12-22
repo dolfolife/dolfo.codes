@@ -10,7 +10,10 @@
   "language": "en",
   "author": "dolfo",
   "type": "article",
-  "markdownApproved": false,
+  "markdownApproved": true,
+  "projects": [
+    "workchoir"
+  ],
   "status": "published",
   "visibility": "public",
   "title": "Why I built WorkChoir",

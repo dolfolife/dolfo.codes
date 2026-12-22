@@ -1,3 +1,4 @@
+import { generate } from "../src/build.ts";
 import {
   excerpt,
   loadIndex,
@@ -111,5 +112,26 @@ Deno.test("only a compatible successful index can replace the static listing", a
       rejected = true;
     }
     ensure(rejected, "should keep fallback");
+  }
+});
+
+Deno.test("WorkChoir search separates the project from its origin article", async () => {
+  const { files } = await generate(new Date("2026-12-22"));
+  const index = JSON.parse(new TextDecoder().decode(files.get("/index.json")));
+  for (
+    const [type, route] of [["project", "/projects/workchoir/"], [
+      "article",
+      "/posts/introducing-workchoir/",
+    ]]
+  ) {
+    const hits = rank(
+      index,
+      readState(new URLSearchParams({ q: "WorkChoir", type })),
+    );
+    ensure(
+      hits.length === 1 &&
+        index[hits[0].index].permalink === "https://dolfo.codes" + route,
+      type,
+    );
   }
 });

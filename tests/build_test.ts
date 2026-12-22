@@ -111,8 +111,10 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     content.resources.length === resources.length &&
       projects.projects.length ===
         resources.filter((e) => e.type === "project").length &&
-      !/ai-retrospective|year-building-ai|markdownUrl|knowledge\/content\//i
-        .test(raw + agents + JSON.stringify(catalogs)),
+      !/ai-retrospective|year-building-ai/i.test(
+        raw + agents + JSON.stringify(catalogs),
+      ) &&
+      !/markdownUrl|knowledge\/content\//.test(JSON.stringify(catalogs)),
     "catalog disclosure",
   );
   const lab = await get("/lab/").text();
@@ -198,6 +200,8 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     const path of [
       "/manifest.json",
       "/knowledge/content/docker-sandboxes.md",
+      "/knowledge/content/workchoir.md",
+      "/knowledge/content/ai-retrospective.md",
       "/knowledge/unknown.json",
       "/content/search.md",
       "/posts/a-year-of-building-with-ai/",
