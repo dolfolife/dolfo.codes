@@ -40,7 +40,8 @@ Deno.test("fixed-clock selection is deterministic and excludes draft bodies and 
   for (const id of ["monara", "ai-hub-house"]) {
     const { draft } = selectDraft(entries, id);
     ensure(
-      draft.route === "/projects/" + id + "/" &&
+      draft.status === "draft" && draft.visibility === "private" &&
+        draft.route === "/projects/" + id + "/" &&
         !draft.publishedAt && !draft.updatedAt && !draft.expiresAt,
       id,
     );
@@ -73,7 +74,7 @@ Deno.test("fixed-clock selection is deterministic and excludes draft bodies and 
     "Wrong asset selection",
   );
   ensure(
-    !/monara|ai-hub-house|aihub\.house|year-building-ai|a-year-of-building|ai-retrospective|private-fixture|private-image|PRIVATE_FIXTURE/
+    !/monara|waitlist|ai-hub-house|aihub\.house|year-building-ai|a-year-of-building|ai-retrospective|private-fixture|private-image|PRIVATE_FIXTURE/i
       .test(JSON.stringify(result)),
     "Private data escaped",
   );

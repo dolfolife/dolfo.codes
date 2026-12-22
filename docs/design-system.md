@@ -19,6 +19,11 @@ Writing with its original URL and appears in Lab as a link. Project rows
 show lifecycle alongside the date. Project details expose available artifact
 links, and experiments can end with a separate limitations section.
 
+For summary-only projects, show the description once on the detail page.
+Use a standard **Website** link unless `websitePurpose` is `waitlist`.
+In that case, label the link **Join the waitlist**. The project lifecycle
+alone does not determine the link label.
+
 The archive at `/posts/archive/` lists every eligible article by publication
 instant, newest first, with stable ID as the tie-breaker. Dates retain the
 author's calendar day and the full source value in HTML. The topic directory

@@ -297,7 +297,9 @@ Deno.test("each product preview isolates copy, links and media without changing 
         if (selected === product.id) continue;
         ensure(
           !text.includes(product.id) && !text.includes(product.title) &&
-            !(product.website && text.includes(product.website)),
+            !text.includes(product.summary!) &&
+            !(product.website &&
+              text.includes(new URL(product.website).hostname)),
           path,
         );
       }
@@ -314,9 +316,10 @@ Deno.test("each product preview isolates copy, links and media without changing 
       page.ok && page.headers.get("x-robots-tag")?.includes("noindex"),
       product.id,
     );
-    const detail =
-      (await page.text()).split("<article>")[1].split("</article>")[0];
-    const label = product.id === "monara" ? "private beta" : "in development";
+    const html = await page.text();
+    const detail = html.split("<article>")[1].split("</article>")[0];
+    const monara = product.id === "monara";
+    const label = monara ? "beta" : "in development";
     ensure(
       detail.includes("<h1>" + product.title + "</h1>") &&
         detail.includes('<p class="lead">' + product.summary + "</p>") &&
@@ -327,10 +330,17 @@ Deno.test("each product preview isolates copy, links and media without changing 
       product.id,
     );
     const links = [...detail.matchAll(/<a [^>]*>.*?<\/a>/g)].map((m) => m[0]);
-    const expected = ['<a href="/projects/">Projects</a>'];
-    if (product.website) {
-      expected.push('<a href="' + product.website + '">Website</a>');
-    }
+    const expected = [
+      '<a href="/projects/">Projects</a>',
+      monara
+        ? '<a href="https://dev.monara.live/">Join the waitlist</a>'
+        : '<a href="https://www.aihub.house/">Website</a>',
+    ];
+    ensure(
+      html.split('href="https://dev.monara.live/"').length - 1 ===
+        (monara ? 1 : 0),
+      product.id + " waitlist link count",
+    );
     ensure(links.join() === expected.join(), product.id + " links");
     for (
       const path of [

@@ -359,13 +359,14 @@ Deno.test("WorkChoir presents approved facts, links and contribution routes", as
 Deno.test("approved product drafts contain only the supplied descriptions and website", () => {
   const entries = loadCollection();
   for (
-    const [id, title, summary, lifecycle, website] of [
+    const [id, title, summary, lifecycle, website, purpose] of [
       [
         "monara",
         "Monara",
-        "Monara is a travel companion that helps people plan a trip and then adapts the plan live to weather, closures and delays, proposing better options and letting the traveler decide. It is in private beta.",
-        "private-beta",
-        undefined,
+        "Monara is a travel companion that helps people plan a trip and then adapts the plan live to weather, closures and delays, proposing better options and letting the traveler decide. Monara is in beta. You can join the waitlist.",
+        "beta",
+        "https://dev.monara.live/",
+        "waitlist",
       ],
       [
         "ai-hub-house",
@@ -373,6 +374,7 @@ Deno.test("approved product drafts contain only the supplied descriptions and we
         "AI Hub House is a team of AI experts that helps a household run its home and its life. It is in development.",
         "in-development",
         "https://www.aihub.house/",
+        undefined,
       ],
     ] as const
   ) {
@@ -381,7 +383,8 @@ Deno.test("approved product drafts contain only the supplied descriptions and we
       entry?.type === "project" && entry.slug === id && entry.title === title &&
         entry.summary === summary && !entry.body.trim() &&
         entry.lifecycle === lifecycle &&
-        entry.website === website && !entry.repository &&
+        entry.website === website && entry.websitePurpose === purpose &&
+        !entry.repository &&
         !entry.documentation &&
         !entry.topics.length && !entry.related && !entry.references &&
         !entry.projects &&

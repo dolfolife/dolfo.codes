@@ -63,8 +63,12 @@ Stop the first preview before starting the second.
 
 | Command | Preview path | Product status | External project links |
 | --- | --- | --- | --- |
-| `deno task preview:draft monara` | `/projects/monara/` | private beta | None |
+| `deno task preview:draft monara` | `/projects/monara/` | beta | [Join the waitlist](https://dev.monara.live/) |
 | `deno task preview:draft ai-hub-house` | `/projects/ai-hub-house/` | in development | Website at https://www.aihub.house/ |
+
+Monara’s waitlist is open. Joining it does not guarantee immediate access.
+Keep commercial plans, implementation details and other unapproved claims
+out of the preview. The beta does not establish a page publication date.
 
 Keep each approved summary as the only description. Omit contribution routes,
 update dates and Markdown mirrors. Both public paths must return 404 while
