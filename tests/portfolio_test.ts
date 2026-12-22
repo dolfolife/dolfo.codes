@@ -328,3 +328,38 @@ Deno.test("WorkChoir presents approved facts, links and contribution routes", as
     "Unapproved project metadata",
   );
 });
+
+Deno.test("approved product drafts contain only the supplied descriptions and website", () => {
+  const entries = loadCollection();
+  for (
+    const [id, title, summary, lifecycle, website] of [
+      [
+        "monara",
+        "Monara",
+        "Monara is a travel companion that helps people plan a trip and then adapts the plan live to weather, closures and delays, proposing better options and letting the traveler decide. It is in private beta.",
+        "private-beta",
+        undefined,
+      ],
+      [
+        "ai-hub-house",
+        "AI Hub House",
+        "AI Hub House is a team of AI experts that helps a household run its home and its life. It is in development.",
+        "in-development",
+        "https://www.aihub.house/",
+      ],
+    ] as const
+  ) {
+    const entry = entries.find((e) => e.id === id);
+    ensure(
+      entry?.type === "project" && entry.slug === id && entry.title === title &&
+        entry.summary === summary && !entry.body.trim() &&
+        entry.lifecycle === lifecycle &&
+        entry.website === website && !entry.repository &&
+        !entry.documentation &&
+        !entry.topics.length && !entry.related && !entry.references &&
+        !entry.projects &&
+        !entry.tags && !entry.cover && !entry.markdownApproved,
+      id,
+    );
+  }
+});
