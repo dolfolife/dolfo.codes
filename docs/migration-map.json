@@ -1,0 +1,915 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "path": "content/posts/a-year-of-building-with-ai.md",
+      "kind": "article",
+      "route": "/posts/a-year-of-building-with-ai/",
+      "title": "A Year of Building With AI: How My Approach to Software Is Changing",
+      "date": null,
+      "draft": true,
+      "tags": [
+        "AI",
+        "software engineering",
+        "delegation",
+        "workflows"
+      ],
+      "status": "draft"
+    },
+    {
+      "path": "content/posts/building-my-personal-agentic-platform-with-docker-sandboxes.md",
+      "kind": "article",
+      "route": "/posts/building-my-personal-agentic-platform-with-docker-sandboxes/",
+      "title": "How I use Docker Sandboxes to build my personal agentic platform",
+      "date": "2026-12-18",
+      "draft": false,
+      "tags": [
+        "AI",
+        "Docker",
+        "software engineering",
+        "workflows"
+      ],
+      "status": "dated-candidate"
+    },
+    {
+      "path": "content/posts/dei-use-case.md",
+      "kind": "article",
+      "route": "/posts/dei-use-case/",
+      "title": "Navigating the Grey: Reconciling Merit and Diversity in Hiring",
+      "date": "2025-11-11T11:55:31+01:00",
+      "draft": false,
+      "tags": [],
+      "status": "dated-candidate"
+    },
+    {
+      "path": "content/posts/delegating-sponsoring.md",
+      "kind": "article",
+      "route": "/posts/delegating-sponsoring/",
+      "title": "Delegating and Sponsoring",
+      "date": "2024-02-17T12:21:54-06:00",
+      "draft": false,
+      "tags": [],
+      "status": "dated-candidate"
+    },
+    {
+      "path": "content/posts/hello-world.md",
+      "kind": "article",
+      "route": "/posts/hello-world/",
+      "title": "Hello World",
+      "date": "2022-07-25T20:10:50-05:00",
+      "draft": false,
+      "tags": [],
+      "status": "dated-candidate"
+    },
+    {
+      "path": "content/posts/introducing-workchoir.md",
+      "kind": "article",
+      "route": "/posts/introducing-workchoir/",
+      "title": "Why I built WorkChoir",
+      "date": "2026-12-19",
+      "draft": false,
+      "tags": [
+        "AI",
+        "open source",
+        "platform engineering",
+        "workflows"
+      ],
+      "status": "dated-candidate"
+    },
+    {
+      "path": "content/posts/mentoring-coaching-sponsorship.md",
+      "kind": "article",
+      "route": "/posts/mentoring-coaching-sponsorship/",
+      "title": "Coaching and Mentoring",
+      "date": "2024-02-17T10:10:43-06:00",
+      "draft": false,
+      "tags": [],
+      "status": "dated-candidate"
+    },
+    {
+      "path": "content/posts/team-modes.md",
+      "kind": "article",
+      "route": "/posts/team-modes/",
+      "title": "Team Modes: Delivery Mode vs. Rescue Mode",
+      "date": "2026-01-29T16:19:43+01:00",
+      "draft": false,
+      "tags": [],
+      "status": "dated-candidate"
+    },
+    {
+      "path": "content/posts/teamwork-collaboration.md",
+      "kind": "article",
+      "route": "/posts/teamwork-collaboration/",
+      "title": "Teamwork - Team Cohesion",
+      "date": "2023-04-02T12:44:05+01:00",
+      "draft": false,
+      "tags": [],
+      "status": "dated-candidate"
+    },
+    {
+      "path": "content/posts/test-drive-development.md",
+      "kind": "article",
+      "route": "/posts/test-drive-development/",
+      "title": "My Perspective on Test-Driven Development (TDD)",
+      "date": "2023-12-19T07:03:18+01:00",
+      "draft": false,
+      "tags": [],
+      "status": "dated-candidate"
+    },
+    {
+      "path": "content/posts/weakness.md",
+      "kind": "article",
+      "route": "/posts/weakness/",
+      "title": "Weakness",
+      "date": "2023-11-20T13:12:51-06:00",
+      "draft": false,
+      "tags": [],
+      "status": "dated-candidate"
+    },
+    {
+      "path": "content/search.md",
+      "kind": "search",
+      "route": "/search/",
+      "title": "Search",
+      "date": null,
+      "draft": false,
+      "tags": [],
+      "status": "support"
+    }
+  ],
+  "assets": [
+    {
+      "path": "static/absolutes.jpg",
+      "route": "/absolutes.jpg",
+      "draftAssociated": false
+    },
+    {
+      "path": "static/apple-touch-icon.png",
+      "route": "/apple-touch-icon.png",
+      "draftAssociated": false
+    },
+    {
+      "path": "static/favicon-96x96.png",
+      "route": "/favicon-96x96.png",
+      "draftAssociated": false
+    },
+    {
+      "path": "static/favicon.ico",
+      "route": "/favicon.ico",
+      "draftAssociated": false
+    },
+    {
+      "path": "static/favicon.svg",
+      "route": "/favicon.svg",
+      "draftAssociated": false
+    },
+    {
+      "path": "static/images/docker-sandboxes/attempt.svg",
+      "route": "/images/docker-sandboxes/attempt.svg",
+      "draftAssociated": false
+    },
+    {
+      "path": "static/images/docker-sandboxes/publication.svg",
+      "route": "/images/docker-sandboxes/publication.svg",
+      "draftAssociated": false
+    },
+    {
+      "path": "static/images/workchoir/article.svg",
+      "route": "/images/workchoir/article.svg",
+      "draftAssociated": false
+    },
+    {
+      "path": "static/images/workchoir/library.png",
+      "route": "/images/workchoir/library.png",
+      "draftAssociated": false
+    },
+    {
+      "path": "static/images/year-building-ai/conversation-loop.mmd",
+      "route": "/images/year-building-ai/conversation-loop.mmd",
+      "draftAssociated": true
+    },
+    {
+      "path": "static/images/year-building-ai/conversation-loop.svg",
+      "route": "/images/year-building-ai/conversation-loop.svg",
+      "draftAssociated": true
+    },
+    {
+      "path": "static/images/year-building-ai/ecosystem.svg",
+      "route": "/images/year-building-ai/ecosystem.svg",
+      "draftAssociated": true
+    },
+    {
+      "path": "static/images/year-building-ai/home-lab-loop.mmd",
+      "route": "/images/year-building-ai/home-lab-loop.mmd",
+      "draftAssociated": true
+    },
+    {
+      "path": "static/images/year-building-ai/home-lab-loop.svg",
+      "route": "/images/year-building-ai/home-lab-loop.svg",
+      "draftAssociated": true
+    },
+    {
+      "path": "static/images/year-building-ai/practice-map.svg",
+      "route": "/images/year-building-ai/practice-map.svg",
+      "draftAssociated": true
+    },
+    {
+      "path": "static/images/year-building-ai/workbench.svg",
+      "route": "/images/year-building-ai/workbench.svg",
+      "draftAssociated": true
+    },
+    {
+      "path": "static/site.webmanifest",
+      "route": "/site.webmanifest",
+      "draftAssociated": false
+    },
+    {
+      "path": "static/web-app-manifest-192x192.png",
+      "route": "/web-app-manifest-192x192.png",
+      "draftAssociated": false
+    },
+    {
+      "path": "static/web-app-manifest-512x512.png",
+      "route": "/web-app-manifest-512x512.png",
+      "draftAssociated": false
+    }
+  ],
+  "saved": [
+    {
+      "path": "public/404.html",
+      "route": "/404.html",
+      "canonical": "http://localhost:1313/404.html",
+      "headingIds": []
+    },
+    {
+      "path": "public/absolutes.jpg",
+      "route": "/absolutes.jpg"
+    },
+    {
+      "path": "public/apple-touch-icon.png",
+      "route": "/apple-touch-icon.png"
+    },
+    {
+      "path": "public/assets/css/stylesheet.343cc480b9ffc8f04ccbe5e968ad674880cab773ec19905e93033065c1e7a804.css",
+      "route": "/assets/css/stylesheet.343cc480b9ffc8f04ccbe5e968ad674880cab773ec19905e93033065c1e7a804.css"
+    },
+    {
+      "path": "public/assets/css/stylesheet.da3211e5ef867bf2b75fd5a6515cfed7195c011e8ab735694e203810a827097b.css",
+      "route": "/assets/css/stylesheet.da3211e5ef867bf2b75fd5a6515cfed7195c011e8ab735694e203810a827097b.css"
+    },
+    {
+      "path": "public/assets/js/search.2826037ddab446009aa4dc907d6f13e5fe42eaff23f43abcba31285b991e9c6d.js",
+      "route": "/assets/js/search.2826037ddab446009aa4dc907d6f13e5fe42eaff23f43abcba31285b991e9c6d.js"
+    },
+    {
+      "path": "public/assets/js/search.ed0e4d7bdc3dfc6d21cd3524107d605ca925c94f89b81ce243d98cd10e60fd1f.js",
+      "route": "/assets/js/search.ed0e4d7bdc3dfc6d21cd3524107d605ca925c94f89b81ce243d98cd10e60fd1f.js"
+    },
+    {
+      "path": "public/categories/index.html",
+      "route": "/categories/",
+      "canonical": "http://localhost:1313/categories/",
+      "headingIds": []
+    },
+    {
+      "path": "public/categories/index.xml",
+      "route": "/categories/index.xml"
+    },
+    {
+      "path": "public/favicon-96x96.png",
+      "route": "/favicon-96x96.png"
+    },
+    {
+      "path": "public/favicon.ico",
+      "route": "/favicon.ico"
+    },
+    {
+      "path": "public/favicon.svg",
+      "route": "/favicon.svg"
+    },
+    {
+      "path": "public/index.html",
+      "route": "/",
+      "canonical": "http://localhost:1313/",
+      "headingIds": []
+    },
+    {
+      "path": "public/index.json",
+      "route": "/index.json"
+    },
+    {
+      "path": "public/index.xml",
+      "route": "/index.xml"
+    },
+    {
+      "path": "public/posts/dei-use-case/index.html",
+      "route": "/posts/dei-use-case/",
+      "canonical": "http://localhost:1313/posts/dei-use-case/",
+      "headingIds": [
+        "eliminating-bias-not-lowering-the-bar",
+        "the-business-of-hiring-acknowledging-the-grey",
+        "the-representation-question",
+        "moving-forward-with-kindness"
+      ]
+    },
+    {
+      "path": "public/posts/delegating-sponsoring/index.html",
+      "route": "/posts/delegating-sponsoring/",
+      "canonical": "http://localhost:1313/posts/delegating-sponsoring/",
+      "headingIds": [
+        "teamwork-series",
+        "delegating-and-sponsoring",
+        "delegating",
+        "delegate-effectively",
+        "sponsorship",
+        "sponsor-effectively",
+        "differences",
+        "conclusion"
+      ]
+    },
+    {
+      "path": "public/posts/hello-world/index.html",
+      "route": "/posts/hello-world/",
+      "canonical": "http://localhost:1313/posts/hello-world/",
+      "headingIds": []
+    },
+    {
+      "path": "public/posts/index.html",
+      "route": "/posts/",
+      "canonical": "http://localhost:1313/posts/",
+      "headingIds": []
+    },
+    {
+      "path": "public/posts/index.xml",
+      "route": "/posts/index.xml"
+    },
+    {
+      "path": "public/posts/mentoring-coaching-sponsorship/index.html",
+      "route": "/posts/mentoring-coaching-sponsorship/",
+      "canonical": "http://localhost:1313/posts/mentoring-coaching-sponsorship/",
+      "headingIds": [
+        "teamwork-series",
+        "mentoring-and-coaching",
+        "my-learnings",
+        "what-is-mentorship",
+        "whats-coaching",
+        "what-to-keep-in-mind-while-mentoring-and-coaching",
+        "coaching-key-points",
+        "mentoring-key-points",
+        "a-practical-approach--the-framework",
+        "you-dont-know-the-domain-and-the-individual-knows-the-domain",
+        "you-know-the-domain-and-the-individual-doesnt-know-the-domain",
+        "you-dont-know-the-domain-and-the-individual-doesnt-know-the-domain",
+        "you-know-the-domain-and-the-individual-knows-the-domain",
+        "conclusion",
+        "references"
+      ]
+    },
+    {
+      "path": "public/posts/page/1/index.html",
+      "route": "/posts/page/1/",
+      "canonical": "http://localhost:1313/posts/",
+      "headingIds": []
+    },
+    {
+      "path": "public/posts/team-modes/index.html",
+      "route": "/posts/team-modes/",
+      "canonical": "http://localhost:1313/posts/team-modes/",
+      "headingIds": [
+        "core-concepts",
+        "delivery-mode-sustainable-growth",
+        "rescue-mode-crisis-response",
+        "the-burst-capacity-model",
+        "key-principles",
+        "warning-signs-of-burnout",
+        "critical-success-factors",
+        "for-rescue-mode-success",
+        "for-delivery-mode-success",
+        "dependency-management-and-system-resilience",
+        "the-dependency-problem",
+        "example-scenario",
+        "mitigation-strategies",
+        "incident-command-structure",
+        "exit-criteria-back-to-delivery-checklist",
+        "leadership-responsibilities-by-mode",
+        "delivery-mode-leadership",
+        "rescue-mode-leadership",
+        "post-rescue-mode-leadership",
+        "communicating-mode-transitions",
+        "entering-rescue-mode-delivery--rescue",
+        "exiting-rescue-mode-rescue--delivery",
+        "rituals-that-reinforce-mode-awareness",
+        "post-incident-follow-through",
+        "the-postmortem-checklist",
+        "tying-actions-to-the-backlog",
+        "follow-through-rituals",
+        "anti-patterns-to-avoid",
+        "team-maturity-assessment",
+        "rescue-mode-effectiveness",
+        "delivery-mode-effectiveness",
+        "what-mature-teams-look-like",
+        "common-pitfalls-and-anti-patterns",
+        "attempting-to-budget-rescue-mode-work",
+        "treating-all-work-as-delivery-mode",
+        "operating-in-permanent-rescue-mode",
+        "ignoring-post-rescue-recovery",
+        "final-tips"
+      ]
+    },
+    {
+      "path": "public/posts/teamwork-collaboration/index.html",
+      "route": "/posts/teamwork-collaboration/",
+      "canonical": "http://localhost:1313/posts/teamwork-collaboration/",
+      "headingIds": [
+        "teamwork-series",
+        "team-cohesion",
+        "what-can-the-team-do",
+        "team-user-manual",
+        "team-charter",
+        "team-roadmap",
+        "effective-communication",
+        "conclusion",
+        "references"
+      ]
+    },
+    {
+      "path": "public/posts/test-drive-development/index.html",
+      "route": "/posts/test-drive-development/",
+      "canonical": "http://localhost:1313/posts/test-drive-development/",
+      "headingIds": [
+        "common-misconceptions-about-tdd",
+        "test-coverage-and-the-overuse-of-unit-tests",
+        "over-isolation-in-testing",
+        "tdd-and-clarity-of-purpose",
+        "testing-for-user-centric-behavior",
+        "testing-and-non-functional-requirements",
+        "tdd-in-system-design",
+        "the-future-of-tdd"
+      ]
+    },
+    {
+      "path": "public/posts/weakness/index.html",
+      "route": "/posts/weakness/",
+      "canonical": "http://localhost:1313/posts/weakness/",
+      "headingIds": []
+    },
+    {
+      "path": "public/robots.txt",
+      "route": "/robots.txt"
+    },
+    {
+      "path": "public/search/index.html",
+      "route": "/search/",
+      "canonical": "http://localhost:1313/search/",
+      "headingIds": []
+    },
+    {
+      "path": "public/site.webmanifest",
+      "route": "/site.webmanifest"
+    },
+    {
+      "path": "public/sitemap.xml",
+      "route": "/sitemap.xml"
+    },
+    {
+      "path": "public/tags/index.html",
+      "route": "/tags/",
+      "canonical": "http://localhost:1313/tags/",
+      "headingIds": []
+    },
+    {
+      "path": "public/tags/index.xml",
+      "route": "/tags/index.xml"
+    },
+    {
+      "path": "public/web-app-manifest-192x192.png",
+      "route": "/web-app-manifest-192x192.png"
+    },
+    {
+      "path": "public/web-app-manifest-512x512.png",
+      "route": "/web-app-manifest-512x512.png"
+    }
+  ],
+  "routes": [
+    {
+      "from": "/",
+      "inSnapshot": true,
+      "inSavedSitemap": true,
+      "to": "/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/404.html",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/404.html",
+      "decision": "preserve"
+    },
+    {
+      "from": "/absolutes.jpg",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/absolutes.jpg",
+      "decision": "preserve"
+    },
+    {
+      "from": "/apple-touch-icon.png",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/apple-touch-icon.png",
+      "decision": "preserve"
+    },
+    {
+      "from": "/assets/css/stylesheet.343cc480b9ffc8f04ccbe5e968ad674880cab773ec19905e93033065c1e7a804.css",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "review"
+    },
+    {
+      "from": "/assets/css/stylesheet.da3211e5ef867bf2b75fd5a6515cfed7195c011e8ab735694e203810a827097b.css",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "review"
+    },
+    {
+      "from": "/assets/js/search.2826037ddab446009aa4dc907d6f13e5fe42eaff23f43abcba31285b991e9c6d.js",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "review"
+    },
+    {
+      "from": "/assets/js/search.ed0e4d7bdc3dfc6d21cd3524107d605ca925c94f89b81ce243d98cd10e60fd1f.js",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "review"
+    },
+    {
+      "from": "/categories/",
+      "inSnapshot": true,
+      "inSavedSitemap": true,
+      "to": "/categories/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/categories/index.xml",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/categories/index.xml",
+      "decision": "preserve"
+    },
+    {
+      "from": "/favicon-96x96.png",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/favicon-96x96.png",
+      "decision": "preserve"
+    },
+    {
+      "from": "/favicon.ico",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/favicon.ico",
+      "decision": "preserve"
+    },
+    {
+      "from": "/favicon.svg",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/favicon.svg",
+      "decision": "preserve"
+    },
+    {
+      "from": "/images/docker-sandboxes/attempt.svg",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/images/docker-sandboxes/attempt.svg",
+      "decision": "preserve"
+    },
+    {
+      "from": "/images/docker-sandboxes/publication.svg",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/images/docker-sandboxes/publication.svg",
+      "decision": "preserve"
+    },
+    {
+      "from": "/images/workchoir/article.svg",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/images/workchoir/article.svg",
+      "decision": "preserve"
+    },
+    {
+      "from": "/images/workchoir/library.png",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/images/workchoir/library.png",
+      "decision": "preserve"
+    },
+    {
+      "from": "/images/year-building-ai/conversation-loop.mmd",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "exclude-draft"
+    },
+    {
+      "from": "/images/year-building-ai/conversation-loop.svg",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "exclude-draft"
+    },
+    {
+      "from": "/images/year-building-ai/ecosystem.svg",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "exclude-draft"
+    },
+    {
+      "from": "/images/year-building-ai/home-lab-loop.mmd",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "exclude-draft"
+    },
+    {
+      "from": "/images/year-building-ai/home-lab-loop.svg",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "exclude-draft"
+    },
+    {
+      "from": "/images/year-building-ai/practice-map.svg",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "exclude-draft"
+    },
+    {
+      "from": "/images/year-building-ai/workbench.svg",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "exclude-draft"
+    },
+    {
+      "from": "/index.json",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/index.json",
+      "decision": "preserve"
+    },
+    {
+      "from": "/index.xml",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/index.xml",
+      "decision": "preserve"
+    },
+    {
+      "from": "/posts/",
+      "inSnapshot": true,
+      "inSavedSitemap": true,
+      "to": "/posts/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/posts/a-year-of-building-with-ai/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "exclude-draft"
+    },
+    {
+      "from": "/posts/building-my-personal-agentic-platform-with-docker-sandboxes/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/posts/building-my-personal-agentic-platform-with-docker-sandboxes/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/posts/dei-use-case/",
+      "inSnapshot": true,
+      "inSavedSitemap": true,
+      "to": "/posts/dei-use-case/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/posts/delegating-sponsoring/",
+      "inSnapshot": true,
+      "inSavedSitemap": true,
+      "to": "/posts/delegating-sponsoring/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/posts/hello-world/",
+      "inSnapshot": true,
+      "inSavedSitemap": true,
+      "to": "/posts/hello-world/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/posts/index.xml",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/posts/index.xml",
+      "decision": "preserve"
+    },
+    {
+      "from": "/posts/introducing-workchoir/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/posts/introducing-workchoir/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/posts/mentoring-coaching-sponsorship/",
+      "inSnapshot": true,
+      "inSavedSitemap": true,
+      "to": "/posts/mentoring-coaching-sponsorship/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/posts/page/1/",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/posts/",
+      "decision": "alias"
+    },
+    {
+      "from": "/posts/team-modes/",
+      "inSnapshot": true,
+      "inSavedSitemap": true,
+      "to": "/posts/team-modes/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/posts/teamwork-collaboration/",
+      "inSnapshot": true,
+      "inSavedSitemap": true,
+      "to": "/posts/teamwork-collaboration/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/posts/test-drive-development/",
+      "inSnapshot": true,
+      "inSavedSitemap": true,
+      "to": "/posts/test-drive-development/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/posts/weakness/",
+      "inSnapshot": true,
+      "inSavedSitemap": true,
+      "to": "/posts/weakness/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/robots.txt",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/robots.txt",
+      "decision": "preserve"
+    },
+    {
+      "from": "/search/",
+      "inSnapshot": true,
+      "inSavedSitemap": true,
+      "to": "/search/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/site.webmanifest",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/site.webmanifest",
+      "decision": "preserve"
+    },
+    {
+      "from": "/sitemap.xml",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/sitemap.xml",
+      "decision": "preserve"
+    },
+    {
+      "from": "/tags/",
+      "inSnapshot": true,
+      "inSavedSitemap": true,
+      "to": "/tags/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/tags/ai/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/tags/ai/",
+      "decision": "verify-taxonomy"
+    },
+    {
+      "from": "/tags/ai/index.xml",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/tags/ai/index.xml",
+      "decision": "verify-taxonomy"
+    },
+    {
+      "from": "/tags/docker/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/tags/docker/",
+      "decision": "verify-taxonomy"
+    },
+    {
+      "from": "/tags/docker/index.xml",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/tags/docker/index.xml",
+      "decision": "verify-taxonomy"
+    },
+    {
+      "from": "/tags/index.xml",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/tags/index.xml",
+      "decision": "preserve"
+    },
+    {
+      "from": "/tags/open-source/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/tags/open-source/",
+      "decision": "verify-taxonomy"
+    },
+    {
+      "from": "/tags/open-source/index.xml",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/tags/open-source/index.xml",
+      "decision": "verify-taxonomy"
+    },
+    {
+      "from": "/tags/platform-engineering/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/tags/platform-engineering/",
+      "decision": "verify-taxonomy"
+    },
+    {
+      "from": "/tags/platform-engineering/index.xml",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/tags/platform-engineering/index.xml",
+      "decision": "verify-taxonomy"
+    },
+    {
+      "from": "/tags/software-engineering/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/tags/software-engineering/",
+      "decision": "verify-taxonomy"
+    },
+    {
+      "from": "/tags/software-engineering/index.xml",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/tags/software-engineering/index.xml",
+      "decision": "verify-taxonomy"
+    },
+    {
+      "from": "/tags/workflows/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/tags/workflows/",
+      "decision": "verify-taxonomy"
+    },
+    {
+      "from": "/tags/workflows/index.xml",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/tags/workflows/index.xml",
+      "decision": "verify-taxonomy"
+    },
+    {
+      "from": "/web-app-manifest-192x192.png",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/web-app-manifest-192x192.png",
+      "decision": "preserve"
+    },
+    {
+      "from": "/web-app-manifest-512x512.png",
+      "inSnapshot": true,
+      "inSavedSitemap": false,
+      "to": "/web-app-manifest-512x512.png",
+      "decision": "preserve"
+    }
+  ]
+}

@@ -4,7 +4,18 @@ Personal blog built with [Hugo](https://gohugo.io/) using the [PaperMod](https:/
 
 For architecture, task guidance, and safety boundaries, see the [engineering guide](docs/engineering.md). The [AI-readiness assessment](docs/ai-readiness.md) records current validation limits.
 
-## Prerequisites
+## Offline migration inventory
+
+The [typed website migration](docs/architecture.md) starts with a release freeze and a repository inventory. Hugo still builds the site. From the repository root with preinstalled Deno 2.9.8 run
+
+```sh
+deno task inventory:check
+deno task inventory
+```
+
+The check runs strict type checking, lint and read-only tests including map freshness. The second command regenerates only [the migration map](docs/migration-map.json). Review the diff and repeat the check after regeneration. No theme, package installation or network access is needed for either task. See [migration evidence and rollback](docs/migration.md) and [editorial gaps](docs/content-gaps.md).
+
+## Legacy site prerequisites
 
 - [Hugo Extended 0.147.9](https://github.com/gohugoio/hugo/releases/tag/v0.147.9) to reproduce PR validation
 - Python 3.9 or later for validation (standard library only)
@@ -41,15 +52,9 @@ The site will be available at `http://localhost:1313`
 
 Hugo will watch for changes and automatically reload the browser.
 
-### Building for Production
+### Local build
 
-To build the static site for production:
-
-```bash
-hugo
-```
-
-The generated files will be in the `public/` directory.
+Use the [validation script](#validation) for an isolated render. A plain Hugo build writes into the tracked snapshot.
 
 ## Troubleshooting
 
@@ -106,7 +111,7 @@ Posts are stored in `content/posts/` and use markdown format with YAML frontmatt
 
 ## Deployment
 
-The separate preview and production workflows target Vercel on pushes to `develop` and `main`. Both still specify Hugo 0.101.0, which fails with the current theme. Their runner and build pins need independent review before relying on them for deployment. `CNAME` exists, but does not establish the current hosting arrangement. Deployment requires secrets and is outside local validation. The tracked `public/` directory contains generated output.
+Preview and production are frozen. Both workflows accept manual dispatch only and deliberately fail without deploying. Host-side automation remains unverified. Each release needs separate owner approval. See [release and recovery](docs/migration.md#release-and-recovery).
 
 ## License
 
