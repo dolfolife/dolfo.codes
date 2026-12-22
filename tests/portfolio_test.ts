@@ -1,3 +1,4 @@
+import { rank, readState } from "../assets/search.js";
 import { generate } from "../src/build.ts";
 import { loadCollection, parseLiveSource } from "../src/content/collection.ts";
 import { ensure } from "../src/content/validate.ts";
@@ -152,10 +153,21 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
   ensure(
     manifest.resources.length === 6 && index.length === 6 &&
       manifest.resources.every((e, i) =>
+        index[i].type === e.type && index[i].language === e.language &&
         index[i].permalink === "https://dolfo.codes" + e.route
       ),
     "index",
   );
+  for (const entry of [work, experiment, guide, page]) {
+    const hits = rank(
+      index,
+      readState(new URLSearchParams({ q: entry.title, type: entry.type })),
+    );
+    ensure(
+      hits.length && index[hits[0].index].permalink === entry.canonical,
+      entry.title,
+    );
+  }
   ensure(!html("/posts/archive/").includes(work.route), "archive");
 });
 

@@ -57,12 +57,30 @@ only when the reader has no reduced-motion preference.
   instant and stable ID.
   Omit the section when there is no match.
 
+## Search
+
+Keep the complete linked list usable before JavaScript runs. Reveal the
+labelled search field and native selects only after the index loads and
+matches the static links. On failure, announce that search is unavailable
+and keep the list. Reuse those links in ranked order, with a summary or
+plain text around a matching word. Announce the count or a recovery hint
+through the status region without moving focus while typing.
+
+The address reflects `q`, `type`, `topic` and `language`. For example,
+`/search/?q=Docker&type=article&language=en` restores a filtered view.
+Edits replace the current history entry. Empty fields drop out of the URL.
+Use Tab to reach filters and result links. Enter in the search field moves
+focus to the first match. Clear all restores the list and focuses the field.
+
 ## Review
 
 Run `deno task validate` for offline checks. The independent HTML check
-compares the stylesheet and reading module to their sources and pins the
-existing inline Search script by digest. Review any script change before
-updating that expectation.
+compares the stylesheet and both browser modules with their sources and
+checks which pages load each module.
+
+During browser review, open a shared search URL, change filters by keyboard,
+check the no-results announcement and clear the form. Repeat with the index
+request blocked and with JavaScript disabled to verify static navigation.
 
 Browser review remains pending. At phone and desktop widths, check the
 Docker Sandboxes title, the Team Modes contents list, the mentoring table

@@ -1,0 +1,115 @@
+import {
+  excerpt,
+  loadIndex,
+  rank,
+  readState,
+  words,
+  writeState,
+} from "../assets/search.js";
+import { searchRecord } from "../src/render/search_index.ts";
+import { loadCollection } from "../src/content/collection.ts";
+import { ensure } from "../src/content/validate.ts";
+
+const base = loadCollection().find((e) => e.id === "hello")!;
+const rows = [
+  searchRecord({
+    ...base,
+    title: "Intro",
+    summary: "Practice",
+    topics: ["quality"],
+  }, "a ".repeat(120) + "Docker docker docker"),
+  searchRecord({
+    ...base,
+    title: "Intro",
+    summary: "Docker practice",
+    topics: ["quality"],
+    language: "es",
+  }, "Body"),
+  searchRecord({
+    ...base,
+    title: "Docker",
+    summary: "Practice",
+    topics: ["platform"],
+  }, "Body"),
+  searchRecord({
+    ...base,
+    title: "Docker",
+    summary: "Practice",
+    topics: ["quality"],
+    type: "page",
+  }, "Body"),
+];
+function order(params: string) {
+  return rank(rows, readState(new URLSearchParams(params))).map((hit) =>
+    hit.index
+  ).join();
+}
+
+Deno.test("strongest field wins, ties retain input order and all terms are required", () => {
+  ensure(order("q=DOCKER+docker") === "2,3,1,0", "field weights");
+  ensure(order("q=practice+Docker+body") === "2,3,1", "all terms");
+  ensure(
+    order("q=constructor") === "" && order("q=dock") === "" &&
+      order("q=!!!") === "",
+    "empty results",
+  );
+  ensure(order("") === "0,1,2,3", "browse all");
+  ensure(
+    excerpt(rows[0], words("docker")).startsWith("…") &&
+      excerpt(rows[0], words("docker")).includes("Docker"),
+    "context",
+  );
+  ensure(words("Práctica-de-TDD").has("práctica"), "Unicode words");
+});
+
+Deno.test("shared URL restores combined filters and clear preserves unrelated URL parts", () => {
+  const state = {
+    q: "Docker & practice",
+    topic: "quality",
+    type: "article",
+    language: "es",
+  };
+  const url = writeState(
+    new URL("https://dolfo.codes/search/?from=home#top"),
+    state,
+  );
+  const restored = readState(url.searchParams);
+  ensure(
+    restored.q === state.q && restored.type === state.type &&
+      restored.topic === state.topic && restored.language === state.language &&
+      order(url.search) === "1",
+    "round trip",
+  );
+  ensure(
+    order("topic=quality&type=page") === "3" &&
+      order("type=page&language=es") === "",
+    "filters",
+  );
+  writeState(url, readState(new URLSearchParams()));
+  ensure(url.search === "?from=home" && url.hash === "#top", "clear");
+});
+
+Deno.test("only a compatible successful index can replace the static listing", async () => {
+  const routes = [base.route];
+  ensure(
+    (await loadIndex(Response.json([rows[0]]), routes)).length === 1,
+    "valid",
+  );
+  for (
+    const response of [
+      new Response("", { status: 503 }),
+      new Response("{"),
+      Response.json([]),
+      Response.json([{ ...rows[0], terms: null }]),
+      Response.json([{ ...rows[0], permalink: "https://example.org/" }]),
+    ]
+  ) {
+    let rejected = false;
+    try {
+      await loadIndex(response, routes);
+    } catch {
+      rejected = true;
+    }
+    ensure(rejected, "should keep fallback");
+  }
+});

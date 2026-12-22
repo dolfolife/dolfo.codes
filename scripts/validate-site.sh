@@ -5,10 +5,10 @@ test ! -L .build
 mkdir -p .build
 export TMPDIR="$PWD/.build" DENO_NO_UPDATE_CHECK=1 DENO_DIR="$PWD/.build/cache"
 deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts
-deno fmt --check deno.json assets/site.css assets/reading.js src tests/*.ts scripts/*.ts
-deno lint assets/reading.js src tests/*.ts scripts/*.ts
+deno fmt --check deno.json assets/site.css assets/reading.js assets/search.js src tests/*.ts scripts/*.ts
+deno lint assets/reading.js assets/search.js src tests/*.ts scripts/*.ts
 deno check --no-remote --no-npm src/build.ts src/preview.ts scripts/*.ts tests/*.ts
-deno check --no-remote --no-npm --check-js assets/reading.js
+deno check --no-remote --no-npm --check-js assets/reading.js assets/search.js
 deno task inventory:test
 deno task content:test
 python3 -B scripts/test_check_generated.py
