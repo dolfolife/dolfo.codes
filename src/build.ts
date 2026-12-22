@@ -1,3 +1,4 @@
+import { mirror, mirrorPath } from "./knowledge/markdown.ts";
 import { catalogs } from "./knowledge/catalog.ts";
 import { agents, discovery } from "./knowledge/discovery.ts";
 import { loadCollection } from "./content/collection.ts";
@@ -54,12 +55,13 @@ export async function generate(clock: Date, entries = loadCollection()) {
   }
   write("/posts/archive/index.html", archive(layout, posts));
   const groups = hubs(editorial);
+  const mirrors = editorial.flatMap((e) => mirrorPath(e) ?? []);
   const knowledge = catalogs(editorial, groups);
   for (const [path, data] of Object.entries(knowledge)) {
     write(path, JSON.stringify(data) + "\n");
   }
-  write("/llms.txt", discovery(routes));
-  write("/agents/index.html", agents(layout));
+  write("/llms.txt", discovery(routes, mirrors.length > 0));
+  write("/agents/index.html", agents(layout, mirrors.length > 0));
   write("/topics/index.html", topicIndex(layout, groups));
   for (const group of groups) {
     write(group.route + "index.html", topicPage(layout, group));
@@ -76,12 +78,16 @@ export async function generate(clock: Date, entries = loadCollection()) {
       entry.route + "index.html",
       resource(layout, entry, rendered, editorial),
     );
+    const path = mirrorPath(entry);
+    if (path) write(path, await mirror(entry));
     index.push(searchRecord(entry, rendered.content));
   }
   write("/index.json", JSON.stringify(index) + "\n");
   for (const asset of assets) write(asset, Deno.readFileSync("static" + asset));
   const resources = editorial.map((e) => ({
     id: e.id,
+    markdownApproved: e.markdownApproved,
+    references: e.references,
     type: e.type,
     title: e.title,
     language: e.language,
@@ -104,6 +110,7 @@ export async function generate(clock: Date, entries = loadCollection()) {
       utilities: [page.route],
       artifacts: [
         ...presentation,
+        ...mirrors,
         "/index.json",
         "/llms.txt",
         ...Object.keys(knowledge),

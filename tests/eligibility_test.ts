@@ -66,14 +66,21 @@ Deno.test("fixed-clock selection is deterministic and excludes draft bodies and 
   );
   ensure(selectDraft(entries, fixture.id).draft === fixture, "Wrong draft");
   ensure(
-    !result.records.some((e) => e.markdownApproved),
-    "Unexpected redistribution",
+    result.records.every((e) =>
+      e.markdownApproved ===
+        entries.find((source) => source.id === e.id)?.markdownApproved
+    ),
+    "Selection changed redistribution permissions",
   );
 });
 Deno.test("publication inclusive, expiry exclusive, offsets and private archives", async () => {
   const selected = async (fields: Partial<Entry>) =>
     (await selectPublic([{ ...example, ...fields } as Entry], clock)).records
       .length;
+  ensure(
+    await selected({ markdownApproved: true }) === 1,
+    "Approved public entry",
+  );
   ensure(await selected({}) === 1, "Publication boundary");
   ensure(
     await selected({ publishedAt: "2026-12-22T01:00:00+01:00" }) === 1,

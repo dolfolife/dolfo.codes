@@ -124,3 +124,23 @@ Deno.test("project metadata, explicit links, translation and safe JSON-LD", asyn
     "metadata",
   );
 });
+
+Deno.test("mirror catalog requires exact URLs, unique IDs and explicit approval", async () => {
+  const row = {
+    id: "example",
+    markdownUrl: "https://dolfo.codes/knowledge/content/example.md",
+  };
+  const check = (...mirrors: unknown[]) =>
+    checkCatalog("mirrors", { version: 1, mirrors });
+  check(row);
+  reject(() => check());
+  reject(() => check(row, row));
+  reject(() => check({ ...row, id: "other" }));
+  reject(() => check({ ...row, private: true }));
+  const { files } = await generate(clock, base);
+  ensure(
+    !files.has("/knowledge/markdown.json") &&
+      !Array.from(files.keys()).some((p) => p.endsWith(".md")),
+    "Unapproved mirror",
+  );
+});

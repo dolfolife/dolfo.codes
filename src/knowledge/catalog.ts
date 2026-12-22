@@ -1,3 +1,4 @@
+import { mirrorCatalog, mirrorPath } from "./markdown.ts";
 import { authors, type Entry, topics } from "../content/types.ts";
 import { origin } from "../content/routes.ts";
 import type { hubs } from "../render/topics.ts";
@@ -20,7 +21,12 @@ export function catalogs(entries: Entry[], groups: ReturnType<typeof hubs>) {
     translationOf: e.translationOf,
     lifecycle: e.type === "project" ? e.lifecycle : undefined,
   }));
+  const mirrors = entries.flatMap((e) => {
+    const path = mirrorPath(e);
+    return path ? [{ id: e.id, markdownUrl: origin + path }] : [];
+  });
   return {
+    ...(mirrors.length ? { [mirrorCatalog]: { version: 1, mirrors } } : {}),
     "/knowledge/index.json": { version: 1, resources },
     "/knowledge/topics.json": {
       version: 1,

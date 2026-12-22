@@ -1,6 +1,7 @@
 import { generate } from "./build.ts";
 
 const types: Record<string, string> = {
+  md: "text/markdown; charset=utf-8",
   css: "text/css; charset=utf-8",
   js: "text/javascript; charset=utf-8",
   html: "text/html; charset=utf-8",

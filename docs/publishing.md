@@ -1,9 +1,7 @@
 # Reviewing a publication
 
-This change provides local selection and validation. Hugo still handles the
-existing website. Keep new-format examples outside the live Hugo input until
-migration. Hugo does not enforce these visibility rules. Never commit secrets or
-confidential drafts to a shared repository.
+The local TypeScript build enforces publication and redistribution decisions.
+Never commit secrets or confidential drafts to a shared repository.
 
 1. Prepare a [versioned record](content-model.md) locally with draft status,
    private visibility and Markdown approval false. Check claims, project
@@ -34,8 +32,15 @@ confidential drafts to a shared repository.
 Call `await selectPublic(loadCollection(), clock)` with one explicit valid Date.
 Consume only its records and assets for public outputs. Records sort newest
 publication first, undated last, then by ID. Relationships must resolve both in
-the source collection and in the selected subset. Filter that subset by Markdown
-approval before any future redistribution.
+the source collection and in the selected subset.
+
+Only selected articles, projects, experiments and playbooks with explicit
+`markdownApproved: true` receive a [Markdown mirror](knowledge-interface.md#optional-markdown).
+Pages and Search are excluded. Review text, code, references and asset rights
+before approval. The mirror links to existing public images. To withdraw only
+the mirror, clear approval and verify the next clean build removes its file,
+catalog row and HTML link. Review host removal separately before release.
+All real mirrors remain pending separate owner approval in PR 7.
 
 Pandoc reads eligible bodies from stdin using sandboxed CommonMark and emits
 JSON for destination checks. Asset selection and rendering reject raw HTML,
@@ -44,8 +49,8 @@ alternative text and an approved asset path. The [TDD image edit](migration.md#r
 documents the review and preservation checks for that historical body.
 
 For local review `selectDraft(entries, id)` returns one private draft in a
-separate result without a public manifest. No preview server is implemented
-here. Any future draft server must use loopback and separate output.
+separate result without a public manifest. The loopback preview currently
+serves the public build only.
 
 ## Offline evidence
 
@@ -55,11 +60,11 @@ only with a trusted Pandoc binary on PATH.
 
 ```sh
 deno task content:test
-deno lint src/content tests
 deno task inventory:check
+deno task validate
 ```
 
-The regression test uses 2026-12-22 at 00:00 UTC. It expects ten articles plus
-Search and twelve assets in identical order across reversed inputs. It also
+The regression test uses 2026-12-22 at 00:00 UTC. It checks ten historical articles,
+Search and twelve historical assets in identical order across reversed inputs. It also
 checks exclusions using a synthetic private article. Review these baseline
 counts when the corpus intentionally changes.

@@ -26,7 +26,7 @@ Deno.test("migrated metadata and Markdown match the frozen sources", async () =>
         (entry.publishedAt ?? null) === old.date && !entry.updatedAt &&
         entry.status === (old.draft ? "draft" : "published") &&
         entry.visibility === (old.draft ? "private" : "public") &&
-        !entry.markdownApproved &&
+        (!entry.markdownApproved || (!old.draft && old.kind !== "search")) &&
         JSON.stringify(entry.tags ?? []) === JSON.stringify(old.tags),
       "Metadata drift for " + old.id,
     );
@@ -90,7 +90,19 @@ Deno.test("historical selection preserves chronology and asset quarantine", asyn
 });
 
 Deno.test("all 82 historical heading IDs remain on their original pages", async () => {
-  const { files } = await generate(new Date("2026-12-22T00:00:00Z"));
+  const clock = new Date("2026-12-22T00:00:00Z");
+  const entries = loadCollection();
+  const { files } = await generate(clock, entries);
+  const { records } = await selectPublic(entries, clock);
+  for (const old of baseline.sources) {
+    const approved = records.some((e) =>
+      e.id === old.id && e.type === "article" && e.markdownApproved
+    );
+    ensure(
+      files.has("/knowledge/content/" + old.id + ".md") === approved,
+      "Historical mirror permission mismatch for " + old.id,
+    );
+  }
   let count = 0;
   for (const page of baseline.saved) {
     if (!page.headingIds?.length) continue;

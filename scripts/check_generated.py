@@ -182,17 +182,43 @@ def structured(entry):
         node, {"@type": "BreadcrumbList", "itemListElement": crumbs}]}
 
 
+MIRROR_CATALOG = "/knowledge/markdown.json"
+
+
+def mirror_paths(resources):
+    return {entry["route"]: "/knowledge/content/" + entry["id"] + ".md"
+            for entry in resources if entry.get("markdownApproved") is True and entry["type"] != "page"}
+
+
 def check_knowledge(root, resources, expected):
     def linked(a, b):
         return b["id"] in a["related"] + a["projects"]
 
+    mirrors = mirror_paths(resources)
+    approved = []
     rows = []
     projects = []
     for entry in resources:
-        row = {k: v for k, v in entry.items() if k != "route"}
+        row = {k: v for k, v in entry.items() if k not in ("route", "markdownApproved", "references")}
         row["canonical"] = ORIGIN + entry["route"]
         row["author"] = {"id": entry["author"], "name": AUTHORS[entry["author"]]["name"]}
         rows.append(row)
+        path = mirrors.get(entry["route"])
+        if path:
+            approved.append(dict(id=entry["id"], markdownUrl=ORIGIN + path))
+            try:
+                raw = (root / path[1:]).read_text()
+                start, data, end, body = raw.split("\n", 3)
+                header = json.loads(data, object_pairs_hook=unique_object)
+                fields = ("id", "type", "language", "title", "canonical", "author",
+                          "publishedAt", "updatedAt", "lifecycle")
+                if (start != "---" or end != "---" or not body.strip() or not isinstance(header, dict)
+                        or header.get("version") != 1
+                        or any(header.get(k) != row.get(k) for k in fields)
+                        or header.get("references") != entry.get("references", [])):
+                    yield f"{path}: inconsistent Markdown attribution"
+            except (OSError, ValueError):
+                yield f"{path}: invalid Markdown"
         if entry["type"] == "project":
             projects.append(dict(id=entry["id"], canonical=row["canonical"], lifecycle=entry["lifecycle"],
                                  resourceIds=[r["id"] for r in resources if linked(entry, r) or linked(r, entry)]))
@@ -201,18 +227,19 @@ def check_knowledge(root, resources, expected):
         ids = [r["id"] for r in resources if key in r["topics"]]
         if ids:
             topics.append(dict(id=key, name=name, canonical=f"{ORIGIN}/topics/{key}/", resourceIds=ids))
-    for path, key, items in zip(CATALOGS, ("resources", "topics", "projects"), (rows, topics, projects)):
+    catalogs = CATALOGS + ([MIRROR_CATALOG] if approved else [])
+    for path, key, items in zip(catalogs, ("resources", "topics", "projects", "mirrors"), (rows, topics, projects, approved)):
         try:
             doc = json.loads((root / path[1:]).read_text(), object_pairs_hook=unique_object)
             if doc != {"version": 1, key: items} or type(doc["version"]) is not int:
                 yield f"{path}: inconsistent knowledge catalog"
         except (OSError, ValueError):
             yield f"{path}: missing or malformed knowledge catalog"
-    paths = ["/agents/", *CATALOGS, "/posts/", "/topics/", "/projects/", "/lab/", "/about/"]
+    paths = ["/agents/", *catalogs, "/posts/", "/topics/", "/projects/", "/lab/", "/about/"]
     if (root / "llms.txt").is_file():
         raw = (root / "llms.txt").read_text()
         urls = re.findall(r"^- \[[^\]\n]+\]\(([^)]+)\)$", raw, re.M)
-        if (urls != [ORIGIN + p for p in paths if p in expected or p in CATALOGS]
+        if (urls != [ORIGIN + p for p in paths if p in expected or p in catalogs]
                 or raw.count("](") != len(urls) or raw.count("https://") != len(urls) or ".md" in raw):
             yield "invalid discovery manifest"
 
@@ -272,10 +299,12 @@ def check_site(root, manifest):
     if lab:
         generated.add("/lab/")
         listings["/lab/"] = lab
+    mirrors = mirror_paths(resources)
+    artifacts = ARTIFACTS + ([MIRROR_CATALOG, *mirrors.values()] if mirrors else [])
     expected = generated | {"/search/", *routes}
     if (sorted(generated) != sorted(manifest["generated"]) or manifest["utilities"] != ["/search/"]
             or set(routes) & {"/search/", "/projects/", "/lab/", "/lab/playbooks/", *generated}
-            or sorted(manifest["artifacts"]) != sorted(ARTIFACTS)):
+            or sorted(manifest["artifacts"]) != sorted(artifacts)):
         yield "invalid generated routes or artifacts"
     primary = [r for r in ("/", "/posts/", "/projects/", "/lab/", "/topics/", "/about/", "/search/")
                if r in expected]
@@ -285,7 +314,7 @@ def check_site(root, manifest):
             yield f"unexpected or missing asset {path}"
     assets = set(manifest["assets"])
     files = {"/" + p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
-    if files != {r + "index.html" for r in expected} | assets | set(ARTIFACTS):
+    if files != {r + "index.html" for r in expected} | assets | set(artifacts):
         yield "file set differs from manifest"
     yield from check_knowledge(root, resources, expected)
     assets &= files
@@ -311,6 +340,11 @@ def check_site(root, manifest):
                 or ("link", "/agents/") not in page.references
                 or (route == "/agents/" and not set(DISCOVERY).issubset(page.main_links))):
             yield f"{route}: invalid discovery links"
+        advertised = [ref for _, ref in page.references if "/knowledge/content/" in ref]
+        if advertised != ([mirrors[route]] if route in mirrors else []):
+            yield f"{route}: inconsistent Markdown links"
+        if page.main_links.count(MIRROR_CATALOG) != int(bool(mirrors) and route == "/agents/"):
+            yield f"{route}: inconsistent Markdown catalog link"
         if route not in routes and page.metadata:
             yield f"{route}: unexpected JSON-LD"
         if route == "/search/":
@@ -344,7 +378,7 @@ def check_site(root, manifest):
                 continue
             dest = unquote(url.path)
             if not ref.strip() or url.netloc != "dolfo.codes" or (
-                dest not in assets and (kind == "image" or (dest not in pages and dest not in DISCOVERY))
+                dest not in assets and (kind == "image" or (dest not in pages and dest not in DISCOVERY and dest != MIRROR_CATALOG and dest not in mirrors.values()))
             ):
                 yield f"{route}: missing {kind} target {ref!r}"
             elif url.fragment and dest in pages and unquote(url.fragment) not in pages[dest].ids:
