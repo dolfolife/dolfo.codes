@@ -20,11 +20,12 @@ Each catalog has numeric `version` 1 and one array. The [JSON Schema](../schemas
 
 A resource has `id`, `type`, `title`, `canonical`, `language`, `author` (ID and display name), `topics`, `related` and `projects`. An editorial `summary` is optional. Dates retain their source precision and offset. Only pages may omit `publishedAt`. An absent `updatedAt` means no substantive update date was supplied. Projects carry a separate `lifecycle`. Resources sort newest first with undated pages last and ID breaking ties.
 
-Both resource and project catalogs accept three additional v1 lifecycle codes,
-`early-pre-release`, `private-beta` and `in-development`. Existing codes and record
+Both the resource and project catalogs now accept `beta` as a v1 lifecycle
+code alongside `private-beta`, `early-pre-release` and `in-development`. Existing codes and record
 shapes are unchanged. Consumers with exhaustive enums should update both
 validators or fall back to canonical HTML for unfamiliar values. Follow the
-canonical URL for project links. A project’s summary may be its entire description.
+canonical URL for project links. Neither catalog includes `website` or
+`websitePurpose`. A `beta` lifecycle alone says nothing about waitlist availability. A project’s summary may be its entire description.
 
 - `topics` contains controlled topic IDs. Topic membership follows resource order.
 - `related` and `projects` are outgoing explicit resource IDs. Each project’s `resourceIds` combines incoming and outgoing explicit links in resource order. Shared-topic suggestions on HTML pages do not establish an editorial relationship.

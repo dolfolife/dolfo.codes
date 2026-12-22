@@ -66,6 +66,33 @@ Deno.test("legacy input remains readable only outside the live collection", () =
   );
   rejects(() => parseSource("unknown.md", '---\ntitle: "X"\n---'));
 });
+Deno.test("only projects with a safe website can specify a waitlist", () => {
+  const project = {
+    type: "project",
+    lifecycle: "beta",
+    website: "https://example.org/",
+    websitePurpose: "waitlist",
+  };
+  entry(project);
+  for (const websitePurpose of ["signup", "", null, true]) {
+    rejects(() => entry({ ...project, websitePurpose }));
+  }
+  for (
+    const website of [
+      undefined,
+      "",
+      "http://example.org/",
+      "javascript:alert(1)",
+      "https://user@example.org/",
+    ]
+  ) {
+    rejects(() => entry({ ...project, website }));
+  }
+  for (const type of ["article", "page", "experiment", "playbook"]) {
+    rejects(() => entry({ type, websitePurpose: "waitlist" }));
+  }
+});
+
 Deno.test("strict metadata and calendar validation", () => {
   for (
     const fields of [

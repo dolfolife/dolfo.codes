@@ -31,7 +31,7 @@ LIFECYCLES = {
     "idea": "idea", "exploring": "exploring", "prototype": "prototype",
     "active": "active", "maintained": "maintained", "archived": "archived",
     "early-pre-release": "early pre-release", "private-beta": "private beta",
-    "in-development": "in development",
+    "beta": "beta", "in-development": "in development",
 }
 
 

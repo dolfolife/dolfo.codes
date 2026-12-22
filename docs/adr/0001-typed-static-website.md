@@ -51,6 +51,13 @@ of the page’s publication state. Keep stable lifecycle codes in both catalogs
 and map them to readable labels in shared lists and project details. A product
 can link to its website without implying a public repository or contribution path.
 
+Keep `beta` and `private-beta` distinct. Adding a lifecycle code preserves v1
+record shapes but requires consumers with exhaustive enums to accept `beta`.
+Use the optional project field `websitePurpose` to label a verified HTTPS
+`website` as “Join the waitlist” independently of maturity. A native link
+keeps keyboard navigation and leaves registration to the destination site.
+Keep this presentation choice out of both catalogs.
+
 When only a summary is verified, use that field for the visible description
 and search text. This avoids repeating copy or inventing details to fill a body.
 The private build manifest marks these pages so Python can verify the exception

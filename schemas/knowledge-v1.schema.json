@@ -96,6 +96,7 @@
             "maintained",
             "archived",
             "early-pre-release",
+            "beta",
             "private-beta",
             "in-development"
           ]
@@ -206,6 +207,7 @@
             "maintained",
             "archived",
             "early-pre-release",
+            "beta",
             "private-beta",
             "in-development"
           ]

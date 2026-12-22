@@ -11,7 +11,10 @@ export function projectDetails(e: Extract<Entry, { type: "project" }>) {
   const links = [
     ["Repository", e.repository],
     ["Documentation", e.documentation],
-    ["Website", e.website],
+    [
+      e.websitePurpose === "waitlist" ? "Join the waitlist" : "Website",
+      e.website,
+    ],
   ]
     .map(([label, url]) => url ? `<a href="${escape(url)}">${label}</a>` : "")
     .filter(Boolean);
