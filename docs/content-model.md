@@ -39,7 +39,7 @@ drafts. Review route changes for redirects before merging.
 | playbook   | /lab/playbooks/{slug}/         |                                                                |
 | page       | /{slug}/                       | Supporting pages may omit publication dates                    |
 
-Project lifecycle values are `idea`, `exploring`, `prototype`, `active`,
+Project lifecycle values are `idea`, `exploring`, `prototype`, `beta`, `active`,
 `maintained`, `archived`, `early-pre-release`, `private-beta` and `in-development`.
 The last three appear as “early pre-release”, “private beta” and “in development”.
 A public project may describe an archived codebase.
@@ -86,6 +86,11 @@ motivation, decisions and lessons in Markdown as evidence allows. Add
 `repository`, `documentation` and `website` independently. Include contribution steps in
 the body only when verified. Supply a project-specific publication date after
 owner approval and use `updatedAt` only for substantial revisions.
+
+On projects only, set `"websitePurpose": "waitlist"` alongside a verified
+external HTTPS `website` to label the link “Join the waitlist”. This is the
+only supported purpose. Omit it for “Website”, even for a beta project with
+an ordinary homepage. Joining a waitlist does not imply immediate access.
 
 When the verified description fits in a project’s `summary`, leave the Markdown
 body blank. The renderer requires a nonempty summary in that case, shows it

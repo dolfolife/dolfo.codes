@@ -92,7 +92,7 @@ class GeneratedSiteTests(unittest.TestCase):
         return "\n".join(check_site(self.root, self.manifest))
 
     def test_project_labels(self):
-        labels = {code: code for code in ("idea", "exploring", "prototype", "active", "maintained", "archived")}
+        labels = {code: code for code in ("idea", "exploring", "prototype", "beta", "active", "maintained", "archived")}
         labels.update({"early-pre-release": "early pre-release", "private-beta": "private beta",
                        "in-development": "in development"})
         for code, label in labels.items():

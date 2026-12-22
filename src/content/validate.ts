@@ -35,7 +35,7 @@ export function instant(date: string) {
 export function validate(m: unknown): asserts m is Metadata {
   const kind = typeof m === "object" && m && "type" in m ? m.type : null;
   const extra = kind === "project"
-    ? ["lifecycle", "repository", "documentation", "website"]
+    ? ["lifecycle", "repository", "documentation", "website", "websitePurpose"]
     : kind === "experiment"
     ? ["limitations"]
     : [];
@@ -82,6 +82,10 @@ export function validate(m: unknown): asserts m is Metadata {
   );
   if (kind === "project") {
     ensure(lifecycles.some((l) => l === m.lifecycle), "Invalid lifecycle");
+    if (m.websitePurpose !== undefined) {
+      ensure(m.websitePurpose === "waitlist", "Invalid website purpose");
+      ensure(m.website !== undefined, "Website purpose requires a website");
+    }
   }
   for (
     const k of [

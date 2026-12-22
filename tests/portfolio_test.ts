@@ -207,6 +207,33 @@ Deno.test("reject private destinations and conflicting output routes", async () 
   }
 });
 
+Deno.test("website purpose alone selects the native project link label", async () => {
+  const website = "https://example.org/?a=1&b=2";
+  const ordinary = example("project", "ordinary", {
+    lifecycle: "beta",
+    website,
+  });
+  const waitlist = example("project", "waiting", {
+    lifecycle: "in-development",
+    website,
+    websitePurpose: "waitlist",
+  });
+  const { html } = await render([ordinary, waitlist]);
+  for (
+    const [project, label] of [[ordinary, "Website"], [
+      waitlist,
+      "Join the waitlist",
+    ]] as const
+  ) {
+    ensure(
+      html(project.route).includes(
+        `<p class="artifacts"><a href="https://example.org/?a=1&amp;b=2">${label}</a></p>`,
+      ),
+      project.id,
+    );
+  }
+});
+
 Deno.test("summary-only projects have one visible description and searchable text", async () => {
   const summary = "Unicycle & <sample>";
   const work = example("project", "minimal", {

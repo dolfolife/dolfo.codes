@@ -32,6 +32,7 @@ export const lifecycles = [
   "maintained",
   "archived",
   "early-pre-release",
+  "beta",
   "private-beta",
   "in-development",
 ] as const;
@@ -58,6 +59,7 @@ export type Metadata =
       repository?: string;
       documentation?: string;
       website?: string;
+      websitePurpose?: "waitlist";
     }
     | { type: "experiment"; limitations?: string }
     | { type: "playbook" }

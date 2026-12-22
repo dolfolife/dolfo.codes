@@ -154,6 +154,7 @@ Deno.test("project lifecycle codes and public labels agree across projections", 
     maintained: "maintained",
     archived: "archived",
     "early-pre-release": "early pre-release",
+    beta: "beta",
     "private-beta": "private beta",
     "in-development": "in development",
   };
@@ -163,6 +164,7 @@ Deno.test("project lifecycle codes and public labels agree across projections", 
       lifecycle,
       publishedAt: "2026-01-01",
       website: "https://example.org/",
+      websitePurpose: lifecycle === "beta" ? "waitlist" : undefined,
     })
   );
   const { files } = await generate(clock, [...base, ...entries]);
@@ -194,6 +196,9 @@ Deno.test("project lifecycle codes and public labels agree across projections", 
     const project = data[key].find((row: { id: string }) =>
       row.id === "sample-idea"
     );
+    project.websitePurpose = "waitlist";
+    reject(() => checkCatalog(key, data));
+    delete project.websitePurpose;
     project.lifecycle = "released";
     reject(() => checkCatalog(key, data));
   }
