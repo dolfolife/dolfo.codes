@@ -6,7 +6,7 @@ The [PR workflow](../.github/workflows/validate-site.yaml) runs the offline Type
 
 ## Frozen local evidence
 
-The [baseline](migration-baseline.json) captures the version 1 map at `7fe6721b4364bd45c9b80a756cee263210048314` with stable IDs, slugs, authors and SHA-256 fingerprints of UTF-8 Markdown after the closing front matter delimiter line, including trailing whitespace. Inventory tests pin the file digest. Keep it unchanged through conversions. Record reviewed body edits separately with the ID, both fingerprints and the reason. No exceptions have been approved.
+The [baseline](migration-baseline.json) captures the version 1 map at `7fe6721b4364bd45c9b80a756cee263210048314` with stable IDs, slugs, authors and SHA-256 fingerprints of UTF-8 Markdown after the closing front matter delimiter line, including trailing whitespace. Inventory tests pin the file digest. Keep it unchanged through conversions. Record reviewed body edits separately with the ID, both fingerprints and the reason.
 
 Run the [offline commands](../README.md#offline-migration-inventory) on a clean source tree. The map contains internal draft evidence and must stay outside public artifacts.
 
@@ -26,13 +26,21 @@ weight has no effect on chronological order. Search keeps its undated route.
 
 At the 2026-12-22 UTC selection boundary, ten historical articles and twelve
 historical assets qualify. The retrospective and its seven files remain
-excluded. All twelve body hashes match the frozen inventory, including the
-TDD image markup and Search's trailing newline. The image requires separate
-review. The [migration tests](../tests/migration_test.ts) also check the
-original date strings, cover, attribution, routes, tags and ordering.
+excluded. The header conversion preserved all twelve bodies, including
+Search's trailing newline. The [migration tests](../tests/migration_test.ts)
+also check the original dates, cover, attribution, routes, tags and ordering.
 
-Regenerating the map yields identical bytes because inventory compares
-normalized observations and omits summaries, topics and related IDs.
+## Reviewed TDD image edit
+
+The owner approved reuse of `/absolutes.jpg` in the TDD article with the
+alternative text “Only a Sith deals in absolutes.” The [edit record](migration-edits.json)
+stores the exact HTML and Markdown and both body fingerprints. This approval
+does not authorize redistribution of the article as Markdown.
+
+Inventory tests allow only this edit and pin the resulting hash. Migration
+tests reverse exactly one Markdown image and compare the reconstructed body
+with the frozen hash. The other eleven bodies must match directly. Regenerating
+the current map changed only the TDD body fingerprint.
 
 ## Reading the [generated map](migration-map.json)
 

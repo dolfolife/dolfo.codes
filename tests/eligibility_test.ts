@@ -1,3 +1,4 @@
+import edits from "../docs/migration-edits.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { loadCollection } from "../src/content/collection.ts";
 import { parseSource } from "../src/content/metadata.ts";
@@ -112,6 +113,9 @@ Deno.test("public relationships cannot resolve through private records", async (
   }], "Invalid translation");
 });
 Deno.test("reject unsafe and unauthorized destinations", async () => {
+  const tdd = loadCollection().find((entry) => entry.id === "tdd");
+  ensure(tdd, "Missing TDD article");
+  await rejects([{ ...tdd, body: edits[0].before }], "Raw markup");
   await rejects(
     [{ ...example, body: '<img src="/private-image.svg">' }],
     "Raw markup",

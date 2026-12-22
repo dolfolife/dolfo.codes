@@ -79,16 +79,7 @@ export async function publicAssets(entries: readonly Entry[]) {
   }
   for (const e of entries) {
     if (e.cover) check(e.cover.image, true);
-    // Account for the one legacy HTML image without enabling raw HTML rendering.
-    const legacyImage =
-      '<div align="center">\n    <img src="/absolutes.jpg">\n</div>';
-    const body = e.id === "tdd"
-      ? e.body.replaceAll("\r\n", "\n").replace(
-        legacyImage,
-        "![](/absolutes.jpg)",
-      )
-      : e.body;
-    await destinations(body, check);
+    await destinations(e.body, check);
   }
   for (const path of selected) verifyAsset(path);
   return [...selected].sort();

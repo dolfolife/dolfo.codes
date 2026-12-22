@@ -28,16 +28,10 @@ export async function markdown(
   body: string,
   assets: readonly string[],
 ) {
-  if (id === "tdd") {
-    body = body.replaceAll("\r\n", "\n").replace(
-      '<div align="center">\n    <img src="/absolutes.jpg">\n</div>',
-      "![Only a Sith deals in absolutes.](/absolutes.jpg)",
-    );
-  }
   const tree: unknown = JSON.parse(
     await pandoc(
       body,
-      "commonmark-raw_html+pipe_tables+gfm_auto_identifiers",
+      "commonmark+pipe_tables+gfm_auto_identifiers",
       "json",
     ),
   );
