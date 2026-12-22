@@ -46,7 +46,10 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     );
   }
   for (
-    const [path, type] of [["/assets/site.css", "text/css"], [
+    const [path, type] of [["/assets/search.js", "text/javascript"], [
+      "/assets/site.css",
+      "text/css",
+    ], [
       "/assets/reading.js",
       "text/javascript",
     ]]
@@ -80,15 +83,29 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     (m) => m[1],
   ).filter((h) => h !== "/posts/archive/");
   ensure(links.join() === expected.map((e) => e.route).join(), "Archive order");
+  const search = await get("/search/").text();
   ensure(
-    (await get("/search/").text()).includes('<script type="module">'),
+    search.includes(
+      '<script type="module" src="/assets/search.js"></script>',
+    ) &&
+      search.includes('<form role="search" hidden>') &&
+      search.includes('role="status"') &&
+      ["q", "type", "topic", "language"].every((name) =>
+        search.includes('name="' + name + '"')
+      ) &&
+      resources.every((e) => search.includes('href="' + e.route + '"')),
     "Search module missing",
   );
   const index = await get("/index.json").text();
   const hits = JSON.parse(index);
   ensure(
     Array.isArray(hits) && hits.length === resources.length &&
-      resources.every((e, i) => hits[i].permalink === e.canonical) &&
+      resources.every((e, i) =>
+        hits[i].permalink === e.canonical && hits[i].title === e.title &&
+        hits[i].summary === (e.summary || hits[i].content.slice(0, 180)) &&
+        hits[i].language === e.language && hits[i].type === e.type &&
+        JSON.stringify(hits[i].topics) === JSON.stringify(e.topics)
+      ) &&
       index.includes("WorkChoir"),
     "search",
   );

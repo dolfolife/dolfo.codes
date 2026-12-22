@@ -279,3 +279,30 @@ code .co {
     gap: .45rem 1rem;
   }
 }
+form[role="search"]:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  font: 1rem/1.5 system-ui;
+}
+form[role="search"] label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+form[role="search"] label:first-child {
+  flex-basis: 100%;
+}
+form[role="search"] :is(select,input,button) {
+  display: block;
+  width: 100%;
+  padding: .65em;
+  font: inherit;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--muted);
+}
+form[role="search"] button {
+  width: auto;
+  cursor: pointer;
+}

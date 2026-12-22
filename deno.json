@@ -5,12 +5,13 @@
   "lock": false,
   "nodeModulesDir": "none",
   "tasks": {
-    "content:test": "deno test --no-remote --no-npm --no-prompt --allow-read=content,static,assets/site.css,assets/reading.js,tests/fixtures --allow-run=pandoc tests",
+    "search:measure": "deno run --no-remote --no-npm --no-prompt --allow-read=content,static,assets/site.css,assets/reading.js,assets/search.js --allow-run=pandoc scripts/measure_search.ts",
+    "content:test": "deno test --no-remote --no-npm --no-prompt --allow-read=content,static,assets/site.css,assets/reading.js,assets/search.js,tests/fixtures --allow-run=pandoc tests",
     "inventory": "deno run --no-remote --no-npm --no-prompt --allow-read=content,static,public,docs/migration-baseline.json --allow-write=docs/migration-map.json scripts/inventory.ts",
     "inventory:test": "deno test --no-remote --no-npm --no-prompt --allow-read=content,static,public,docs/migration-baseline.json,docs/migration-map.json,.github/workflows scripts/inventory_test.ts",
     "inventory:check": "deno check --no-remote --no-npm scripts/inventory_test.ts && deno lint scripts/inventory.ts scripts/inventory_test.ts && deno task inventory:test",
     "validate": "sh scripts/validate-site.sh",
-    "build": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts && deno run --no-remote --no-npm --no-prompt --allow-run=pandoc --allow-read=content,static,assets/site.css,assets/reading.js,.build --allow-write=.build src/build.ts",
-    "preview": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts && deno run --no-remote --no-npm --no-prompt --allow-run=pandoc --allow-read=content,static,assets/site.css,assets/reading.js --allow-net=127.0.0.1:8000 src/preview.ts"
+    "build": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts && deno run --no-remote --no-npm --no-prompt --allow-run=pandoc --allow-read=content,static,assets/site.css,assets/reading.js,assets/search.js,.build --allow-write=.build src/build.ts",
+    "preview": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts && deno run --no-remote --no-npm --no-prompt --allow-run=pandoc --allow-read=content,static,assets/site.css,assets/reading.js,assets/search.js --allow-net=127.0.0.1:8000 src/preview.ts"
   }
 }

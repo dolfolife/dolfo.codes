@@ -3,7 +3,8 @@ import { selectPublic } from "./content/eligibility.ts";
 import { ensure } from "./content/validate.ts";
 import { markdown } from "./render/markdown.ts";
 import { hubs, topicIndex, topicPage } from "./render/topics.ts";
-import { archive, home, resource, search, writing } from "./render/pages.ts";
+import { archive, home, resource, writing } from "./render/pages.ts";
+import { search } from "./render/search.ts";
 import { searchRecord } from "./render/search_index.ts";
 import { generatedRoutes, inLab } from "./content/routes.ts";
 import { connections } from "./render/reading.ts";
@@ -39,7 +40,11 @@ export async function generate(clock: Date, entries = loadCollection()) {
       typeof value === "string" ? new TextEncoder().encode(value) : value,
     );
   }
-  const presentation = ["/assets/site.css", "/assets/reading.js"];
+  const presentation = [
+    "/assets/site.css",
+    "/assets/reading.js",
+    "/assets/search.js",
+  ];
   for (const path of presentation) {
     ensure(Deno.lstatSync(path.slice(1)).isFile, "Invalid presentation asset");
     write(path, Deno.readFileSync(path.slice(1)));
@@ -70,6 +75,7 @@ export async function generate(clock: Date, entries = loadCollection()) {
     id: e.id,
     type: e.type,
     title: e.title,
+    language: e.language,
     route: e.route,
     topics: e.topics,
     publishedAt: e.publishedAt,

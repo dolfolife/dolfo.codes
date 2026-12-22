@@ -1,5 +1,4 @@
 """Independently verify one offline build and its private manifest."""
-import hashlib
 from datetime import datetime, timezone
 import json
 import re
@@ -178,17 +177,17 @@ def check_site(root, manifest):
     expected = generated | {"/search/", *routes}
     if (sorted(generated) != sorted(manifest["generated"]) or manifest["utilities"] != ["/search/"]
             or set(routes) & {"/search/", "/projects/", "/lab/", "/lab/playbooks/", *generated}
-            or sorted(manifest["artifacts"]) != ["/assets/reading.js", "/assets/site.css", "/index.json"]):
+            or sorted(manifest["artifacts"]) != ["/assets/reading.js", "/assets/search.js", "/assets/site.css", "/index.json"]):
         yield "invalid generated routes or artifacts"
     primary = [r for r in ("/", "/posts/", "/projects/", "/lab/", "/topics/", "/about/", "/search/")
                if r in expected]
-    for path in ("assets/reading.js", "assets/site.css"):
+    for path in ("assets/reading.js", "assets/search.js", "assets/site.css"):
         file = root / path
         if not file.is_file() or file.read_bytes() != (Path(__file__).parent.parent / path).read_bytes():
             yield f"unexpected or missing asset {path}"
     assets = set(manifest["assets"])
     files = {"/" + p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
-    if files != {r + "index.html" for r in expected} | assets | {"/index.json", "/assets/site.css", "/assets/reading.js"}:
+    if files != {r + "index.html" for r in expected} | assets | {"/index.json", "/assets/site.css", "/assets/reading.js", "/assets/search.js"}:
         yield "file set differs from manifest"
     assets &= files
     for file in files:
@@ -210,12 +209,8 @@ def check_site(root, manifest):
                 or page.styles != ["/assets/site.css"]):
             yield f"{route}: invalid navigation or stylesheet"
         if route == "/search/":
-            # Pin the existing inline search implementation until search moves to its own module.
-            for attrs, body in page.scripts:
-                digest = hashlib.sha256(body.encode()).hexdigest()
-                if (attrs != {"type": "module"} or len(page.scripts) != 1 or
-                        digest != "e8babd023ba2d487e4bfc0f99fba1d0ca878a5a6651a44a8b20b4eb04860c9d3"):
-                    yield f"{route}: unexpected script"
+            if page.scripts != [[{"type": "module", "src": "/assets/search.js"}, ""]]:
+                yield f"{route}: unexpected script"
         else:
             allowed = [[{"type": "module", "src": "/assets/reading.js"}, ""]]
             if page.scripts != (allowed if route in routes and page.code else []):
@@ -271,12 +266,22 @@ def check_site(root, manifest):
 
     if "/index.json" in files:
         index = json.loads((root / "index.json").read_text(encoding="utf-8"))
-        if len(index) != len(routes):
+        if not isinstance(index, list) or len(index) != len(routes):
             yield "search count mismatch"
+            return
         for row, article in zip(index, resources):
-            if (row.get("permalink") != ORIGIN + article["route"] or row.get("title") != article["title"]
+            if (not isinstance(row, dict) or set(row) != {"title", "permalink", "summary", "content",
+                                                            "type", "topics", "language", "terms"}
+                    or any(row[key] != article[key] for key in ("type", "topics", "language"))
+                    or row.get("permalink") != ORIGIN + article["route"] or row.get("title") != article["title"]
                     or not all(isinstance(row.get(k), str) and row[k].strip() for k in ("summary", "content"))):
                 yield "invalid search record"
+                continue
+            terms = {}
+            for field, weight in (("content", 1), ("summary", 4), ("title", 8)):
+                terms.update(dict.fromkeys(re.findall(r"[^\W_]+", row[field].lower()), weight))
+            if row["terms"] != terms or any(type(v) is not int for v in row["terms"].values()):
+                yield "invalid search record weights"
 
 
 if __name__ == "__main__":

@@ -12,14 +12,14 @@ class GeneratedSiteTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         route = "/posts/example/"
-        self.manifest = {"resources": [{"route": route, "id": "example", "title": "Post", "topics": ["quality"],
+        self.manifest = {"resources": [{"route": route, "id": "example", "title": "Post", "language": "en", "topics": ["quality"],
                                         "publishedAt": "2026-01-01", "type": "article", "related": []}],
                          "generated": ["/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/"],
                          "utilities": ["/search/"],
-                         "artifacts": ["/assets/reading.js", "/assets/site.css", "/index.json"],
+                         "artifacts": ["/assets/reading.js", "/assets/search.js", "/assets/site.css", "/index.json"],
                          "assets": ["/image.svg"]}
         (self.root / "assets").mkdir()
-        for asset in ("assets/site.css", "assets/reading.js"):
+        for asset in ("assets/site.css", "assets/reading.js", "assets/search.js"):
             (self.root / asset).write_bytes((Path(__file__).parent.parent / asset).read_bytes())
         for url in ("/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/", "/search/", route):
             path = self.root / url[1:] / "index.html"
@@ -38,12 +38,15 @@ class GeneratedSiteTests(unittest.TestCase):
                 '<a href="/#top">Home</a><a href="/posts/example/">Post</a>'
                 '<img alt="Diagram" src="/image.svg"></main>'
             )
+        self.search = self.root / "search/index.html"
+        self.search.write_text(self.search.read_text() + '<script type="module" src="/assets/search.js"></script>')
         self.page = path
         self.image = self.root / "image.svg"
         self.image.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
         self.index = self.root / "index.json"
         self.index.write_text(json.dumps([dict(title="Post", summary="Intro", content="Text",
-                                               permalink=ORIGIN + route)]))
+                                               type="article", language="en", topics=["quality"],
+                                               terms={"post": 8, "intro": 4, "text": 1}, permalink=ORIGIN + route)]))
 
     def errors(self):
         return "\n".join(check_site(self.root, self.manifest))
@@ -79,6 +82,14 @@ class GeneratedSiteTests(unittest.TestCase):
         self.assertIn("invalid generated routes", self.errors())
         self.manifest["resources"][0]["type"] = "experiment"
         self.assertIn("invalid resource route", self.errors())
+
+    def test_search(self):
+        self.search.write_text(self.search.read_text().replace("/assets/search.js", "/assets/reading.js"))
+        self.assertIn("unexpected script", self.errors())
+        row = json.loads(self.index.read_text())[0]
+        for key, value in (("language", "es"), ("topics", []), ("type", "page"), ("terms", {"text": 8})):
+            self.index.write_text(json.dumps([{**row, key: value}]))
+            self.assertIn("invalid search record", self.errors())
 
     def test_manifest(self):
         self.index.write_text("[]")

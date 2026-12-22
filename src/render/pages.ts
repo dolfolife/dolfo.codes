@@ -141,33 +141,3 @@ export function resource(
     e.language,
   );
 }
-export function search(layout: Layout, entry: Entry, entries: Entry[]) {
-  return layout(
-    entry.route,
-    entry.title,
-    `<h1>${escape(entry.title)}</h1>
-<label hidden>Search the site<input type="search"></label><p role="status"></p>${
-      list(entries)
-    }
-<script type="module">
-const input=document.querySelector("input"), status=document.querySelector('[role="status"]');
-try {
- const response=await fetch("/index.json");
- const records=await response.json();
- const items=[...document.querySelectorAll("ol li")];
- input.parentElement.hidden=false;
- input.addEventListener("input",()=>{
- const query=input.value.trim().toLowerCase();
- let count=0;
- items.forEach((item,i)=>{
- const {title,summary,content}=records[i];
- item.hidden=![title,summary,content].join(" ").toLowerCase().includes(query);
- if(!item.hidden) count++;
- });
- status.textContent=query?(count?count+" matches":"No matches. Try another term."):"";
- });
-} catch {status.textContent="Search unavailable. Browse all entries below."}
-</script>`,
-    entry.language,
-  );
-}
