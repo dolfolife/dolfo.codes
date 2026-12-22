@@ -34,13 +34,15 @@ drafts. Review route changes for redirects before merging.
 | Type       | Path under https://dolfo.codes | Additional fields                                              |
 | ---------- | ------------------------------ | -------------------------------------------------------------- |
 | article    | /posts/{slug}/                 |                                                                |
-| project    | /projects/{slug}/              | Required lifecycle, optional repository and documentation URLs |
+| project    | /projects/{slug}/              | Required lifecycle, optional repository, documentation and website URLs |
 | experiment | /lab/{slug}/                   | Optional limitations text                                      |
 | playbook   | /lab/playbooks/{slug}/         |                                                                |
 | page       | /{slug}/                       | Supporting pages may omit publication dates                    |
 
 Project lifecycle values are `idea`, `exploring`, `prototype`, `active`,
-`maintained` and `archived`. A public project may describe an archived codebase.
+`maintained`, `archived`, `early-pre-release`, `private-beta` and `in-development`.
+The last three appear as “early pre-release”, “private beta” and “in development”.
+A public project may describe an archived codebase.
 Editorial archive status withdraws the page itself.
 
 ## Attribution and links
@@ -58,7 +60,7 @@ Editorial archive status withdraws the page itself.
   `translationOf` to the original ID of the same type. Each language can occur
   once per original. Translation chains fail.
 - Use absolute HTTPS URLs without credentials for external `references`,
-  repository and documentation. In Markdown use root-relative links for site
+  repository, documentation and website links. In Markdown use root-relative links for site
   paths. A trailing slash may be omitted. Fragment existence needs rendered-page
   checks.
 - Optional `cover` requires `image` and `alt` and accepts `caption`. See
@@ -81,9 +83,15 @@ No migrated entry grants Markdown redistribution.
 Use the draft example above with a unique ID and slug, change `type` to
 `project` and add a verified `lifecycle`. Describe the problem, audience,
 motivation, decisions and lessons in Markdown as evidence allows. Add
-`repository` and `documentation` independently. Include contribution steps in
+`repository`, `documentation` and `website` independently. Include contribution steps in
 the body only when verified. Supply a project-specific publication date after
 owner approval and use `updatedAt` only for substantial revisions.
+
+When the verified description fits in a project’s `summary`, leave the Markdown
+body blank. The renderer requires a nonempty summary in that case, shows it
+once above the project status and uses it for search. It omits the prose
+section and reading time. Articles and other substantive resources still
+require a body.
 
 For an `experiment`, separate hypothesis, setup, procedure and observations
 in the body. Put a short caveat in `limitations` when useful. Choose

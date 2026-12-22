@@ -117,7 +117,7 @@ export function resource(
  <p class="meta">By ${escape(authors[e.author].name)}${
       e.publishedAt ? " · Published " + date(e.publishedAt) : ""
     }${e.updatedAt ? " · Updated " + date(e.updatedAt) : ""}${
-      e.type === "page" ? "" : ` · ${minutes} min read`
+      e.type === "page" || !html ? "" : ` · ${minutes} min read`
     }</p>
  ${
       path
@@ -137,7 +137,7 @@ export function resource(
         : ""
     }
  ${contents(headings)}
- <section class="prose">${html}</section>
+ ${html ? `<section class="prose">${html}</section>` : ""}
  ${limitations(e)}
  ${about.length ? `<h2>Selected writing</h2>${list(about)}` : ""}
  ${

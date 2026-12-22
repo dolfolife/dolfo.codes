@@ -3,6 +3,7 @@ import { catalogs } from "./knowledge/catalog.ts";
 import { agents, discovery } from "./knowledge/discovery.ts";
 import { loadCollection } from "./content/collection.ts";
 import { selectPreview, selectPublic } from "./content/eligibility.ts";
+import { isSummaryOnlyProject } from "./content/types.ts";
 import { ensure } from "./content/validate.ts";
 import { markdown } from "./render/markdown.ts";
 import { hubs, topicIndex, topicPage } from "./render/topics.ts";
@@ -125,7 +126,21 @@ async function render(
   write("/search/index.html", search(layout, page, editorial));
   const index = [];
   for (const entry of editorial) {
-    const rendered = await markdown(entry.id, entry.body, assets);
+    let rendered;
+    if (isSummaryOnlyProject(entry)) {
+      ensure(
+        entry.summary && entry.summary.trim(),
+        "Empty project " + entry.id,
+      );
+      rendered = {
+        html: "",
+        content: entry.summary,
+        headings: [],
+        hasCode: false,
+      };
+    } else {
+      rendered = await markdown(entry.id, entry.body, assets);
+    }
     write(
       entry.route + "index.html",
       resource(layout, entry, rendered, editorial),
@@ -158,6 +173,7 @@ async function render(
     translationOf: e.translationOf,
     projects: e.projects ?? [],
     related: e.related ?? [],
+    summaryOnly: isSummaryOnlyProject(e) || undefined,
     lifecycle: e.type === "project" ? e.lifecycle : undefined,
   }));
   return {

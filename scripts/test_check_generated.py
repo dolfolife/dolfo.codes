@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from check_generated import Page, valid_resource_body, valid_lifecycle
 from check_generated import check_site, ORIGIN, ARTIFACTS, DISCOVERY, CATALOGS, structured
 
 
@@ -89,6 +90,31 @@ class GeneratedSiteTests(unittest.TestCase):
 
     def errors(self):
         return "\n".join(check_site(self.root, self.manifest))
+
+    def test_project_labels(self):
+        labels = {code: code for code in ("idea", "exploring", "prototype", "active", "maintained", "archived")}
+        labels.update({"early-pre-release": "early pre-release", "private-beta": "private beta",
+                       "in-development": "in development"})
+        for code, label in labels.items():
+            self.page.write_text(f'<p class="lifecycle">Project status · {label}</p>')
+            page = Page(self.page)
+            self.assertTrue(valid_lifecycle(code, page), code)
+            self.assertFalse(valid_lifecycle("released", page))
+            self.assertFalse(valid_lifecycle("active" if code != "active" else "idea", page))
+
+    def test_summary_only_requires_one_project_lead(self):
+        entry = dict(type="project", summaryOnly=True, summary="Short & clear")
+        lead = '<p class="lead">Short &amp; clear</p>'
+
+        def page(content):
+            self.page.write_text(f"<main><article>{content}</article></main>")
+            return Page(self.page)
+
+        self.assertTrue(valid_resource_body(entry, page(lead)))
+        self.assertFalse(valid_resource_body(dict(entry, type="article"), page(lead)))
+        self.assertFalse(valid_resource_body(dict(entry, summaryOnly=False), page(lead)))
+        for content in ("", lead * 2, lead + '<section></section>', lead + '<p class="meta">1 min read</p>'):
+            self.assertFalse(valid_resource_body(entry, page(content)))
 
     def test_xml(self):
         for old, new in (("2026-01-01", "2026-01-02"), ("/posts/example/", "/private/")):

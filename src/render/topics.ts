@@ -1,4 +1,9 @@
-import { type Entry, type Topic, topics } from "../content/types.ts";
+import {
+  type Entry,
+  lifecycleLabel,
+  type Topic,
+  topics,
+} from "../content/types.ts";
 import { escape } from "./html.ts";
 import type { Layout } from "./layout.ts";
 
@@ -31,7 +36,7 @@ export function list(entries: Entry[], compact = false) {
         e.type === "article"
           ? ""
           : `<strong>${e.type}${
-            e.type === "project" ? " · " + e.lifecycle : ""
+            e.type === "project" ? " · " + lifecycleLabel(e.lifecycle) : ""
           }</strong>`
       }${e.publishedAt ? date(e.publishedAt) : ""}</span><div><a href="${
         escape(e.route)
