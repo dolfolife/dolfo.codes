@@ -45,6 +45,26 @@ The following baseline predates the WorkChoir project page. Deno 2.9.8 on aarch6
 
 The dedicated TDD and Docker articles moved to first place. Leadership retained all five hits in the same order. WorkChoir returned its origin article. This small sample gives no estimate of broader relevance or device latency.
 
+### Search measurements by publication date
+
+The benchmark generates the public index at the requested instant and uses
+the matching manifest to identify results. The legacy payload is a projection
+of those same rows. A later clock can include newly eligible resources while
+private drafts stay excluded.
+
+With WorkChoir published and both other products undated, Deno 2.9.8 on
+aarch64-apple-darwin produced the following results. Each timing is the
+median weighted query time in microseconds using the method above.
+
+| UTC clock | Records | Legacy bytes | Index bytes | WorkChoir | Monara | AI Hub House |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2026-12-22T00:00:00Z | 12 | 72,129 | 118,281 | 0.39 | 0.29 | 0.37 |
+| 2027-01-01T00:00:00Z | 12 | 72,129 | 118,281 | 0.39 | 0.28 | 0.38 |
+
+At both clocks, both methods returned `workchoir` followed by
+`workchoir-origin` for WorkChoir. Monara and AI Hub House had zero hits.
+The later clock is a test input only.
+
 ## Migration inventory
 
 `scripts/inventory.ts` reads the content, static and saved public trees and imports the frozen baseline and local registries. It uses the same `parseSource`, `routeFor` and `checkCollection` as generation. Legacy headers are limited to known sources. Version 1 JSON records derive their routes from type and slug independently of file location. Duplicate metadata keys, conflicting publication states, missing relationships and ID or route collisions fail before map replacement.

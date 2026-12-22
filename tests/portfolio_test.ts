@@ -356,7 +356,7 @@ Deno.test("WorkChoir presents approved facts, links and contribution routes", as
   );
 });
 
-Deno.test("approved product drafts contain only the supplied descriptions and website", () => {
+Deno.test("approved product records contain only the supplied descriptions and website", () => {
   const entries = loadCollection();
   for (
     const [id, title, summary, lifecycle, website, purpose] of [
@@ -391,5 +391,58 @@ Deno.test("approved product drafts contain only the supplied descriptions and we
         !entry.tags && !entry.cover && !entry.markdownApproved,
       id,
     );
+  }
+});
+
+Deno.test("independent publication boundaries gate all project outputs", async () => {
+  const first = example("project", "first-sample", {
+    publishedAt: "2027-01-01",
+  });
+  const second = example("project", "second-sample", {
+    publishedAt: "2027-01-03T08:30:00Z",
+  });
+  const hidden = example("project", "private-sample", {
+    status: "draft",
+    visibility: "private",
+    publishedAt: "2026-01-01",
+  });
+  const products = [first, second, hidden];
+  for (
+    const [timestamp, count] of [
+      ["2026-12-31T23:59:59.999Z", 0],
+      ["2027-01-01T00:00:00Z", 1],
+      ["2027-01-03T08:29:59.999Z", 1],
+      ["2027-01-03T08:30:00Z", 2],
+    ] as const
+  ) {
+    const { files, manifest } = await generate(new Date(timestamp), [
+      ...base,
+      ...products,
+    ]);
+    const read = (path: string) => {
+      const bytes = files.get(path);
+      ensure(bytes, path);
+      return new TextDecoder().decode(bytes);
+    };
+    const catalog = JSON.parse(read("/knowledge/index.json")).resources;
+    const projects = JSON.parse(read("/knowledge/projects.json")).projects;
+    const index = JSON.parse(read("/index.json"));
+    const sitemap = read("/sitemap.xml");
+    products.forEach((product, i) => {
+      const visible = i < count;
+      const matches = (item: { id: string }) => item.id === product.id;
+      ensure(
+        files.has(product.route + "index.html") === visible &&
+          manifest.resources.some(matches) === visible &&
+          catalog.some(matches) === visible &&
+          projects.some(matches) === visible &&
+          index.some((row: { permalink: string }) =>
+              row.permalink === product.canonical
+            ) === visible &&
+          read("/search/index.html").includes(product.route) === visible &&
+          sitemap.includes("<loc>" + product.canonical + "</loc>") === visible,
+        product.id + " at " + timestamp,
+      );
+    });
   }
 });

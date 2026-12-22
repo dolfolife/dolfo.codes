@@ -135,3 +135,42 @@ Deno.test("WorkChoir search separates the project from its origin article", asyn
     );
   }
 });
+
+Deno.test("Monara and AI Hub House queries follow their independent page dates", async () => {
+  const entries = loadCollection();
+  const projects = entries.filter((e) =>
+    e.id === "monara" || e.id === "ai-hub-house"
+  );
+  ensure(projects.length === 2, "Missing product records");
+  const times = new Set([Date.parse("2026-12-22T00:00:00Z")]);
+  for (const project of projects) {
+    if (project.publishedAt) {
+      const start = Date.parse(project.publishedAt);
+      times.add(start - 1);
+      times.add(start);
+    }
+  }
+  for (const time of times) {
+    const { files } = await generate(new Date(time), entries);
+    const index = JSON.parse(
+      new TextDecoder().decode(files.get("/index.json")),
+    );
+    for (const project of projects) {
+      const visible = project.status === "published" &&
+        project.visibility === "public" &&
+        !!project.publishedAt && Date.parse(project.publishedAt) <= time &&
+        (!project.updatedAt || Date.parse(project.updatedAt) <= time) &&
+        (!project.expiresAt || time < Date.parse(project.expiresAt));
+      const hits = rank(
+        index,
+        readState(new URLSearchParams({ q: project.title, type: "project" })),
+      );
+      ensure(
+        hits.some(({ index: i }) =>
+          index[i].permalink === project.canonical
+        ) === visible,
+        project.id + " at " + new Date(time).toISOString(),
+      );
+    }
+  }
+});

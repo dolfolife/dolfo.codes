@@ -118,3 +118,16 @@ renderer appends the canonical sitemap URL. Only synthetic tests supply
 this argument. The CLI has no policy configured and the release checks
 reject robots output until the owner approves actual directives and the
 checks are updated for that reviewed policy.
+
+Keep the ten historical articles, twelve assets and 82 saved heading IDs
+anchored to the migration evidence. Real project tests read each page’s
+editorial state and date independently. Product availability and waitlist
+access do not establish a page publication date.
+
+Synthetic projects exercise the millisecond before and the instant of each
+publication across HTML, the manifest, both resource and project catalogs,
+search and the sitemap. A dated private draft stays absent throughout.
+The private project fixture and in-memory draft copies keep preview isolation
+covered even after both product pages become public. A build missing a future
+preserved project can pass historical reconciliation only with the appropriate
+clock. The same build must fail complete release reconciliation.

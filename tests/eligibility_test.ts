@@ -3,7 +3,7 @@ import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { loadCollection } from "../src/content/collection.ts";
 import { parseSource } from "../src/content/metadata.ts";
 import { selectDraft, selectPublic } from "../src/content/eligibility.ts";
-import { ensure } from "../src/content/validate.ts";
+import { ensure, instant } from "../src/content/validate.ts";
 import type { Entry } from "../src/content/types.ts";
 const clock = new Date("2026-12-22T00:00:00Z");
 const fixture = parseSource(
@@ -37,15 +37,6 @@ Deno.test("fixed-clock selection is deterministic and excludes draft bodies and 
       "workchoir-origin",
     "Unexpected redistribution permissions",
   );
-  for (const id of ["monara", "ai-hub-house"]) {
-    const { draft } = selectDraft(entries, id);
-    ensure(
-      draft.status === "draft" && draft.visibility === "private" &&
-        draft.route === "/projects/" + id + "/" &&
-        !draft.publishedAt && !draft.updatedAt && !draft.expiresAt,
-      id,
-    );
-  }
   const result = await selectPublic(entries, clock);
   ensure(
     JSON.stringify(result) ===
@@ -74,7 +65,7 @@ Deno.test("fixed-clock selection is deterministic and excludes draft bodies and 
     "Wrong asset selection",
   );
   ensure(
-    !/monara|waitlist|ai-hub-house|aihub\.house|year-building-ai|a-year-of-building|ai-retrospective|private-fixture|private-image|PRIVATE_FIXTURE/i
+    !/year-building-ai|a-year-of-building|ai-retrospective|private-fixture|private-image|PRIVATE_FIXTURE/i
       .test(JSON.stringify(result)),
     "Private data escaped",
   );
@@ -87,6 +78,39 @@ Deno.test("fixed-clock selection is deterministic and excludes draft bodies and 
     "Selection changed redistribution permissions",
   );
 });
+Deno.test("real product selection follows each page publication independently", async () => {
+  const entries = loadCollection();
+  for (const id of ["monara", "ai-hub-house"]) {
+    const product = entries.find((e) => e.id === id);
+    ensure(
+      product?.type === "project" &&
+        product.route === "/projects/" + id + "/" &&
+        !product.updatedAt && !product.expiresAt,
+      id,
+    );
+    const selected = async (at: Date) =>
+      (await selectPublic(entries, at)).records.some((e) => e.id === id);
+    if (product.status === "draft") {
+      ensure(
+        selectDraft(entries, id).draft === product && !product.publishedAt &&
+          !await selected(clock),
+        id,
+      );
+    } else {
+      ensure(
+        product.status === "published" && product.visibility === "public" &&
+          product.publishedAt,
+        id,
+      );
+      const start = instant(product.publishedAt);
+      ensure(
+        !await selected(new Date(start - 1)) && await selected(new Date(start)),
+        id,
+      );
+    }
+  }
+});
+
 Deno.test("publication inclusive, expiry exclusive, offsets and private archives", async () => {
   const selected = async (fields: Partial<Entry>) =>
     (await selectPublic([{ ...example, ...fields } as Entry], clock)).records

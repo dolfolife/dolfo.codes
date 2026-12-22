@@ -151,18 +151,24 @@ Deno.test("ambiguous tag paths and invalid crawler input fail closed", () => {
   }
 });
 
-Deno.test("full inventory reconciles at the latest project publication", async () => {
+function releaseClock() {
   const dates = current.sources.flatMap((s) =>
     s.kind === "project" && s.status === "published" && s.date
       ? [instant(s.date)]
       : []
   );
-  const release = new Date(Math.max(clock.getTime(), ...dates));
+  return new Date(Math.max(clock.getTime(), ...dates));
+}
+
+Deno.test("full inventory reconciles at the latest project publication", async () => {
+  const release = releaseClock();
   reconcile((await generate(release)).files);
 });
 
 Deno.test("future projects require 404 until each publication and 200 thereafter", async () => {
-  const { files } = await generate(clock);
+  const start = releaseClock();
+  const next = new Date(start.getTime() + 1);
+  const { files } = await generate(start);
   const first = "/projects/first/";
   const second = "/projects/second/";
   const rows = [
@@ -180,13 +186,13 @@ Deno.test("future projects require 404 until each publication and 200 thereafter
       route,
       status: "published",
       visibility: "public",
-      date: i === 0 ? "2026-12-22" : "2026-12-23",
+      date: (i === 0 ? start : next).toISOString(),
     })),
   ];
-  const check = (date: Date) => reconcile(files, rows, aliases, date, sources);
-  const expectFailure = (message: string) => {
+  const check = (date?: Date) => reconcile(files, rows, aliases, date, sources);
+  const expectFailure = (message: string, run = () => check(start)) => {
     try {
-      check(clock);
+      run();
     } catch (error) {
       ensure(String(error).includes(message), String(error));
       return;
@@ -195,10 +201,12 @@ Deno.test("future projects require 404 until each publication and 200 thereafter
   };
   expectFailure("Missing target " + first);
   files.set(first + "index.html", new Uint8Array());
-  check(clock);
+  check(start);
+  expectFailure("Missing target " + second, () => check());
   files.set(second + "index.html", new Uint8Array());
   expectFailure("Premature target " + second);
-  check(new Date("2026-12-23"));
+  check(next);
+  check();
   files.delete("/posts/hello-world/index.html");
   expectFailure("Missing target /posts/hello-world/");
 });

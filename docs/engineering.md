@@ -8,6 +8,27 @@ Deno tasks disable remote imports, npm and permission prompts. Tool verification
 
 For reproduction, pass an explicit UTC instant such as `deno task build 2026-12-22T00:00:00Z`. Compare the printed directories with `diff -r`. Current-time builds use publication and expiry rules. The fixed-clock regression test pins the ten-article migration baseline. Review changes in eligibility and inventory before changing expectations.
 
+## Measuring search
+
+Run the benchmark with the build instant to reproduce its eligible corpus.
+
+```sh
+deno task search:measure 2026-12-22T00:00:00Z
+deno task search:measure 2027-01-01T00:00:00Z
+```
+
+Omitting the argument retains the first clock. Supply a UTC timestamp ending
+in `Z`, with seconds and optionally one to three fractional digits. Invalid
+calendar dates, offsets, date-only inputs and extra arguments fail before
+generation. Compare record counts, uncompressed bytes and ordered result IDs
+alongside the [local query timings](architecture.md#search-measurements-by-publication-date).
+Use the actual publication instant when measuring a newly approved page.
+
+A valid clock still requires a consistent collection. On 2026-12-18 UTC
+the Docker Sandboxes article references `workchoir-origin`, which becomes
+eligible on 2026-12-19. Generation rejects that unresolved relationship,
+so the benchmark cannot report a corpus for December 18.
+
 ## Pull request validation
 
 The [workflow](../.github/workflows/validate-site.yaml) gates the same script on the repository variable `OFFLINE_SITE_RUNNER_READY` equalling `true`. Leave it unset until an administrator verifies a disposable, isolated self-hosted runner labelled `dolfo-site-isolated` with the exact [tool versions](../README.md#local-development), POSIX shell, date and diff. Isolate untrusted PR code from secrets, persistent state and privileged networks. The job checks out sources without submodules or persistent credentials. No tool installation steps run. A skipped job provides no validation evidence.
