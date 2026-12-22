@@ -1,6 +1,25 @@
 ---
-title: "Coaching and Mentoring"
-date: 2024-02-17T10:10:43-06:00
+{
+  "id": "mentoring",
+  "slug": "mentoring-coaching-sponsorship",
+  "topics": [
+    "leadership"
+  ],
+  "version": 1,
+  "language": "en",
+  "author": "dolfo",
+  "type": "article",
+  "markdownApproved": false,
+  "status": "published",
+  "visibility": "public",
+  "title": "Coaching and Mentoring",
+  "publishedAt": "2024-02-17T10:10:43-06:00",
+  "summary": "When should you share advice or ask questions? A framework based on how well each person knows the domain.",
+  "related": [
+    "cohesion",
+    "delegation"
+  ]
+}
 ---
 
 Many times as a Software Engineer you might have realized you grown your toolset of skills and feel you deserve a promotion. However, during the promotion cycle, your manager gave you feedback that for you to get promoted you need to grow others around you. This statement might have puzzled you, since when has your performance as an individual contributor had anything to do with other people? It is called the Individual Contributor path for a reason, no?

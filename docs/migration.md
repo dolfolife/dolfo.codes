@@ -17,6 +17,23 @@ Run the [offline commands](../README.md#offline-migration-inventory) on a clean 
 | assets | 19 files. The prior audit observed Hugo copying all seven SVG and Mermaid files under year-building-ai despite draft exclusion. Quarantine that entire directory. |
 | routes | 60 unique paths including inferred and excluded entries. Snapshot presence and sitemap membership are independent. Compare 82 saved heading IDs within their pages. Fragments for missing articles remain unknown. |
 
+## JSON header migration
+
+All eleven articles and Search now use version 1 JSON headers. The three
+existing descriptions became summaries. Eight articles and Search gained
+summaries for review. The change adds no update dates. Hello World's old
+weight has no effect on chronological order. Search keeps its undated route.
+
+At the 2026-12-22 UTC selection boundary, ten historical articles and twelve
+historical assets qualify. The retrospective and its seven files remain
+excluded. All twelve body hashes match the frozen inventory, including the
+TDD image markup and Search's trailing newline. The image requires separate
+review. The [migration tests](../tests/migration_test.ts) also check the
+original date strings, cover, attribution, routes, tags and ordering.
+
+Regenerating the map yields identical bytes because inventory compares
+normalized observations and omits summaries, topics and related IDs.
+
 ## Reading the [generated map](migration-map.json)
 
 Version 2 reports current metadata including publication and expiry dates, visibility and editorial status. Search is a page. Historical paths remain in scope even when tags change. The historical totals above apply only to the baseline. Inventory tests compare each original source by ID and check saved evidence, asset membership and historical route decisions. New records can increase totals. Record externally verified exceptions with dated evidence separately from generated observations.

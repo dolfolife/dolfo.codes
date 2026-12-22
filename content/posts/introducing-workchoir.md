@@ -1,9 +1,31 @@
 ---
-title: "Why I built WorkChoir"
-date: 2026-12-19
-description: "Engineering owned three of ten stages in an integration. A missing blog post reminded me why I wanted a different way to track work with AI agents."
-draft: false
-tags: [AI, open source, platform engineering, workflows]
+{
+  "id": "workchoir-origin",
+  "slug": "introducing-workchoir",
+  "topics": [
+    "building",
+    "orchestration"
+  ],
+  "version": 1,
+  "language": "en",
+  "author": "dolfo",
+  "type": "article",
+  "markdownApproved": false,
+  "status": "published",
+  "visibility": "public",
+  "title": "Why I built WorkChoir",
+  "publishedAt": "2026-12-19",
+  "summary": "Engineering owned three of ten stages in an integration. A missing blog post reminded me why I wanted a different way to track work with AI agents.",
+  "tags": [
+    "AI",
+    "open source",
+    "platform engineering",
+    "workflows"
+  ],
+  "related": [
+    "docker-sandboxes"
+  ]
+}
 ---
 
 I used to work on integrations that took ten stages to complete. Engineering owned stages four through six.

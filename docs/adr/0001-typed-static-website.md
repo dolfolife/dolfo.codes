@@ -13,6 +13,11 @@ Target Deno 2.9.8 with TypeScript 6.0.3, Pandoc 3.14 and Python 3.15.2. Only Den
 
 Retain the merged generator and share its metadata validation with inventory. A separate inventory parser had rejected versioned JSON and assumed every source was a post or Search. Freeze the original observations once and regenerate only the current projection. This duplicates historical evidence on disk but lets reviewers distinguish intentional growth from lost routes or body changes without maintaining a second editorial catalog.
 
+Require versioned JSON at the live collection boundary. Keep the historical
+parser for compatibility checks so the same inventory can compare both formats.
+This separates the header conversion from any body edits. A later image change
+requires its own review and fingerprint evidence against the frozen baseline.
+
 Keep canonical HTML readable without scripts. Compare deterministic lexical search with title and summary weighting against the current substring implementation using the same corpus, queries, timings and payload measurements. Measure build time and page performance before setting budgets. Test Pandoc heading IDs, punctuation, tables, code and images against legacy evidence and supply compatibility anchors where needed. Additional types should extend the validated union and reusable layouts.
 
 No external references were verified offline. Dated official documentation and comparison research remain [sign-off gaps](../migration.md).

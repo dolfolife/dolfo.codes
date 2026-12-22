@@ -1,6 +1,5 @@
-import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { parseSource } from "../src/content/metadata.ts";
-import { checkCollection, loadCollection } from "../src/content/collection.ts";
+import { checkCollection, parseLiveSource } from "../src/content/collection.ts";
 import { ensure } from "../src/content/validate.ts";
 import { authors, topics } from "../src/content/types.ts";
 import { external, identifier } from "../src/content/routes.ts";
@@ -32,7 +31,7 @@ function rejects(fn: () => unknown) {
   }
   throw Error("Expected validation failure");
 }
-Deno.test("registry and legacy contract", () => {
+Deno.test("author and topic registries", () => {
   for (const [id, author] of Object.entries(authors)) {
     identifier(id);
     ensure(
@@ -45,28 +44,20 @@ Deno.test("registry and legacy contract", () => {
     identifier(id);
     ensure(label.trim(), "Empty topic");
   }
-  const entries = loadCollection();
+});
+
+Deno.test("legacy input remains readable only outside the live collection", () => {
+  const path = "content/posts/hello-world.md";
+  const legacy =
+    '---\ntitle: "Hello World"\ndate: 2022-07-25T20:10:50-05:00\nweight: 1\n---\nBody';
+  ensure(parseSource(path, legacy).id === "hello", "Lost legacy ID");
+  rejects(() => parseLiveSource(path, legacy));
+  const search = '---\ntitle: "Search"\nlayout: "search"\n---';
   ensure(
-    baseline.sources.every((s) =>
-      entries.some((e) => e.id === s.id && e.route === s.route)
-    ) &&
-      entries.some((e) => e.route === "/search/" && !e.publishedAt),
-    "Missing sources",
+    parseSource("content/search.md", search).route === "/search/",
+    "Lost Search",
   );
-  ensure(
-    entries.find((e) => e.id === "delegation")?.publishedAt ===
-      "2024-02-17T12:21:54-06:00",
-    "Lost offset",
-  );
-  ensure(
-    entries.find((e) => e.id === "workchoir-origin")?.publishedAt ===
-      "2026-12-19",
-    "Lost precision",
-  );
-  ensure(
-    entries.find((e) => e.id === "ai-retrospective")?.cover?.alt,
-    "Missing cover",
-  );
+  rejects(() => parseLiveSource("content/search.md", search));
   rejects(() =>
     parseSource(
       "content/posts/hello-world.md",

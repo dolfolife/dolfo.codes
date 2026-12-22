@@ -1,6 +1,25 @@
 ---
-title: "Delegating and Sponsoring"
-date: 2024-02-17T12:21:54-06:00
+{
+  "id": "delegation",
+  "slug": "delegating-sponsoring",
+  "topics": [
+    "leadership"
+  ],
+  "version": 1,
+  "language": "en",
+  "author": "dolfo",
+  "type": "article",
+  "markdownApproved": false,
+  "status": "published",
+  "visibility": "public",
+  "title": "Delegating and Sponsoring",
+  "publishedAt": "2024-02-17T12:21:54-06:00",
+  "summary": "How delegating responsibility helps engineers work independently and how sponsors can open doors for their teammates.",
+  "related": [
+    "cohesion",
+    "mentoring"
+  ]
+}
 ---
 
 Many times as a Software Engineer you might have realized you grown your toolset of skills and feel you deserve a promotion. However, during the promotion cycle, your manager gave you feedback that for you to get promoted you need to grow others around you. This statement might have puzzled you, since when has your performance as an individual contributor had anything to do with other people? It is called the Individual Contributor path for a reason, no?

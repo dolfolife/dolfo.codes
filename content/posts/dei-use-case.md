@@ -1,6 +1,21 @@
 ---
-title: "Navigating the Grey: Reconciling Merit and Diversity in Hiring"
-date: 2025-11-11T11:55:31+01:00
+{
+  "id": "hiring",
+  "slug": "dei-use-case",
+  "topics": [
+    "leadership"
+  ],
+  "version": 1,
+  "language": "en",
+  "author": "dolfo",
+  "type": "article",
+  "markdownApproved": false,
+  "status": "published",
+  "visibility": "public",
+  "title": "Navigating the Grey: Reconciling Merit and Diversity in Hiring",
+  "publishedAt": "2025-11-11T11:55:31+01:00",
+  "summary": "How one organization worked to reduce hiring bias and give candidates a fair chance to demonstrate their skills."
+}
 ---
 
 I know this is a delicate topic to talk about, but I wanted to share my personal experience and opinion. The conversation around Diversity, Equity, and Inclusion (DEI) seems to be very binary, either "force people to hire diversity no matter the cost" or "just hire the most qualified person." In a domain where it is never black and white, this polarized approach feels wrong. Like every polarized conversation, it divides people, causing them to defend their positions and attack those who think differently. DEI plays a role in a very grey and biased ecosystem, which is hiring, and you cannot have polarized policies or opinions when it comes to who you are working with.

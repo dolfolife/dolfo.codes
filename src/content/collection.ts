@@ -40,6 +40,11 @@ export function checkCollection(entries: readonly Entry[]) {
     }
   }
 }
+export function parseLiveSource(path: string, source: string): Entry {
+  ensure(/^---\r?\n\s*\{/.test(source), "Expected JSON front matter");
+  return parseSource(path, source);
+}
+
 export function loadCollection() {
   const entries: Entry[] = [];
   function visit(dir: string) {
@@ -50,7 +55,7 @@ export function loadCollection() {
       if (file.isDirectory) visit(path);
       else if (file.isFile && path.endsWith(".md")) {
         try {
-          entries.push(parseSource(path, Deno.readTextFileSync(path)));
+          entries.push(parseLiveSource(path, Deno.readTextFileSync(path)));
         } catch (error) {
           throw Error(path + ": " + error);
         }

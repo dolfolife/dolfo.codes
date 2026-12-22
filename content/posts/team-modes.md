@@ -1,6 +1,22 @@
 ---
-title: "Team Modes: Delivery Mode vs. Rescue Mode"
-date: 2026-01-29T16:19:43+01:00
+{
+  "id": "delivery-modes",
+  "slug": "team-modes",
+  "topics": [
+    "delivery",
+    "leadership"
+  ],
+  "version": 1,
+  "language": "en",
+  "author": "dolfo",
+  "type": "article",
+  "markdownApproved": false,
+  "status": "published",
+  "visibility": "public",
+  "title": "Team Modes: Delivery Mode vs. Rescue Mode",
+  "publishedAt": "2026-01-29T16:19:43+01:00",
+  "summary": "How engineering managers can adapt planning, communication and decision-making when routine delivery turns into incident response."
+}
 ---
 
 As engineering leaders, we are constantly juggling competing priorities. We want to deliver value to our customers, but we also need to maintain the health of our systems and the wellbeing of our teams. It's a delicate balancing act, and it's easy to feel like we're always falling short in one area or another. I decided to break down patterns I've encountered over the years building teams, and I've realized that there are two distinct modes that teams operate in: Delivery Mode and Rescue Mode. 
