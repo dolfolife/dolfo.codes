@@ -209,6 +209,22 @@
       "bodySha256": "ae191486735bbcd4eb194575cb8a9afadc5f518a8fe226c9061db25b2e473e7a"
     },
     {
+      "path": "content/projects/workchoir.md",
+      "id": "workchoir",
+      "slug": "workchoir",
+      "author": "dolfo",
+      "kind": "project",
+      "route": "/projects/workchoir/",
+      "title": "WorkChoir",
+      "date": "2026-12-19",
+      "updatedAt": null,
+      "expiresAt": null,
+      "visibility": "public",
+      "status": "published",
+      "tags": [],
+      "bodySha256": "d3d7644ec9444188354c33beb60f45b9914ba7a2851aa8623a2c4c80516d57fe"
+    },
+    {
       "path": "content/search.md",
       "id": "search",
       "slug": "search",
@@ -864,6 +880,13 @@
       "inSnapshot": true,
       "inSavedSitemap": true,
       "to": "/posts/weakness/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/projects/workchoir/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/projects/workchoir/",
       "decision": "preserve"
     },
     {

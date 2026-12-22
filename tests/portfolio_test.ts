@@ -291,3 +291,40 @@ Deno.test("Home selects three projects and About lists every eligible project al
     }
   }
 });
+
+Deno.test("WorkChoir presents approved facts, links and contribution routes", async () => {
+  const { files } = await generate(clock);
+  const html = (route: string) =>
+    new TextDecoder().decode(files.get(route + "index.html"));
+  const summary =
+    "WorkChoir keeps a record of what people and agents are trying to finish, who gets to decide and what evidence they have so far.";
+  const route = "/projects/workchoir/";
+  for (const path of ["/", "/about/", "/projects/"]) {
+    ensure(
+      html(path).includes(summary) &&
+        html(path).includes('href="' + route + '"'),
+      path,
+    );
+  }
+  const page = html(route);
+  for (
+    const fact of [
+      '<p class="lead">' + summary + "</p>",
+      "Project status · early pre-release",
+      'Published <time datetime="2026-12-19">',
+      "WorkChoir 0.1.0 is intended for local use by a single owner",
+      "There is no tagged release",
+      "public repository uses the Apache-2.0 license",
+      'href="https://github.com/WorkChoir/workchoir">Repository',
+      'href="https://workchoir.github.io/workchoir/">Documentation',
+      'href="https://github.com/WorkChoir/workchoir/issues/new/choose"',
+      "follow CONTRIBUTING.md and target <code>main</code>",
+      "For security reports, follow SECURITY.md",
+      'href="/posts/introducing-workchoir/">Why I built WorkChoir',
+    ]
+  ) ensure(page.includes(fact), fact);
+  ensure(
+    !/Updated|dateModified|Read Markdown/.test(page),
+    "Unapproved project metadata",
+  );
+});

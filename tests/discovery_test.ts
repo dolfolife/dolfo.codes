@@ -2,7 +2,7 @@ import { generate } from "../src/build.ts";
 import { preview } from "../src/preview.ts";
 import { loadCollection, parseLiveSource } from "../src/content/collection.ts";
 import { ensure } from "../src/content/validate.ts";
-import { smoke } from "../scripts/smoke_discovery.ts";
+import { smoke, smokeReal } from "../scripts/smoke_discovery.ts";
 
 const clock = new Date("2026-12-22");
 const base = loadCollection().filter((e) =>
@@ -164,5 +164,45 @@ Deno.test("approval cannot bypass link validation", async () => {
       continue;
     }
     throw Error("Published unsafe Markdown");
+  }
+});
+
+Deno.test("real discovery requires the sole origin mirror and reciprocal WorkChoir relationship", async () => {
+  const { files } = await generate(clock);
+  await smokeReal(files);
+  const path = "/knowledge/content/workchoir-origin.md";
+  const bytes = files.get(path)!;
+  const encode = (text: string) => new TextEncoder().encode(text);
+  const decode = (path: string) => new TextDecoder().decode(files.get(path));
+  const index = "/knowledge/index.json";
+  const catalog = JSON.parse(decode(index));
+  catalog.resources.find((r: { id: string }) => r.id === "workchoir-origin")
+    .projects = [];
+  const mutations: [string, Uint8Array | undefined][] = [
+    [path, undefined],
+    ["/knowledge/markdown.json", undefined],
+    ["/knowledge/content/workchoir.md", bytes],
+    [path, encode(decode(path).replace('"name":"Dolfo"', '"name":"Other"'))],
+    [index, encode(JSON.stringify(catalog))],
+    [
+      "/knowledge/projects.json",
+      encode(
+        decode("/knowledge/projects.json").replace(
+          '["workchoir-origin"]',
+          "[]",
+        ),
+      ),
+    ],
+  ];
+  for (const [key, value] of mutations) {
+    const changed = new Map(files);
+    if (value) changed.set(key, value);
+    else changed.delete(key);
+    try {
+      await smokeReal(changed);
+    } catch {
+      continue;
+    }
+    throw Error("Accepted inconsistent discovery at " + key);
   }
 });

@@ -63,6 +63,8 @@ export async function smoke(
     const header = JSON.parse(json);
     ensure(
       start === "---" && end === "---" && header.id === item.id &&
+        header.version === 1 && header.type === item.type &&
+        header.language === item.language &&
         header.canonical === item.canonical &&
         header.title === item.title &&
         header.author.name === item.author.name &&
@@ -94,8 +96,9 @@ export async function smoke(
         node.dateModified === item.updatedAt,
       "Citation mismatch",
     );
+    return page;
   }
-  await citation(article);
+  const articlePage = await citation(article);
   for (const id of article.projects) {
     const project = projects.find((p) => p.id === id);
     const item = resources.find((r) => r.id === id && r.type === "project");
@@ -104,13 +107,32 @@ export async function smoke(
         item.canonical === project.canonical,
       "Missing project relationship",
     );
-    await citation(item);
+    const projectPage = await citation(item);
+    ensure(
+      articlePage.includes(`href="${new URL(item.canonical).pathname}"`) &&
+        projectPage.includes(`href="${new URL(article.canonical).pathname}"`),
+      "Missing reciprocal HTML links",
+    );
   }
   return {
     article: article.id,
+    mirrorIds: mirrors.map((m) => m.id),
     markdown: mirrors.some((m) => m.id === article.id),
     projects: article.projects,
   };
+}
+
+export async function smokeReal(files: Map<string, Uint8Array>) {
+  const result = await smoke(files, "orchestration", "workchoir-origin");
+  const paths = [...files.keys()].filter((path) => path.endsWith(".md"));
+  ensure(
+    result.mirrorIds.join() === result.article &&
+      paths.join() === "/knowledge/content/workchoir-origin.md",
+    "Expected only the approved WorkChoir origin mirror",
+  );
+  ensure(result.projects.join() === "workchoir", "Missing WorkChoir project");
+  const docker = await smoke(files, "ai", "docker-sandboxes");
+  return [result, docker];
 }
 
 if (import.meta.main) {
@@ -128,6 +150,6 @@ if (import.meta.main) {
   load("");
   console.log(
     "Offline discovery",
-    await smoke(files, "ai", "docker-sandboxes"),
+    await smokeReal(files),
   );
 }

@@ -32,6 +32,11 @@ async function rejects(records: Entry[], expected: string) {
 }
 Deno.test("fixed-clock selection is deterministic and excludes draft bodies and media", async () => {
   const entries = [...loadCollection(), fixture];
+  ensure(
+    entries.filter((e) => e.markdownApproved).map((e) => e.id).join() ===
+      "workchoir-origin",
+    "Unexpected redistribution permissions",
+  );
   const result = await selectPublic(entries, clock);
   ensure(
     JSON.stringify(result) ===

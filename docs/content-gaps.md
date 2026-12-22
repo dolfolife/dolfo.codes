@@ -6,7 +6,8 @@ Keep these questions outside public output. The [frozen inventory](migration-bas
 
 - [ ] Reconcile the retrospective with live evidence and obtain owner confirmation of publication intent, date and media rights. Withhold the draft and its seven associated files.
 - [x] The owner approved the About name, role, profiles and email. Omit employer details and retain the Dolfo byline.
-- [ ] Add the approved project records separately. WorkChoir has a confirmed publication date of 2026-12-19. Confirm the actual page go-live dates for Monara and AI Hub House independently before making either public. About and Home draw from eligible records only.
+- [x] Added the approved WorkChoir project dated 2026-12-19. Only its origin article has Markdown approval. The project has no update date or tagged release.
+- [ ] Confirm the actual page go-live dates for Monara and AI Hub House independently before making either public. About and Home draw from eligible records only.
 - [ ] Review the nine new summaries, including Search. Confirm substantive update dates, translation links and redistribution rights individually.
 - [x] Converted the TDD image to Markdown with owner-approved reuse and alternative text. The [edit record](migration-edits.json) and migration tests preserve both fingerprints.
 - [ ] Review asset licenses and SVG safety across the collection. Automated SVG inspection alone cannot establish usage rights.
