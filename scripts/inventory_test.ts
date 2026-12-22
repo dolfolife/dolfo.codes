@@ -1,18 +1,68 @@
-import { inventory, serialize, source } from "./inventory.ts";
+import { inventory, serialize } from "./inventory.ts";
+
+import baseline from "../docs/migration-baseline.json" with { type: "json" };
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
-Deno.test("map matches the local inventory byte for byte", () => {
+Deno.test("map matches the local inventory byte for byte", async () => {
   assert(
-    serialize() === Deno.readTextFileSync("docs/migration-map.json"),
+    await serialize() === Deno.readTextFileSync("docs/migration-map.json"),
     "Review changes and regenerate the map",
   );
 });
 
-Deno.test("legacy corpus and snapshot discrepancies", () => {
-  const { sources, saved, assets, routes } = inventory();
+Deno.test("legacy corpus and snapshot discrepancies", async () => {
+  const { sources, saved, assets, routes } = baseline;
+  const bytes = Deno.readFileSync("docs/migration-baseline.json");
+  assert(
+    new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)).toHex() ===
+      "ceb541122af13cad5e61ff46f3a38862dca47acdc2494c41b3acba84767e7532",
+    "Frozen evidence changed",
+  );
+  assert(routes.length === 60, "historical paths");
+  const current = await inventory();
+  assert(
+    JSON.stringify(current.saved) === JSON.stringify(saved),
+    "Snapshot changed",
+  );
+  for (const old of sources) {
+    const now = current.sources.find((s) => s.id === old.id);
+    assert(
+      now && now.slug === old.slug && now.route === old.route &&
+        now.author === old.author &&
+        now.title === old.title && now.date === old.date &&
+        now.bodySha256 === old.bodySha256 &&
+        now.status === (old.draft ? "draft" : "published") &&
+        now.kind === (old.kind === "search" ? "page" : old.kind),
+      old.path,
+    );
+  }
+  for (const old of assets) {
+    assert(
+      current.assets.some((a) =>
+        a.path === old.path && a.draftAssociated === old.draftAssociated
+      ),
+      old.path,
+    );
+  }
+  for (const row of routes) {
+    assert(
+      current.routes.some((r) =>
+        r.from === row.from && r.to === row.to && r.decision === row.decision
+      ),
+      row.from,
+    );
+  }
+  for (
+    const entry of [...current.sources, ...current.assets, ...current.saved]
+  ) {
+    assert(
+      current.routes.filter((r) => r.from === entry.route).length === 1,
+      entry.path,
+    );
+  }
   const articles = sources.filter((s) => s.kind === "article");
   assert(
     articles.length === 11 && sources.length === 12 &&
@@ -78,34 +128,111 @@ Deno.test("legacy corpus and snapshot discrepancies", () => {
   );
 });
 
-Deno.test("dated drafts stay excluded and ambiguous headers fail", () => {
-  const parse = (fields: string) =>
-    source(
-      "content/posts/sample.md",
-      '---\ntitle: "Sample"\n' + fields + "\n---\n",
-    );
-  const draft = parse("date: 2024-02-17T10:10:43-06:00\ndraft: true");
+const path = "content/posts/hello-world.md";
+const date = "2024-02-17T10:10:43-06:00";
+const metadata = {
+  version: 1,
+  id: "hello",
+  slug: "hello-world",
+  type: "article",
+  author: "dolfo",
+  language: "en",
+  title: "Sample",
+  topics: [],
+  tags: ["AI"],
+  publishedAt: date,
+  status: "published",
+  visibility: "public",
+  markdownApproved: false,
+};
+function input(header: string, file = path) {
+  return { path: file, text: "---\n" + header + "\n---\nBody" };
+}
+function json(fields: Record<string, unknown> = {}, file = path) {
+  return input(JSON.stringify({ ...metadata, ...fields }), file);
+}
+async function rejects(...inputs: ReturnType<typeof input>[]) {
+  try {
+    await inventory(inputs);
+  } catch {
+    return;
+  }
+  throw Error("Accepted invalid inventory " + JSON.stringify(inputs));
+}
+Deno.test("legacy and JSON metadata give identical observations", async () => {
+  const header = 'title: "Sample"\ntags: [AI]\ndate: ' + date;
+  const legacy = await inventory([input(header + "\ndraft: false")]);
   assert(
-    draft.status === "draft" && draft.date === "2024-02-17T10:10:43-06:00",
-    "preserve offsets",
+    JSON.stringify(legacy) === JSON.stringify(await inventory([json()])),
+    "header drift",
   );
-  assert(parse("draft: false").status === "undated", "missing date");
+  const draft = await inventory([input(header + "\ndraft: true")]);
+  assert(
+    draft.sources[0].date === date && draft.sources[0].status === "draft" &&
+      draft.routes.some((r) =>
+        r.from === "/posts/hello-world/" && r.to === null
+      ),
+    "dated draft",
+  );
   for (
-    const fields of [
+    const field of [
       "draft: maybe",
       "draft: true\ndraft: false",
       "slug: override",
-      "date: unknown",
     ]
   ) {
-    let rejected = false;
-    try {
-      parse(fields);
-    } catch {
-      rejected = true;
-    }
-    assert(rejected, fields);
+    await rejects(input(header + "\n" + field));
   }
+  await rejects(input(header.replace(date, "unknown")));
+  await rejects(input('title: "Sample"\ndraft: false'));
+  await rejects(input(header, "content/posts/new.md"));
+});
+Deno.test("typed routes, private records and collection failures", async () => {
+  const cases = [
+    ["article", "/posts/new/"],
+    ["project", "/projects/new/"],
+    ["page", "/new/"],
+    ["experiment", "/lab/new/"],
+    ["playbook", "/lab/playbooks/new/"],
+  ];
+  const inputs = cases.map(([type], i) =>
+    json({
+      id: type,
+      slug: "new",
+      type,
+      ...(type === "project" ? { lifecycle: "idea" } : {}),
+      ...(i < 2
+        ? {}
+        : { visibility: "private", status: i === 2 ? "archived" : "draft" }),
+    }, "content/resources/" + type + ".md")
+  );
+  const result = await inventory(inputs);
+  for (const [type, route] of cases) {
+    const entry = result.sources.find((s) => s.kind === type);
+    const row = result.routes.find((r) => r.from === route);
+    assert(
+      entry?.route === route && row &&
+        row.to === (entry.visibility === "private" ? null : route),
+      route,
+    );
+  }
+  for (
+    const fields of [
+      { extra: true },
+      { related: ["missing"] },
+      { publishedAt: "2026-02-30" },
+      { visibility: "private" },
+      { type: "page", slug: "posts" },
+      { type: "page", slug: "assets" },
+      { slug: "../bad" },
+    ]
+  ) await rejects(json(fields));
+  await rejects(input("{"));
+  await rejects(
+    input('{"status":"draft",' + JSON.stringify(metadata).slice(1)),
+  );
+  await rejects(json(), json({ id: "other" }, "content/other.md"));
+  await rejects(json(), json({ slug: "other" }, "content/other.md"));
 });
 
 Deno.test("both release gates only accept dispatch and fail closed", () => {

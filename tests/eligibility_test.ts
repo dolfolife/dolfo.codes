@@ -1,3 +1,4 @@
+import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { loadCollection } from "../src/content/collection.ts";
 import { parseSource } from "../src/content/metadata.ts";
 import { selectDraft, selectPublic } from "../src/content/eligibility.ts";
@@ -36,9 +37,15 @@ Deno.test("fixed-clock selection is deterministic and excludes draft bodies and 
       JSON.stringify(await selectPublic(entries.reverse(), clock)),
     "Unstable selection",
   );
-  const articles = result.records.filter((e) => e.type === "article");
+  const cohort = baseline.sources.filter((s) => !s.draft);
+  const articles = result.records.filter((e) =>
+    e.type === "article" && cohort.some((s) => s.id === e.id)
+  );
   ensure(
-    articles.length === 10 && result.records.length === 11,
+    cohort.every((s) => result.records.some((e) => e.id === s.id)) &&
+      result.records.every((e) =>
+        e.visibility === "public" && e.status === "published"
+      ),
     "Wrong public count",
   );
   ensure(
@@ -46,7 +53,9 @@ Deno.test("fixed-clock selection is deterministic and excludes draft bodies and 
     "Legacy weight affected order",
   );
   ensure(
-    result.assets.length === 12 && result.assets.includes("/absolutes.jpg"),
+    baseline.assets.every((a) =>
+      result.assets.includes(a.route) === !a.draftAssociated
+    ) && result.assets.includes("/absolutes.jpg"),
     "Wrong asset selection",
   );
   ensure(

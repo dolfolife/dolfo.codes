@@ -16,7 +16,7 @@ Build prints a new directory under `.build/`. Open its `www/` tree for inspectio
 
 ## Validation
 
-`sh scripts/validate-site.sh` is the same offline check as `deno task validate`. It verifies versions, formatting, lint, types, inventory and tests, then compares two fresh builds at a shared UTC instant and inspects HTML, links, fragments, search and assets. It retains both directories for local review. See the [engineering guide](docs/engineering.md) for permissions and CI prerequisites.
+`sh scripts/validate-site.sh` is the same offline check as `deno task validate`. It verifies versions, formatting, lint, types, inventory and tests, then compares two fresh builds at a shared UTC instant and inspects HTML, links, fragments, search and assets. It retains both directories for local review. Pull request validation requires an enabled isolated runner with preinstalled tools. A skipped job provides no evidence. See the [engineering guide](docs/engineering.md) for permissions and CI prerequisites.
 
 ## Writing
 
@@ -30,6 +30,8 @@ The [typed website migration](docs/architecture.md) starts with a release freeze
 deno task inventory:check
 deno task inventory
 ```
+
+Keep the [historical baseline](docs/migration-baseline.json) unchanged. The inventory reads it alongside local registries and the content, static and public trees. Both inventory files contain private evidence and must stay outside the site.
 
 The check runs strict type checking, lint and read-only tests including map freshness. The second command regenerates only [the migration map](docs/migration-map.json). Review the diff and repeat the check after regeneration. No theme, package installation or network access is needed for either task. See [migration evidence and rollback](docs/migration.md) and [editorial gaps](docs/content-gaps.md).
 

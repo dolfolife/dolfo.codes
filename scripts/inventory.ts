@@ -1,3 +1,8 @@
+import baseline from "../docs/migration-baseline.json" with { type: "json" };
+import { parseSource } from "../src/content/metadata.ts";
+import { checkCollection } from "../src/content/collection.ts";
+import type { Entry } from "../src/content/types.ts";
+
 const read = Deno.readTextFileSync;
 
 function files(root: string): string[] {
@@ -11,54 +16,39 @@ function files(root: string): string[] {
   return paths.sort();
 }
 
-// Narrow adapter for the observed legacy headers. Stop on schema drift.
-export function source(path: string, text: string) {
-  const header = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(
-    text.replaceAll("\r\n", "\n"),
-  )?.[1];
-  if (!header || !/^content\/(posts\/[a-z0-9-]+|search)\.md$/.test(path)) {
-    throw new Error("Unsupported source: " + path);
-  }
-  const fields = new Map<string, string>();
-  for (const line of header.split("\n")) {
-    if (!line.trim() || /^ {2}(image|alt|caption): /.test(line)) continue;
-    const match =
-      /^(title|date|draft|tags|description|cover|layout|weight): *(.*)$/.exec(
-        line,
-      );
-    if (!match || fields.has(match[1])) {
-      throw new Error("Review header: " + path);
-    }
-    fields.set(match[1], match[2]);
-  }
-  const date = fields.get("date") ?? null;
-  const flag = fields.get("draft") ?? "false";
-  const tags = fields.get("tags") ?? "[]";
-  if (
-    !/^(true|false)$/.test(flag) || !/^\[[\w ,]*\]$/.test(tags) ||
-    (date !== null &&
-      (!/^\d{4}-\d\d-\d\d(T\d\d:\d\d:\d\d[+-]\d\d:\d\d)?$/.test(date) ||
-        !Number.isFinite(Date.parse(date))))
-  ) {
-    throw new Error("Review metadata: " + path);
-  }
-  const draft = flag === "true";
-  const kind = path === "content/search.md" ? "search" : "article";
+async function project(path: string, entry: Entry) {
+  const {
+    id,
+    slug,
+    author,
+    type,
+    route,
+    title,
+    publishedAt,
+    visibility,
+    status,
+    tags,
+    body,
+  } = entry;
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(body),
+  );
   return {
     path,
-    kind,
-    route: path.slice("content".length, -3) + "/",
-    title: JSON.parse(fields.get("title") ?? "") as string,
-    date,
-    draft,
-    tags: tags.slice(1, -1).split(",").map((t) => t.trim()).filter(Boolean),
-    status: draft
-      ? "draft"
-      : kind === "search"
-      ? "support"
-      : date
-      ? "dated-candidate"
-      : "undated",
+    id,
+    slug,
+    author,
+    kind: type,
+    route,
+    title,
+    date: publishedAt ?? null,
+    updatedAt: entry.updatedAt ?? null,
+    expiresAt: entry.expiresAt ?? null,
+    visibility,
+    status,
+    tags: tags ?? [],
+    bodySha256: new Uint8Array(digest).toHex(),
   };
 }
 
@@ -74,30 +64,38 @@ function snapshot(path: string) {
   };
 }
 
-export function inventory() {
-  const sources = files("content").map((path) => source(path, read(path)));
+export async function inventory(
+  inputs = files("content").map((path) => ({ path, text: read(path) })),
+) {
+  const entries = inputs.map(({ path, text }) => {
+    if (!path.endsWith(".md")) throw Error("Unsupported source: " + path);
+    try {
+      return parseSource(path, text);
+    } catch (error) {
+      throw Error(path + ": " + error);
+    }
+  });
+  checkCollection(entries);
+  const sources = await Promise.all(
+    entries.map((entry, i) => project(inputs[i].path, entry)),
+  );
   const saved = files("public").map(snapshot);
   const assets = files("static").map((path) => ({
     path,
     route: path.slice("static".length),
     draftAssociated: path.startsWith("static/images/year-building-ai/"),
   }));
-  const tags = new Set(
-    sources.filter((s) => s.status === "dated-candidate").flatMap((s) =>
-      s.tags
-    ),
-  );
-  const inferred = [...tags].flatMap((tag) => {
-    const route = "/tags/" + tag.toLowerCase().replaceAll(" ", "-") + "/";
-    return [route, route + "index.xml"];
-  });
+  // Legacy taxonomy projections are historical evidence, even after retagging.
+  const inferred = baseline.routes.filter((r) =>
+    r.decision === "verify-taxonomy"
+  ).map((r) => r.from);
   const sitemap = Array.from(
     read("public/sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g),
     (m) => new URL(m[1]).pathname,
   );
   const paths = new Set(
     [...sources, ...assets, ...saved].map((item) => item.route).concat(
-      inferred,
+      baseline.routes.map((r) => r.from),
       sitemap,
     ),
   );
@@ -110,7 +108,10 @@ export function inventory() {
       inSnapshot,
       inSavedSitemap: sitemap.includes(from),
     };
-    if (item?.draft || asset?.draftAssociated) {
+    if (item?.status === "archived") {
+      return { ...evidence, to: null, decision: "exclude-archived" };
+    }
+    if (item?.status === "draft" || asset?.draftAssociated) {
       return { ...evidence, to: null, decision: "exclude-draft" };
     }
     if (from === "/posts/page/1/") {
@@ -120,18 +121,19 @@ export function inventory() {
       return { ...evidence, to: from, decision: "verify-taxonomy" };
     }
     if (
-      from.startsWith("/assets/") || item?.status === "undated" ||
+      from.startsWith("/assets/") ||
+      (!item && !asset && !inSnapshot && !sitemap.includes(from)) ||
       (!item && /^\/posts\/[^/]+\/$/.test(from))
     ) return { ...evidence, to: null, decision: "review" };
     return { ...evidence, to: from, decision: "preserve" };
   });
-  return { version: 1, sources, assets, saved, routes };
+  return { version: 2, sources, assets, saved, routes };
 }
 
-export function serialize() {
-  return JSON.stringify(inventory(), null, 2) + "\n";
+export async function serialize() {
+  return JSON.stringify(await inventory(), null, 2) + "\n";
 }
 
 if (import.meta.main) {
-  Deno.writeTextFileSync("docs/migration-map.json", serialize());
+  Deno.writeTextFileSync("docs/migration-map.json", await serialize());
 }
