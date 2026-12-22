@@ -1,4 +1,6 @@
 """Independently verify one offline build and its private manifest."""
+import hashlib
+from datetime import datetime, timezone
 import json
 import re
 import sys
@@ -14,6 +16,16 @@ class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.ids = set()
+        self.headings = []
+        self.toc = []
+        self.nav = None
+        self.primary = []
+        self.current = []
+        self.styles = []
+        self.scripts = []
+        self.in_script = False
+        self.code = False
+        self.h1_count = 0
         self.references = []
         self.landmarks = []
         self.canonicals = []
@@ -25,6 +37,22 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "h1":
+            self.h1_count += 1
+        if tag == "nav":
+            self.nav = attrs.get("aria-label")
+        if tag == "a" and self.nav == "Primary":
+            self.primary.append(attrs.get("href"))
+            if "aria-current" in attrs:
+                self.current.append((attrs.get("href"), attrs["aria-current"]))
+        if tag == "a" and self.nav == "On this page":
+            self.toc.append(attrs.get("href"))
+        if tag in ("h2", "h3", "h4", "h5", "h6") and "section" in self.landmarks:
+            self.headings.append(attrs.get("id"))
+        if tag == "pre":
+            self.code = True
+        if tag == "link" and attrs.get("rel") == "stylesheet":
+            self.styles.append(attrs.get("href"))
         if tag in ("main", "article", "section", "h1"):
             self.landmarks.append(tag)
         if "id" in attrs:
@@ -41,16 +69,24 @@ class Page(HTMLParser):
             self.references.append(("image", attrs.get("src") or ""))
         if any(key.startswith("on") for key in attrs) or tag in ("iframe", "object", "embed", "base"):
             self.errors.append("unsafe markup")
-        if tag == "script" and ("src" in attrs or "article" in self.landmarks):
-            self.errors.append("unexpected script")
+        if tag == "script":
+            self.scripts.append([attrs, ""])
+            self.in_script = True
 
     def handle_data(self, data):
+        if self.in_script:
+            self.scripts[-1][1] += data
+            return
         if self.landmarks == ["main", "article", "section"] and data.strip():
             self.has_body = True
         if "main" in self.landmarks and "h1" in self.landmarks:
             self.title += data
 
     def handle_endtag(self, tag):
+        if tag == "nav":
+            self.nav = None
+        if tag == "script":
+            self.in_script = False
         if tag in ("main", "article", "section", "h1"):
             if not self.landmarks or self.landmarks.pop() != tag:
                 self.errors.append("unbalanced landmarks")
@@ -88,10 +124,30 @@ def check_site(root, manifest):
     if any(not re.fullmatch(r"/posts/[a-z0-9-]+/", route) for route in routes):
         yield "invalid article route"
         return
-    expected = {"/", "/posts/", "/search/", *routes}
+    groups = {}
+    for article in articles:
+        for topic in article["topics"]:
+            if not re.fullmatch("[a-z0-9-]+", topic):
+                yield "invalid topic"
+                return
+            groups.setdefault(f"/topics/{topic}/", []).append(article["route"])
+
+    def order(article):
+        value = datetime.fromisoformat(article["publishedAt"])
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return (-value.timestamp(), article["id"])
+
+    if articles != sorted(articles, key=order):
+        yield "incorrect chronology"
+    expected = {"/", "/posts/", "/posts/archive/", "/topics/", "/search/", *groups, *routes}
+    for path in ("assets/reading.js", "assets/site.css"):
+        file = root / path
+        if not file.is_file() or file.read_bytes() != (Path(__file__).parent.parent / path).read_bytes():
+            yield f"unexpected or missing asset {path}"
     assets = set(manifest["assets"])
     files = {"/" + p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
-    if files != {r + "index.html" for r in expected} | assets | {"/index.json"}:
+    if files != {r + "index.html" for r in expected} | assets | {"/index.json", "/assets/site.css", "/assets/reading.js"}:
         yield "file set differs from manifest"
     assets &= files
     for file in files:
@@ -105,6 +161,35 @@ def check_site(root, manifest):
 
     pages = {r: Page(root / r[1:] / "index.html") for r in expected if r + "index.html" in files}
     for route, page in pages.items():
+        section = "/" if route == "/" else "/" + route.split("/")[1] + "/"
+        state = "page" if section == route else "location"
+        if (page.primary != ["/", "/posts/", "/topics/", "/search/"]
+                or page.current != [(section, state)]
+                or ("link", "#site:main") not in page.references or page.h1_count != 1
+                or page.styles != ["/assets/site.css"]):
+            yield f"{route}: invalid navigation or stylesheet"
+        if route == "/search/":
+            # Pin the existing inline search implementation until search moves to its own module.
+            for attrs, body in page.scripts:
+                digest = hashlib.sha256(body.encode()).hexdigest()
+                if (attrs != {"type": "module"} or len(page.scripts) != 1 or
+                        digest != "d00e141ea87fd77cec3b2beedd23ffec132eba8e0f75989d1f83e7638b629041"):
+                    yield f"{route}: unexpected script"
+        else:
+            allowed = [[{"type": "module", "src": "/assets/reading.js"}, ""]]
+            if page.scripts != (allowed if route in routes and page.code else []):
+                yield f"{route}: unexpected script or missing copy module"
+        if route in routes:
+            targets = ["#" + (h or "") for h in page.headings]
+            if not all(page.headings) or page.toc != (targets if len(targets) >= 2 else []):
+                yield f"{route}: invalid table of contents"
+        if route in groups or route in ("/posts/archive/", "/search/"):
+            linked = [ref for kind, ref in page.references if kind == "link" and ref in routes]
+            if linked != groups.get(route, routes):
+                yield f"{route}: incorrect article listing"
+        if route == "/topics/":
+            if {ref for _, ref in page.references if ref in groups} != set(groups):
+                yield "incomplete topic directory"
         if not page.title.strip() or page.landmarks or page.canonicals != [ORIGIN + route]:
             yield f"{route}: invalid heading, landmarks or canonical"
         for error in page.errors:
@@ -129,7 +214,7 @@ def check_site(root, manifest):
         page = pages.get(route)
         if not page or page.title != entry["title"] or not page.has_body:
             yield f"{route}: expected article title and body"
-        for listing in ("/posts/", "/search/"):
+        for listing in ("/posts/archive/", "/search/"):
             if listing in pages and ("link", route) not in pages[listing].references:
                 yield f"{listing}: missing article {route}"
 

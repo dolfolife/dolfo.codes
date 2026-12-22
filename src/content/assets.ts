@@ -57,8 +57,10 @@ export async function publicAssets(entries: readonly Entry[]) {
   const routes = new Set([
     "/",
     "/posts/",
-    "/projects/",
-    "/lab/",
+    "/posts/archive/",
+    ...entries.filter((e) => e.type === "article").flatMap((e) =>
+      e.topics.map((t) => `/topics/${t}/`)
+    ),
     "/topics/",
     ...entries.map((e) => e.route),
   ]);

@@ -25,6 +25,9 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     const path of [
       "/",
       "/posts/",
+      "/posts/archive/",
+      "/topics/",
+      ...new Set(expected.flatMap((e) => e.topics.map((t) => `/topics/${t}/`))),
       "/search/",
       ...manifest.articles.map((a) => a.route),
     ]
@@ -33,10 +36,32 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     ensure(
       response.ok &&
         response.headers.get("content-type")?.startsWith("text/html") &&
-        (await response.text()).includes("<main>"),
+        (await response.text()).includes('<main id="site:main"'),
       path,
     );
   }
+  for (
+    const [path, type] of [["/assets/site.css", "text/css"], [
+      "/assets/reading.js",
+      "text/javascript",
+    ]]
+  ) {
+    const response = get(path);
+    ensure(
+      response.headers.get("content-type")?.startsWith(type) &&
+        response.headers.get("x-content-type-options") === "nosniff",
+      path,
+    );
+  }
+  const archive = await get("/posts/archive/").text();
+  const links = [...archive.matchAll(/href="(\/posts\/[a-z0-9-]+\/)"/g)].map(
+    (m) => m[1],
+  ).filter((h) => h !== "/posts/archive/");
+  ensure(links.join() === expected.map((e) => e.route).join(), "Archive order");
+  ensure(
+    (await get("/search/").text()).includes('<script type="module">'),
+    "Search module missing",
+  );
   const index = await get("/index.json").text();
   const hits = JSON.parse(index);
   ensure(

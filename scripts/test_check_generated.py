@@ -12,13 +12,25 @@ class GeneratedSiteTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         route = "/posts/example/"
-        self.manifest = {"articles": [{"route": route, "id": "example", "title": "Post"}],
+        self.manifest = {"articles": [{"route": route, "id": "example", "title": "Post", "topics": ["quality"],
+                                        "publishedAt": "2026-01-01"}],
                          "assets": ["/image.svg"]}
-        for url in ("/", "/posts/", "/search/", route):
+        (self.root / "assets").mkdir()
+        for asset in ("assets/site.css", "assets/reading.js"):
+            (self.root / asset).write_bytes((Path(__file__).parent.parent / asset).read_bytes())
+        for url in ("/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/", "/search/", route):
             path = self.root / url[1:] / "index.html"
             path.parent.mkdir(parents=True, exist_ok=True)
+            section = "/" if url == "/" else "/" + url.split("/")[1] + "/"
+            state = "page" if section == url else "location"
+            nav = "".join(
+                f'<a href="{href}"' + (f' aria-current="{state}"' if href == section else "") + f'>{href}</a>'
+                for href in ("/", "/posts/", "/topics/", "/search/")
+            )
             path.write_text(
-                f'<link rel="canonical" href="{ORIGIN}{url}"><main id="top">'
+                f'<link rel="canonical" href="{ORIGIN}{url}"><link rel="stylesheet" href="/assets/site.css">'
+                f'<a href="#site:main">Skip</a><nav aria-label="Primary">{nav}</nav>'
+                '<main id="site:main"><a href="/topics/quality/">Quality</a><span id="top"></span>'
                 '<article><h1>Post</h1><section>Text</section></article>'
                 '<a href="/#top">Home</a><a href="/posts/example/">Post</a>'
                 '<img alt="Diagram" src="/image.svg"></main>'
@@ -46,6 +58,16 @@ class GeneratedSiteTests(unittest.TestCase):
         self.image.unlink()
         self.assertIn("missing link target", self.errors())
         self.assertIn("missing image target", self.errors())
+
+    def test_reading_contract(self):
+        self.page.write_text(self.page.read_text().replace("Text",
+            '<h2 id="x">First</h2><h2 id="x">Second</h2><script type="module">bad()</script>'))
+        errors = self.errors()
+        for error in ("duplicate ID", "table of contents", "unexpected script"):
+            self.assertIn(error, errors)
+        topic = self.root / "topics/quality/index.html"
+        topic.write_text(topic.read_text().replace('/posts/example/', '/posts/'))
+        self.assertIn("incorrect article listing", self.errors())
 
     def test_manifest(self):
         self.index.write_text("[]")

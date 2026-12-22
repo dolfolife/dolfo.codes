@@ -18,6 +18,7 @@ export function routeFor(m: Metadata) {
   if (
     [
       "/posts/",
+      "/posts/archive/",
       "/projects/",
       "/lab/",
       "/lab/playbooks/",
