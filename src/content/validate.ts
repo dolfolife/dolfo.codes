@@ -35,7 +35,7 @@ export function instant(date: string) {
 export function validate(m: unknown): asserts m is Metadata {
   const kind = typeof m === "object" && m && "type" in m ? m.type : null;
   const extra = kind === "project"
-    ? ["lifecycle", "repository", "documentation"]
+    ? ["lifecycle", "repository", "documentation", "website"]
     : kind === "experiment"
     ? ["limitations"]
     : [];
@@ -89,6 +89,7 @@ export function validate(m: unknown): asserts m is Metadata {
       "limitations",
       "repository",
       "documentation",
+      "website",
       "publishedAt",
       "updatedAt",
       "expiresAt",
@@ -97,7 +98,9 @@ export function validate(m: unknown): asserts m is Metadata {
     const v = m[k];
     if (v === undefined) continue;
     text(v);
-    if (k === "repository" || k === "documentation") external(v);
+    if (k === "repository" || k === "documentation" || k === "website") {
+      external(v);
+    }
     if (k.endsWith("At")) instant(v);
   }
   if (m.cover !== undefined) {

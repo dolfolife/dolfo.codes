@@ -31,7 +31,23 @@ export const lifecycles = [
   "active",
   "maintained",
   "archived",
+  "early-pre-release",
+  "private-beta",
+  "in-development",
 ] as const;
+
+export function lifecycleLabel(value: typeof lifecycles[number]) {
+  switch (value) {
+    case "early-pre-release":
+      return "early pre-release";
+    case "private-beta":
+      return "private beta";
+    case "in-development":
+      return "in development";
+    default:
+      return value;
+  }
+}
 export type Metadata =
   & Common
   & (
@@ -41,6 +57,7 @@ export type Metadata =
       lifecycle: typeof lifecycles[number];
       repository?: string;
       documentation?: string;
+      website?: string;
     }
     | { type: "experiment"; limitations?: string }
     | { type: "playbook" }
@@ -51,3 +68,7 @@ export type Entry = Metadata & {
   route: string;
   canonical: string;
 };
+
+export function isSummaryOnlyProject(entry: Entry) {
+  return entry.type === "project" && !entry.body.trim();
+}

@@ -174,6 +174,11 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
 Deno.test("reject private destinations and conflicting output routes", async () => {
   for (
     const [entry, message] of [
+      [() => example("project", "empty", {}, "  "), "Empty project"],
+      [
+        () => example("article", "empty", { summary: "Intro" }, ""),
+        "Empty article",
+      ],
       [() => example("page", "projects"), "Reserved route"],
       [() => example("experiment", "playbooks"), "Reserved route"],
       [() => example("page", "other", { slug: "search" }), "Duplicate route"],
@@ -200,4 +205,31 @@ Deno.test("reject private destinations and conflicting output routes", async () 
     }
     throw Error("Expected " + message);
   }
+});
+
+Deno.test("summary-only projects have one visible description and searchable text", async () => {
+  const summary = "Unicycle & <sample>";
+  const work = example("project", "minimal", {
+    lifecycle: "private-beta",
+    summary,
+    website: "https://example.org/?a=1&b=2",
+  }, "  ");
+  const { html, read } = await render([work]);
+  const detail = html(work.route).split("<article>")[1].split("</article>")[0];
+  ensure(
+    detail.split("Unicycle &amp; &lt;sample&gt;").length === 2 &&
+      !/min read|class="prose"|Repository|Documentation/.test(detail),
+    detail,
+  );
+  ensure(
+    detail.includes('<a href="https://example.org/?a=1&amp;b=2">Website</a>'),
+    "Website link",
+  );
+  const index = JSON.parse(read("/index.json"));
+  const hits = rank(index, readState(new URLSearchParams({ q: "unicycle" })));
+  ensure(
+    hits.length === 1 && index[hits[0].index].permalink === work.canonical &&
+      index[hits[0].index].content === summary,
+    "Missing summary in search",
+  );
 });

@@ -20,6 +20,12 @@ Each catalog has numeric `version` 1 and one array. The [JSON Schema](../schemas
 
 A resource has `id`, `type`, `title`, `canonical`, `language`, `author` (ID and display name), `topics`, `related` and `projects`. An editorial `summary` is optional. Dates retain their source precision and offset. Only pages may omit `publishedAt`. An absent `updatedAt` means no substantive update date was supplied. Projects carry a separate `lifecycle`. Resources sort newest first with undated pages last and ID breaking ties.
 
+Both resource and project catalogs accept three additional v1 lifecycle codes,
+`early-pre-release`, `private-beta` and `in-development`. Existing codes and record
+shapes are unchanged. Consumers with exhaustive enums should update both
+validators or fall back to canonical HTML for unfamiliar values. Follow the
+canonical URL for project links. A project’s summary may be its entire description.
+
 - `topics` contains controlled topic IDs. Topic membership follows resource order.
 - `related` and `projects` are outgoing explicit resource IDs. Each project’s `resourceIds` combines incoming and outgoing explicit links in resource order. Shared-topic suggestions on HTML pages do not establish an editorial relationship.
 - Optional `translationOf` points to the original resource in another language.
@@ -37,7 +43,7 @@ The three existing v1 schemas are closed. To preserve compatibility, a separate 
 
 The catalog contains only these keys. Its rows follow content order, each with a unique ID and the exact absolute URL for that ID. `scripts/check_knowledge.ts` validates this additional contract. Each approved canonical page links to its own file as **Read Markdown**. If the catalog or matching row is absent, use HTML. Never infer availability from an ID.
 
-Preview returns `text/markdown; charset=utf-8`. Read the JSON line between the opening and closing `---` lines. It includes version 1, ID, type, title, language, author ID and name, canonical URL, publication date, optional update date and a references array. Projects include lifecycle and any repository and documentation links. Experiments include supplied limitations. The normalized CommonMark body uses absolute destinations, including canonical HTML anchors, and preserves code examples. Cite the HTML and retain the original date precision. Availability alone conveys no reuse license.
+Preview returns `text/markdown; charset=utf-8`. Read the JSON line between the opening and closing `---` lines. It includes version 1, ID, type, title, language, author ID and name, canonical URL, publication date, optional update date and a references array. Projects include lifecycle and any repository, documentation and website links. For an approved summary-only project the body contains the plain-text summary escaped for Markdown. Experiments include supplied limitations. The normalized CommonMark body uses absolute destinations, including canonical HTML anchors, and preserves code examples. Cite the HTML and retain the original date precision. Availability alone conveys no reuse license.
 
 ## Example citation workflow
 

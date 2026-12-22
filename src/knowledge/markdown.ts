@@ -1,5 +1,5 @@
 import { origin } from "../content/routes.ts";
-import { authors, type Entry } from "../content/types.ts";
+import { authors, type Entry, isSummaryOnlyProject } from "../content/types.ts";
 import { ensure } from "../content/validate.ts";
 
 export const mirrorCatalog = "/knowledge/markdown.json";
@@ -46,6 +46,11 @@ export async function mirror(entry: Entry) {
       "json",
     ),
   );
+  if (isSummaryOnlyProject(entry)) {
+    // Treat the plain-text summary as data even if it contains Markdown syntax.
+    ensure(entry.summary, "Missing project summary");
+    tree.blocks = [{ t: "Para", c: [{ t: "Str", c: entry.summary }] }];
+  }
   function visit(node: unknown) {
     if (!node || typeof node !== "object") return;
     if ("t" in node && (node.t === "Link" || node.t === "Image")) {
@@ -84,6 +89,7 @@ export async function mirror(entry: Entry) {
         lifecycle: entry.lifecycle,
         repository: entry.repository,
         documentation: entry.documentation,
+        website: entry.website,
       }),
     ...(entry.type === "experiment" && { limitations: entry.limitations }),
   };

@@ -144,3 +144,57 @@ Deno.test("mirror catalog requires exact URLs, unique IDs and explicit approval"
     "Unapproved mirror",
   );
 });
+
+Deno.test("project lifecycle codes and public labels agree across projections", async () => {
+  const labels = {
+    idea: "idea",
+    exploring: "exploring",
+    prototype: "prototype",
+    active: "active",
+    maintained: "maintained",
+    archived: "archived",
+    "early-pre-release": "early pre-release",
+    "private-beta": "private beta",
+    "in-development": "in development",
+  };
+  const entries = Object.keys(labels).map((lifecycle) =>
+    fixture("sample-" + lifecycle, {
+      type: "project",
+      lifecycle,
+      publishedAt: "2026-01-01",
+      website: "https://example.org/",
+    })
+  );
+  const { files } = await generate(clock, [...base, ...entries]);
+  const read = (path: string) => new TextDecoder().decode(files.get(path));
+  for (const [code, label] of Object.entries(labels)) {
+    ensure(
+      read("/projects/sample-" + code + "/index.html").includes(
+        "Project status · " + label + "</p>",
+      ) &&
+        read("/projects/index.html").includes(
+          "project · " + label + "</strong>",
+        ),
+      code,
+    );
+  }
+  for (
+    const [key, path] of [["resources", "index"], ["projects", "projects"]]
+  ) {
+    const data = JSON.parse(read("/knowledge/" + path + ".json"));
+    checkCatalog(key, data);
+    for (const code of Object.keys(labels)) {
+      ensure(
+        data[key].some((row: { id: string; lifecycle: string }) =>
+          row.id === "sample-" + code && row.lifecycle === code
+        ),
+        code,
+      );
+    }
+    const project = data[key].find((row: { id: string }) =>
+      row.id === "sample-idea"
+    );
+    project.lifecycle = "released";
+    reject(() => checkCatalog(key, data));
+  }
+});

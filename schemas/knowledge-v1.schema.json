@@ -94,7 +94,10 @@
             "prototype",
             "active",
             "maintained",
-            "archived"
+            "archived",
+            "early-pre-release",
+            "private-beta",
+            "in-development"
           ]
         }
       },
@@ -201,7 +204,10 @@
             "prototype",
             "active",
             "maintained",
-            "archived"
+            "archived",
+            "early-pre-release",
+            "private-beta",
+            "in-development"
           ]
         },
         "resourceIds": {

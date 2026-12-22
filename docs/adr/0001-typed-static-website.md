@@ -43,3 +43,16 @@ Lab reuses the Docker article. No project qualifies. Synthetic records exercise
 the other layouts without granting publication approval. Live redirects,
 metadata, feeds, media, visual baselines, comparisons and current external
 references remain [open evidence gaps](../content-gaps.md).
+
+## Minimal project pages
+
+Extend the project record so the owner can describe product maturity independently
+of the page’s publication state. Keep stable lifecycle codes in both catalogs
+and map them to readable labels in shared lists and project details. A product
+can link to its website without implying a public repository or contribution path.
+
+When only a summary is verified, use that field for the visible description
+and search text. This avoids repeating copy or inventing details to fill a body.
+The private build manifest marks these pages so Python can verify the exception
+without weakening body checks for full pages. The public catalog shapes and
+the separate Markdown approval decision stay unchanged.

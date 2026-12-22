@@ -27,6 +27,28 @@ def unique_object(pairs):
     return dict(pairs)
 
 
+LIFECYCLES = {
+    "idea": "idea", "exploring": "exploring", "prototype": "prototype",
+    "active": "active", "maintained": "maintained", "archived": "archived",
+    "early-pre-release": "early pre-release", "private-beta": "private beta",
+    "in-development": "in development",
+}
+
+
+def valid_lifecycle(status, page):
+    return (isinstance(status, str) and status in LIFECYCLES
+            and f"Project status · {LIFECYCLES[status]}" in page.text)
+
+
+def valid_resource_body(entry, page):
+    if not entry.get("summaryOnly"):
+        return page.has_body
+    summary = entry.get("summary")
+    return (entry["type"] == "project" and isinstance(summary, str) and summary.strip()
+            and page.leads == [summary] and not page.has_section
+            and not page.reading_time)
+
+
 class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
@@ -53,6 +75,10 @@ class Page(HTMLParser):
         self.canonicals = []
         self.title = ""
         self.has_body = False
+        self.has_section = False
+        self.leads = []
+        self.reading_time = False
+        self.paragraph = None
         self.errors = []
         self.feed(path.read_text(encoding="utf-8"))
         self.close()
@@ -61,6 +87,10 @@ class Page(HTMLParser):
         if len(attrs) != len(dict(attrs)):
             self.errors.append("duplicate attribute")
         attrs = dict(attrs)
+        if tag == "section" and "article" in self.landmarks:
+            self.has_section = True
+        if tag == "p" and "article" in self.landmarks:
+            self.paragraph = attrs.get("class")
         if tag == "html":
             self.languages.append(attrs.get("lang"))
         if tag == "link" and attrs.get("rel") != "canonical" and attrs.get("rel") != "stylesheet":
@@ -112,12 +142,18 @@ class Page(HTMLParser):
             self.scripts[-1][1] += data
             return
         self.text.append(data)
+        if self.paragraph == "meta" and " min read" in data:
+            self.reading_time = True
+        if self.paragraph == "lead":
+            self.leads.append(data)
         if self.landmarks == ["main", "article", "section"] and data.strip():
             self.has_body = True
         if "main" in self.landmarks and "h1" in self.landmarks:
             self.title += data
 
     def handle_endtag(self, tag):
+        if tag == "p":
+            self.paragraph = None
         if tag == "nav":
             self.nav = None
         if tag == "script":
@@ -201,7 +237,7 @@ def check_knowledge(root, resources, expected):
     rows = []
     projects = []
     for entry in resources:
-        row = {k: v for k, v in entry.items() if k not in ("route", "markdownApproved", "references", "tags")}
+        row = {k: v for k, v in entry.items() if k not in ("route", "markdownApproved", "references", "tags", "summaryOnly")}
         row["canonical"] = ORIGIN + entry["route"]
         row["author"] = {"id": entry["author"], "name": AUTHORS[entry["author"]]["name"]}
         rows.append(row)
@@ -462,7 +498,7 @@ def check_site(root, manifest):
     for entry in resources:
         route = entry["route"]
         page = pages.get(route)
-        if not page or page.title != entry["title"] or not page.has_body:
+        if not page or page.title != entry["title"] or not valid_resource_body(entry, page):
             yield f"{route}: expected resource title and body"
             continue
         if (page.metadata != [structured(entry)] or page.languages != [entry["language"]]
@@ -472,11 +508,8 @@ def check_site(root, manifest):
             yield f"{route}: inconsistent JSON-LD or visible metadata"
         if page.dates != [entry[key] for key in ("publishedAt", "updatedAt") if entry.get(key)]:
             yield f"{route}: incorrect resource dates"
-        if entry["type"] == "project":
-            status = entry.get("lifecycle")
-            if (status not in ("idea", "exploring", "prototype", "active", "maintained", "archived")
-                    or f"Project status · {status}" not in page.text):
-                yield f"{route}: invalid lifecycle"
+        if entry["type"] == "project" and not valid_lifecycle(entry.get("lifecycle"), page):
+            yield f"{route}: invalid lifecycle"
         if any(by_id.get(t, {}).get("type") != "project" for t in entry["projects"]):
             yield f"{route}: invalid project relationship"
         if "translationOf" in entry:
@@ -499,6 +532,8 @@ def check_site(root, manifest):
             if (not isinstance(row, dict) or set(row) != {"title", "permalink", "summary", "content",
                                                             "type", "topics", "language", "terms"}
                     or any(row[key] != article[key] for key in ("type", "topics", "language"))
+                    or (article.get("summaryOnly") and (row.get("summary") != article.get("summary")
+                                                        or row.get("content") != article.get("summary")))
                     or row.get("permalink") != ORIGIN + article["route"] or row.get("title") != article["title"]
                     or not all(isinstance(row.get(k), str) and row[k].strip() for k in ("summary", "content"))):
                 yield "invalid search record"

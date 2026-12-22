@@ -46,7 +46,12 @@ Deno.test("topic, approved article, Markdown and linked project through preview"
   const { files, manifest } = await generate(clock, [
     ...base,
     article,
-    fixture("tool", { type: "project", lifecycle: "prototype" }),
+    fixture("tool", {
+      type: "project",
+      lifecycle: "prototype",
+      website: "https://example.org/",
+      summary: "A compact tool.",
+    }, ""),
     fixture("trial", { type: "experiment", limitations: "Small sample" }),
     fixture("guide", { type: "playbook" }),
     fixture("info", { type: "page" }),
@@ -100,6 +105,12 @@ Deno.test("topic, approved article, Markdown and linked project through preview"
   ) {
     ensure(get("/knowledge/content/" + id + ".md").status === 404, id);
   }
+  const tool = await get("/knowledge/content/tool.md").text();
+  ensure(
+    JSON.parse(tool.split("\n")[1]).website === "https://example.org/" &&
+      tool.trimEnd().endsWith("\nA compact tool."),
+    "Project mirror",
+  );
   const raw = await get(paths[0]).text();
   const header = JSON.parse(raw.split("\n")[1]);
   ensure(
