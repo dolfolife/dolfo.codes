@@ -242,9 +242,6 @@ code .co {
   font-style: italic;
 }
 @media (max-width:36rem) {
-  body > header a:first-child {
-    flex-basis: 100%;
-  }
   .entries li:not([hidden]) {
     grid-template-columns: 1fr;
   }
@@ -255,5 +252,30 @@ code .co {
 @media (prefers-reduced-motion:no-preference) {
   a {
     transition: color .12s;
+  }
+}
+.entries strong,
+.entries time {
+  display: block;
+}
+.entries strong {
+  text-transform: capitalize;
+  color: var(--accent);
+}
+.lifecycle {
+  font-weight: 700;
+  color: var(--accent);
+}
+.artifacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+}
+@media (max-width:52rem) {
+  body > header a:first-child {
+    flex-basis: 100%;
+  }
+  body > header nav {
+    gap: .45rem 1rem;
   }
 }

@@ -75,3 +75,24 @@ The migrated articles carry their own IDs and topics. Search is an undated
 public page. Search and Hello World have no topical classification. The
 retrospective remains an undated private draft with its original cover.
 No migrated entry grants Markdown redistribution.
+
+## Portfolio authoring
+
+Use the draft example above with a unique ID and slug, change `type` to
+`project` and add a verified `lifecycle`. Describe the problem, audience,
+motivation, decisions and lessons in Markdown as evidence allows. Add
+`repository` and `documentation` independently. Include contribution steps in
+the body only when verified. Supply a project-specific publication date after
+owner approval and use `updatedAt` only for substantial revisions.
+
+For an `experiment`, separate hypothesis, setup, procedure and observations
+in the body. Put a short caveat in `limitations` when useful. Choose
+`playbook` for repeatable guidance with established scope and guardrails.
+No custom template or hub entry is needed.
+
+Set `projects` on an article or Lab entry to connect it to a project.
+Both ends display the connection. The same applies to `related`. A public
+reference to a private, future or expired destination fails validation.
+Search is a utility page without topics or editorial relationships.
+Other pages, including About, participate in search and topic listings.
+Undated pages omit publication dates and sort last by stable ID.

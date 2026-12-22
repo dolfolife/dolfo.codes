@@ -1,6 +1,6 @@
 import { type Entry, type Topic, topics } from "../content/types.ts";
 import { escape } from "./html.ts";
-import { layout } from "./layout.ts";
+import type { Layout } from "./layout.ts";
 
 export function hubs(posts: Entry[]) {
   return (Object.keys(topics) as Topic[]).map((id) => ({
@@ -13,7 +13,7 @@ type Hub = ReturnType<typeof hubs>[number];
 
 export function topicLinks(ids: Topic[]) {
   return ids.length
-    ? `<nav class="topics" aria-label="Article topics">${
+    ? `<nav class="topics" aria-label="Topics">${
       ids.map((id) => `<a href="/topics/${id}/">${escape(topics[id])}</a>`)
         .join("")
     }</nav>`
@@ -27,15 +27,21 @@ export function date(value: string) {
 export function list(entries: Entry[], compact = false) {
   return `<ol class="entries">${
     entries.map((e) =>
-      `<li>${date(e.publishedAt!)}<div><a href="${escape(e.route)}">${
-        escape(e.title)
-      }</a>${
+      `<li><span class="meta">${
+        e.type === "article"
+          ? ""
+          : `<strong>${e.type}${
+            e.type === "project" ? " · " + e.lifecycle : ""
+          }</strong>`
+      }${e.publishedAt ? date(e.publishedAt) : ""}</span><div><a href="${
+        escape(e.route)
+      }">${escape(e.title)}</a>${
         !compact && e.summary ? `<p>${escape(e.summary)}</p>` : ""
       }</div></li>`
     ).join("")
   }</ol>`;
 }
-export function topicIndex(groups: Hub[]) {
+export function topicIndex(layout: Layout, groups: Hub[]) {
   return layout(
     "/topics/",
     "Topics",
@@ -44,13 +50,13 @@ export function topicIndex(groups: Hub[]) {
         `<li><a href="${g.route}">${
           escape(topics[g.id])
         }</a> <span>${g.posts.length} ${
-          g.posts.length === 1 ? "article" : "articles"
+          g.posts.length === 1 ? "entry" : "entries"
         }</span></li>`
       ).join("")
     }</ul>`,
   );
 }
-export function topicPage(group: Hub) {
+export function topicPage(layout: Layout, group: Hub) {
   const title = topics[group.id];
   return layout(
     group.route,

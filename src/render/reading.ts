@@ -13,17 +13,24 @@ export function contents(headings: Heading[]) {
   }</ul></details></nav>`;
 }
 
+export function connections(e: Entry) {
+  return [...new Set([...(e.projects ?? []), ...(e.related ?? [])])];
+}
+
 export function related(current: Entry, posts: Entry[]) {
-  const explicit = current.related ?? [];
+  const explicit = connections(current);
   return posts.filter((e) => e.id !== current.id).map((e) => ({
     e,
     priority: explicit.includes(e.id)
-      ? explicit.length - explicit.indexOf(e.id)
+      ? 1 + explicit.length - explicit.indexOf(e.id)
+      : connections(e).includes(current.id)
+      ? 1
       : 0,
     shared: e.topics.filter((t) => current.topics.includes(t)).length,
   })).filter((x) => x.priority || x.shared).sort((a, b) =>
     b.priority - a.priority || b.shared - a.shared ||
-    Date.parse(b.e.publishedAt!) - Date.parse(a.e.publishedAt!) ||
+    (b.e.publishedAt ? Date.parse(b.e.publishedAt) : -Infinity) -
+      (a.e.publishedAt ? Date.parse(a.e.publishedAt) : -Infinity) ||
     (a.e.id < b.e.id ? -1 : 1)
-  ).slice(0, 3).map((x) => x.e);
+  ).filter((x, i) => i < 3 || x.priority > 0).map((x) => x.e);
 }

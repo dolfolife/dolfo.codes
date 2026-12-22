@@ -1,0 +1,191 @@
+import { generate } from "../src/build.ts";
+import { loadCollection, parseLiveSource } from "../src/content/collection.ts";
+import { ensure } from "../src/content/validate.ts";
+import type { Entry } from "../src/content/types.ts";
+
+const clock = new Date("2026-12-22");
+const base = loadCollection().filter((e) => ["search", "hello"].includes(e.id));
+function example(
+  type: Entry["type"],
+  id: string,
+  fields: Record<string, unknown> = {},
+  body = "Example body",
+) {
+  const metadata = {
+    version: 1,
+    type,
+    id,
+    slug: id,
+    title: id,
+    author: "dolfo",
+    language: "en",
+    topics: ["quality"],
+    status: "published",
+    visibility: "public",
+    markdownApproved: false,
+    publishedAt: type === "page" ? undefined : "2026-01-01",
+    lifecycle: type === "project" ? "archived" : undefined,
+    ...fields,
+  };
+  return parseLiveSource(
+    "example.md",
+    "---\n" + JSON.stringify(metadata) + "\n---\n" + body,
+  );
+}
+
+async function render(entries: Entry[]) {
+  const { files, manifest } = await generate(clock, [...base, ...entries]);
+  const read = (path: string) => new TextDecoder().decode(files.get(path));
+  const html = (route: string) => {
+    const value = read(route + "index.html");
+    ensure(value, "Missing " + route);
+    return value;
+  };
+  return { files, manifest, html, read };
+}
+
+const drafts = (["project", "experiment", "playbook", "page"] as const).map(
+  (type) =>
+    example(type, "hidden-" + type, {
+      status: "draft",
+      visibility: "private",
+      topics: ["ai"],
+    }, "PRIVATE_BODY"),
+);
+
+Deno.test("private portfolio entries create no hubs, links, search hits or manifest data", async () => {
+  const { files, manifest, html, read } = await render(drafts);
+  ensure(
+    !files.has("/projects/index.html") && !files.has("/lab/index.html") &&
+      !files.has("/topics/ai/index.html"),
+    "empty hub",
+  );
+  ensure(!/href="\/(projects|lab|about)\//.test(html("/")), "empty navigation");
+  ensure(
+    !/PRIVATE_BODY|hidden-(project|experiment|playbook|page)/.test(
+      JSON.stringify(manifest) +
+        [...files.keys()].map((p) => p + read(p)).join(""),
+    ),
+    "private leak",
+  );
+});
+
+Deno.test("mixed resources use shared topics, optional metadata and reciprocal links", async () => {
+  const work = example("project", "sample", {
+    repository: "https://example.org/code?a=1&b=2",
+    documentation: "https://example.org/docs",
+    updatedAt: "2026-02-02",
+    cover: { image: "/absolutes.jpg", alt: "Sample cover" },
+  });
+  const experiment = example("experiment", "trial", {
+    projects: [work.id],
+    limitations: "Small <sample>",
+    topics: [],
+  });
+  const guide = example(
+    "playbook",
+    "guide",
+    { related: [experiment.id] },
+    "[More](/topics/quality/) and [projects](/projects/)",
+  );
+  const page = example("page", "about", {}, "[Lab](/lab/)");
+  const minimal = example("project", "second", { lifecycle: "idea" });
+  const { files, html, manifest, read } = await render([
+    ...drafts,
+    work,
+    experiment,
+    guide,
+    page,
+    minimal,
+  ]);
+  ensure(
+    files.has("/absolutes.jpg") &&
+      html(work.route).includes('alt="Sample cover"'),
+    "cover",
+  );
+  for (
+    const label of [
+      "Project status · archived",
+      "2026-02-02",
+      "Repository",
+      "Documentation",
+      "a=1&amp;b=2",
+      experiment.route,
+    ]
+  ) {
+    ensure(html(work.route).includes(label), label);
+  }
+  ensure(
+    !/Repository|Documentation|Updated|Contribute/.test(html(minimal.route)),
+    "invented project fields",
+  );
+  ensure(
+    html(experiment.route).includes("Small &lt;sample&gt;") &&
+      html(experiment.route).includes(work.route) &&
+      html(experiment.route).includes(guide.route),
+    "relationships and limitations",
+  );
+  ensure(
+    html(guide.route).includes("Playbook") &&
+      html(guide.route).includes(experiment.route),
+    "playbook",
+  );
+  ensure(!/Published|Updated|Invalid Date/.test(html(page.route)), "undated");
+  ensure(
+    html("/projects/").includes(work.route) && html("/").includes(work.route) &&
+      html("/").includes(experiment.route),
+    "selections",
+  );
+  ensure(
+    html("/lab/").includes(guide.route) &&
+      html("/lab/").includes(experiment.route) &&
+      html(guide.route).includes('href="/lab/" aria-current="location"'),
+    "lab sections",
+  );
+  ensure(
+    html("/topics/quality/").includes(work.route) &&
+      html("/topics/quality/").includes(guide.route) &&
+      !html("/topics/quality/").includes(experiment.route),
+    "topics",
+  );
+  const index = JSON.parse(read("/index.json"));
+  ensure(
+    manifest.resources.length === 6 && index.length === 6 &&
+      manifest.resources.every((e, i) =>
+        index[i].permalink === "https://dolfo.codes" + e.route
+      ),
+    "index",
+  );
+  ensure(!html("/posts/archive/").includes(work.route), "archive");
+});
+
+Deno.test("reject private destinations and conflicting output routes", async () => {
+  for (
+    const [entry, message] of [
+      [() => example("page", "projects"), "Reserved route"],
+      [() => example("experiment", "playbooks"), "Reserved route"],
+      [() => example("page", "other", { slug: "search" }), "Duplicate route"],
+      [
+        () => example("playbook", "bad", { projects: ["hidden-project"] }),
+        "Invalid project",
+      ],
+      [
+        () =>
+          example("project", "bad", {}, "[private](/lab/hidden-experiment/)"),
+        "Unknown internal link",
+      ],
+      [
+        () => example("page", "bad", {}, "[empty](/projects/)"),
+        "Unknown internal link",
+      ],
+    ] as const
+  ) {
+    try {
+      await render([...drafts, entry()]);
+    } catch (error) {
+      ensure(String(error).includes(message), String(error));
+      continue;
+    }
+    throw Error("Expected " + message);
+  }
+});

@@ -2,6 +2,22 @@
   "version": 2,
   "sources": [
     {
+      "path": "content/about.md",
+      "id": "about",
+      "slug": "about",
+      "author": "dolfo",
+      "kind": "page",
+      "route": "/about/",
+      "title": "About Dolfo",
+      "date": null,
+      "updatedAt": null,
+      "expiresAt": null,
+      "visibility": "public",
+      "status": "published",
+      "tags": [],
+      "bodySha256": "76775f671610c94aba09891f247e939a7882f7cc17fb50c610904725d871e00e"
+    },
+    {
       "path": "content/posts/a-year-of-building-with-ai.md",
       "id": "ai-retrospective",
       "slug": "a-year-of-building-with-ai",
@@ -575,6 +591,13 @@
       "inSnapshot": true,
       "inSavedSitemap": false,
       "to": "/404.html",
+      "decision": "preserve"
+    },
+    {
+      "from": "/about/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/about/",
       "decision": "preserve"
     },
     {
