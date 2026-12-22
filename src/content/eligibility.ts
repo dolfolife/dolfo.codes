@@ -1,0 +1,30 @@
+import { checkCollection } from "./collection.ts";
+import { publicAssets } from "./assets.ts";
+import { ensure, instant } from "./validate.ts";
+import type { Entry } from "./types.ts";
+
+export async function selectPublic(entries: readonly Entry[], clock: Date) {
+  const now = clock.getTime();
+  ensure(Number.isFinite(now), "Invalid build clock");
+  checkCollection(entries);
+  const time = (e: Entry) => e.publishedAt ? instant(e.publishedAt) : -Infinity;
+  const records = entries.filter((e) =>
+    e.status === "published" && e.visibility === "public" && time(e) <= now &&
+    (!e.updatedAt || instant(e.updatedAt) <= now) &&
+    (!e.expiresAt || now < instant(e.expiresAt))
+  )
+    .sort((a, b) => time(b) - time(a) || (a.id < b.id ? -1 : 1));
+  checkCollection(records);
+  return {
+    mode: "public" as const,
+    records,
+    assets: await publicAssets(records),
+  };
+}
+export function selectDraft(entries: readonly Entry[], id: string) {
+  const draft = entries.find((e) =>
+    e.id === id && e.status === "draft" && e.visibility === "private"
+  );
+  ensure(draft, "Expected a private draft");
+  return { mode: "local-draft" as const, draft };
+}
