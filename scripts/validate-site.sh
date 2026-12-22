@@ -1,36 +1,20 @@
 #!/bin/sh
-# Build outside the checkout so tracked generated files are never overwritten.
 set -eu
 cd "$(dirname "$0")/.."
-if ! command -v hugo >/dev/null 2>&1; then
-  echo 'Hugo is required; see README.md for prerequisites.' >&2
-  exit 1
-fi
-if ! command -v python3 >/dev/null 2>&1; then
-  echo 'Python 3 is required to validate the generated site.' >&2
-  exit 1
-fi
-if [ ! -f themes/papermod/theme.toml ]; then
-  echo 'PaperMod is missing; initialize the pinned theme submodule before validating.' >&2
-  exit 1
-fi
-if [ -e .git ]; then
-  expected=$(git rev-parse HEAD:themes/papermod)
-  actual=$(git -C themes/papermod rev-parse HEAD)
-  if [ "$actual" != "$expected" ]; then
-    echo 'PaperMod does not match the recorded submodule commit.' >&2
-    exit 1
-  fi
-fi
-tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/dolfo-validation.XXXXXXXX")
-trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
-export HUGO_CACHEDIR="$tmp_dir/cache" HUGO_RESOURCEDIR="$tmp_dir/resources"
-hugo --destination "$tmp_dir/site" --gc --minify
-hugo list published --destination "$tmp_dir/site" > "$tmp_dir/published.csv"
-for path in index.html index.json posts/index.html search/index.html; do
-  if [ ! -s "$tmp_dir/site/$path" ]; then
-    echo "Missing or empty generated page: $path" >&2
-    exit 1
-  fi
-done
-python3 scripts/check_generated.py "$tmp_dir/site" "$tmp_dir/published.csv"
+test ! -L .build
+mkdir -p .build
+export TMPDIR="$PWD/.build" DENO_NO_UPDATE_CHECK=1 DENO_DIR="$PWD/.build/cache"
+deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts
+deno fmt --check deno.json src tests/*.ts scripts/*.ts
+deno lint src tests/*.ts scripts/*.ts
+deno check --no-remote --no-npm src/build.ts src/preview.ts scripts/*.ts tests/*.ts
+deno task inventory:test
+deno task content:test
+python3 -B scripts/test_check_generated.py
+clock=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+first=$(deno task build "$clock")
+second=$(deno task build "$clock")
+test "$first" != "$second"
+diff -r "$first" "$second"
+python3 -B scripts/check_generated.py "$first"
+printf 'Identical builds in %s and %s\n' "$first" "$second"
