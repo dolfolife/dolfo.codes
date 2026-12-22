@@ -15,19 +15,7 @@ const article = parseLiveSource(
 );
 const project = parseLiveSource(
   "project.md",
-  source
-    .replace("private-fixture", "sample-project").replace(
-      "private-example",
-      "sample-project",
-    )
-    .replace(
-      '"article"',
-      '"project","summary":"Private project description.","lifecycle":"prototype","updatedAt":"2026-12-21","related":["tdd"]',
-    )
-    .replace(
-      "![Private marker](/private-image.svg)",
-      "Revised project evidence.",
-    ),
+  Deno.readTextFileSync("tests/fixtures/private-project.md"),
 );
 const lab = parseLiveSource(
   "lab.md",
@@ -264,13 +252,21 @@ function assertUnchanged(before: Build, after: Build) {
   }
 }
 
-Deno.test("each product preview isolates copy, links and media without changing public artifacts", async () => {
+Deno.test("each simulated private product preview isolates copy, links and media without changing public artifacts", async () => {
+  // Keep exercising both private previews after either real page goes public.
   const collection = loadCollection();
+  const ids = ["monara", "ai-hub-house"];
+  for (const entry of collection) {
+    if (!ids.includes(entry.id)) continue;
+    entry.status = "draft";
+    entry.visibility = "private";
+    delete entry.publishedAt;
+  }
   const before = await generate(clock, collection);
   const withheld = baseline.routes.filter((r) => r.decision === "exclude-draft")
     .map((r) => r.from);
   ensure(withheld.length === 8, "Retrospective and seven files");
-  const products = ["monara", "ai-hub-house"].map((id) => {
+  const products = ids.map((id) => {
     const entry = collection.find((e) => e.id === id);
     ensure(entry?.type === "project" && entry.summary, id);
     return entry;
