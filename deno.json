@@ -1,11 +1,16 @@
 {
-  "compilerOptions": { "strict": true },
+  "compilerOptions": {
+    "strict": true
+  },
   "lock": false,
   "nodeModulesDir": "none",
   "tasks": {
     "content:test": "deno test --no-remote --no-npm --no-prompt --allow-read=content,static,tests/fixtures --allow-run=pandoc tests",
     "inventory": "deno run --no-remote --no-npm --no-prompt --allow-read=content,static,public --allow-write=docs/migration-map.json scripts/inventory.ts",
     "inventory:test": "deno test --no-remote --no-npm --no-prompt --allow-read=content,static,public,docs/migration-map.json,.github/workflows scripts/inventory_test.ts",
-    "inventory:check": "deno check --no-remote --no-npm scripts/inventory_test.ts && deno lint scripts/inventory.ts scripts/inventory_test.ts && deno task inventory:test"
+    "inventory:check": "deno check --no-remote --no-npm scripts/inventory_test.ts && deno lint scripts/inventory.ts scripts/inventory_test.ts && deno task inventory:test",
+    "validate": "sh scripts/validate-site.sh",
+    "build": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts && deno run --no-remote --no-npm --no-prompt --allow-run=pandoc --allow-read=content,static,.build --allow-write=.build src/build.ts",
+    "preview": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts && deno run --no-remote --no-npm --no-prompt --allow-run=pandoc --allow-read=content,static --allow-net=127.0.0.1:8000 src/preview.ts"
   }
 }
