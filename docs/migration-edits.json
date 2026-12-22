@@ -1,0 +1,10 @@
+[
+  {
+    "id": "tdd",
+    "beforeSha256": "e47d846b9685b3b060a5223409e81f463b74d882b277a0832412eadc42e19964",
+    "afterSha256": "47cfc5c5593cc13d2718ed5e6203d4424f30b24a7c93eb10464f09579ae4f2e4",
+    "before": "<div align=\"center\">\n    <img src=\"/absolutes.jpg\">\n</div>",
+    "after": "![Only a Sith deals in absolutes.](/absolutes.jpg)",
+    "reason": "Replace the HTML image with portable Markdown. The owner approved reuse of /absolutes.jpg and the alternative text for this article."
+  }
+]

@@ -20,9 +20,7 @@
 
 In the realm of software development, Test-Driven Development (TDD) often elicits a spectrum of opinions. Some view it as a hindrance, others as the solution. And, like every extreme opinion about any topic, it is wrong to think in absolutes, we are not Sith.
 
-<div align="center">
-    <img src="/absolutes.jpg">
-</div>
+![Only a Sith deals in absolutes.](/absolutes.jpg)
 
 My journey with TDD began with Kent Beck's book, "Test Driven Development by Example," during my Ruby on Rails learning phase. Here, I share my insights, hoping to demystify TDD and its practicality in software development.
 

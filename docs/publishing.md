@@ -38,10 +38,10 @@ the source collection and in the selected subset. Filter that subset by Markdown
 approval before any future redistribution.
 
 Pandoc reads eligible bodies from stdin using sandboxed CommonMark and emits
-JSON for destination checks. Raw markup fails except for the exact legacy TDD
-image block, recognized in memory for asset accounting. Its accessible Markdown
-replacement remains pending. Body text remains untrusted. Rendering, SVG
-inspection, fragment checks and output generation remain separate work.
+JSON for destination checks. Asset selection and rendering reject raw HTML,
+including the former TDD image block. Use Markdown images with meaningful
+alternative text and an approved asset path. The [TDD image edit](migration.md#reviewed-tdd-image-edit)
+documents the review and preservation checks for that historical body.
 
 For local review `selectDraft(entries, id)` returns one private draft in a
 separate result without a public manifest. No preview server is implemented

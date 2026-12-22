@@ -1,7 +1,16 @@
+import edits from "../docs/migration-edits.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { loadCollection } from "../src/content/collection.ts";
 import { selectPublic } from "../src/content/eligibility.ts";
 import { ensure } from "../src/content/validate.ts";
+
+async function fingerprint(body: string) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(body),
+  );
+  return new Uint8Array(digest).toHex();
+}
 
 Deno.test("migrated metadata and Markdown match the frozen sources", async () => {
   const entries = loadCollection();
@@ -20,12 +29,24 @@ Deno.test("migrated metadata and Markdown match the frozen sources", async () =>
         JSON.stringify(entry.tags ?? []) === JSON.stringify(old.tags),
       "Metadata drift for " + old.id,
     );
-    const digest = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(entry.body),
-    );
+    let original = entry.body;
+    if (old.id === "tdd") {
+      const [edit] = edits;
+      ensure(
+        edits.length === 1 && edit.id === old.id &&
+          edit.beforeSha256 === old.bodySha256 &&
+          edit.before ===
+            '<div align="center">\n    <img src="/absolutes.jpg">\n</div>' &&
+          edit.after === "![Only a Sith deals in absolutes.](/absolutes.jpg)" &&
+          await fingerprint(entry.body) === edit.afterSha256,
+        "Unexpected TDD image edit",
+      );
+      const parts = entry.body.split(edit.after);
+      ensure(parts.length === 2, "Expected exactly one reviewed image");
+      original = parts.join(edit.before);
+    }
     ensure(
-      new Uint8Array(digest).toHex() === old.bodySha256,
+      await fingerprint(original) === old.bodySha256,
       "Body drift for " + old.id,
     );
   }

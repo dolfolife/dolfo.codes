@@ -1,5 +1,6 @@
 import { inventory, serialize } from "./inventory.ts";
 
+import edits from "../docs/migration-edits.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -27,13 +28,23 @@ Deno.test("legacy corpus and snapshot discrepancies", async () => {
     JSON.stringify(current.saved) === JSON.stringify(saved),
     "Snapshot changed",
   );
+  const [edit] = edits;
+  assert(
+    edits.length === 1 && edit.id === "tdd" &&
+      edit.beforeSha256 === sources.find((s) => s.id === "tdd")?.bodySha256 &&
+      edit.afterSha256 ===
+        "47cfc5c5593cc13d2718ed5e6203d4424f30b24a7c93eb10464f09579ae4f2e4" &&
+      edit.reason.trim(),
+    "Expected only the reviewed TDD image edit",
+  );
   for (const old of sources) {
     const now = current.sources.find((s) => s.id === old.id);
     assert(
       now && now.slug === old.slug && now.route === old.route &&
         now.author === old.author &&
         now.title === old.title && now.date === old.date &&
-        now.bodySha256 === old.bodySha256 &&
+        now.bodySha256 ===
+          (old.id === "tdd" ? edit.afterSha256 : old.bodySha256) &&
         now.status === (old.draft ? "draft" : "published") &&
         now.kind === (old.kind === "search" ? "page" : old.kind),
       old.path,
