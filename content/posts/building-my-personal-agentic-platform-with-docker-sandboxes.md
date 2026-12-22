@@ -1,9 +1,32 @@
 ---
-title: "How I use Docker Sandboxes to build my personal agentic platform"
-date: 2026-12-18
-description: "Three Codex attempts gave me social drafts for an article nobody had been assigned to write. Here’s how I’m changing that handoff in Home Lab."
-draft: false
-tags: [AI, Docker, software engineering, workflows]
+{
+  "id": "docker-sandboxes",
+  "slug": "building-my-personal-agentic-platform-with-docker-sandboxes",
+  "topics": [
+    "platform",
+    "ai",
+    "orchestration"
+  ],
+  "version": 1,
+  "language": "en",
+  "author": "dolfo",
+  "type": "article",
+  "markdownApproved": false,
+  "status": "published",
+  "visibility": "public",
+  "title": "How I use Docker Sandboxes to build my personal agentic platform",
+  "publishedAt": "2026-12-18",
+  "summary": "Three Codex attempts gave me social drafts for an article nobody had been assigned to write. Here’s how I’m changing that handoff in Home Lab.",
+  "tags": [
+    "AI",
+    "Docker",
+    "software engineering",
+    "workflows"
+  ],
+  "related": [
+    "workchoir-origin"
+  ]
+}
 ---
 
 I had already asked for two revisions to the LinkedIn drafts when I decided what I wanted to write about. I accepted the work and left a note asking for an article about how I use Docker Sandboxes to build my personal agentic platform.

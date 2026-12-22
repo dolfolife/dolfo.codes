@@ -1,6 +1,21 @@
 ---
-title: "Weakness"
-date: 2023-11-20T13:12:51-06:00
+{
+  "id": "weakness",
+  "slug": "weakness",
+  "topics": [
+    "leadership"
+  ],
+  "version": 1,
+  "language": "en",
+  "author": "dolfo",
+  "type": "article",
+  "markdownApproved": false,
+  "status": "published",
+  "visibility": "public",
+  "title": "Weakness",
+  "publishedAt": "2023-11-20T13:12:51-06:00",
+  "summary": "A candid answer to a familiar interview question about weaknesses, including how frustration affects trust and patience on a team."
+}
 ---
 
 "What are your weaknesses?"—One of the most mocked questions in the interview process. People often joke about it and often have nothing interesting to say. More often than not, individuals use this opportunity to brag or express how much effort they are willing to put in to go the extra mile.

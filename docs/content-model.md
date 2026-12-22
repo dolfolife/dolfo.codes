@@ -17,7 +17,7 @@ synthetic draft shows all required article fields.
   "topics": ["quality"],
   "status": "draft",
   "visibility": "private",
-  "markdownApproved": false,
+  "markdownApproved": false
 }
 ---
 
@@ -64,13 +64,14 @@ Editorial archive status withdraws the page itself.
 - Optional `cover` requires `image` and `alt` and accepts `caption`. See
   [publishing](publishing.md) for asset review.
 
-## Legacy transition
+## Live sources and historical imports
 
-The [adapter](../src/content/metadata.ts) recognizes the eleven known post paths
-and Search. Its explicit IDs and initial topic classifications are migration
-decisions for review. Retain the IDs when moving to JSON. It handles only the
-observed header syntax, maps descriptions to summaries, ignores the old Hello
-World weight and keeps the original bodies. Dates and summaries stay absent when
-unknown. Existing legacy articles default to published unless marked draft and
-require a date to publish. The undated retrospective remains a private draft. No
-legacy record grants Markdown redistribution.
+The [collection loader](../src/content/collection.ts) requires versioned JSON
+front matter for every Markdown source, including drafts and Search. The
+[legacy adapter](../src/content/metadata.ts) remains available for inventory
+comparisons. Renaming a file to a historical path cannot enable legacy authoring.
+
+The migrated articles carry their own IDs and topics. Search is an undated
+public page. Search and Hello World have no topical classification. The
+retrospective remains an undated private draft with its original cover.
+No migrated entry grants Markdown redistribution.

@@ -1,6 +1,25 @@
 ---
-title: "Teamwork - Team Cohesion"
-date: 2023-04-02T12:44:05+01:00
+{
+  "id": "cohesion",
+  "slug": "teamwork-collaboration",
+  "topics": [
+    "leadership"
+  ],
+  "version": 1,
+  "language": "en",
+  "author": "dolfo",
+  "type": "article",
+  "markdownApproved": false,
+  "status": "published",
+  "visibility": "public",
+  "title": "Teamwork - Team Cohesion",
+  "publishedAt": "2023-04-02T12:44:05+01:00",
+  "summary": "How a team manual, charter and roadmap can help engineers agree on how to work together.",
+  "related": [
+    "mentoring",
+    "delegation"
+  ]
+}
 ---
 
 Many times as a Software Engineer you might have realized you grown your toolset of skills and feel you deserve a promotion. However, during the promotion cycle, your manager gave you feedback that for you to get promoted you need to grow others around you. This statement might have puzzled you, since when has your performance as an individual contributor had anything to do with other people? It is called the Individual Contributor path for a reason, no?

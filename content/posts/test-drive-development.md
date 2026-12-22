@@ -1,6 +1,21 @@
 ---
-title: "My Perspective on Test-Driven Development (TDD)"
-date: 2023-12-19T07:03:18+01:00
+{
+  "id": "tdd",
+  "slug": "test-drive-development",
+  "topics": [
+    "quality"
+  ],
+  "version": 1,
+  "language": "en",
+  "author": "dolfo",
+  "type": "article",
+  "markdownApproved": false,
+  "status": "published",
+  "visibility": "public",
+  "title": "My Perspective on Test-Driven Development (TDD)",
+  "publishedAt": "2023-12-19T07:03:18+01:00",
+  "summary": "What learning TDD with Ruby on Rails taught me about testing the behaviors that matter to users."
+}
 ---
 
 In the realm of software development, Test-Driven Development (TDD) often elicits a spectrum of opinions. Some view it as a hindrance, others as the solution. And, like every extreme opinion about any topic, it is wrong to think in absolutes, we are not Sith.

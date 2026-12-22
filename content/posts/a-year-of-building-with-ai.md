@@ -1,12 +1,31 @@
 ---
-title: "A Year of Building With AI: How My Approach to Software Is Changing"
-description: "Lessons from connecting AI-assisted development, product capabilities, and the workflows around them."
-draft: true
-tags: [AI, software engineering, delegation, workflows]
-cover:
-  image: "/images/year-building-ai/workbench.svg"
-  alt: "An engineering workbench connects ideas, reference material, projects, bounded agents, evidence, and a human decision."
-  caption: "The workbench I am learning to build: context and evidence surround the work."
+{
+  "id": "ai-retrospective",
+  "slug": "a-year-of-building-with-ai",
+  "topics": [
+    "ai"
+  ],
+  "version": 1,
+  "language": "en",
+  "author": "dolfo",
+  "type": "article",
+  "markdownApproved": false,
+  "status": "draft",
+  "visibility": "private",
+  "title": "A Year of Building With AI: How My Approach to Software Is Changing",
+  "summary": "Lessons from connecting AI-assisted development, product capabilities, and the workflows around them.",
+  "tags": [
+    "AI",
+    "software engineering",
+    "delegation",
+    "workflows"
+  ],
+  "cover": {
+    "image": "/images/year-building-ai/workbench.svg",
+    "alt": "An engineering workbench connects ideas, reference material, projects, bounded agents, evidence, and a human decision.",
+    "caption": "The workbench I am learning to build: context and evidence surround the work."
+  }
+}
 ---
 
 The coding agent had prepared files, but it could not find Node. The command environment had an empty `PATH`. It was a small failure with a useful lesson: giving an agent a task does not make the environment around that task disappear.
