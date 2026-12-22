@@ -1,3 +1,4 @@
+import type { Heading } from "./reading.ts";
 import { external } from "../content/routes.ts";
 import { ensure } from "../content/validate.ts";
 
@@ -22,6 +23,20 @@ async function pandoc(input: string, from: string, to: string) {
   return decode.decode(result.stdout).trim();
 }
 
+// Read inline text without copying links or formatting into the TOC.
+function label(node: unknown): string {
+  if (Array.isArray(node)) return node.map(label).join("");
+  if (!node || typeof node !== "object" || !("t" in node)) return "";
+  if (["Space", "SoftBreak", "LineBreak"].includes(String(node.t))) return " ";
+  if (!("c" in node)) return "";
+  if (node.t === "Str") return String(node.c);
+  if (Array.isArray(node.c)) {
+    if (node.t === "Code") return String(node.c[1]);
+    if (node.t === "Link" || node.t === "Image") return label(node.c[1]);
+  }
+  return label(node.c);
+}
+
 // Inspect the exact parsed tree used by both writers, including links inside tables.
 export async function markdown(
   id: string,
@@ -35,16 +50,28 @@ export async function markdown(
       "json",
     ),
   );
+  const headings: Heading[] = [];
+  let hasCode = false;
   function visit(node: unknown) {
     if (!node || typeof node !== "object") return;
     ensure(
       !("t" in node) || (node.t !== "RawBlock" && node.t !== "RawInline"),
       "Raw markup is unsupported",
     );
+    if ("t" in node && node.t === "CodeBlock") hasCode = true;
     if (
       "t" in node && node.t === "Header" && "c" in node &&
-      Array.isArray(node.c) && node.c[0] === 1
-    ) node.c[0] = 2;
+      Array.isArray(node.c)
+    ) {
+      const [level, attrs, inlines] = node.c;
+      node.c[0] = Math.max(2, level);
+      if (!attrs[0]) attrs[0] = "section:" + headings.length;
+      headings.push({
+        id: attrs[0],
+        level: node.c[0],
+        label: label(inlines).trim() || attrs[0],
+      });
+    }
     if ("t" in node && (node.t === "Image" || node.t === "Link")) {
       ensure(
         "c" in node && Array.isArray(node.c) && Array.isArray(node.c[2]),
@@ -73,8 +100,12 @@ export async function markdown(
   }
   visit(tree);
   const json = JSON.stringify(tree);
-  const html = await pandoc(json, "json", "html5");
+  // Make horizontal overflow reachable by keyboard, including without JS.
+  const html = (await pandoc(json, "json", "html5")).replaceAll(
+    /<(table|pre)(?=[ >])/g,
+    '<$1 tabindex="0"',
+  );
   const content = await pandoc(json, "json", "plain");
   ensure(content && html, "Empty article " + id);
-  return { html, content };
+  return { html, content, headings, hasCode };
 }

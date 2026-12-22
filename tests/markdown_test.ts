@@ -24,7 +24,8 @@ const x = 1;
   );
   ensure(
     !html.includes("<script>") && html.includes("&lt;script&gt;") &&
-      html.includes("<table") && html.includes("sourceCode") &&
+      html.includes('<table tabindex="0"') &&
+      html.includes('<pre tabindex="0"') && html.includes("sourceCode") &&
       html.includes('id="whats-next"') &&
       html.includes("/posts/example/#section") && content.includes("const x"),
     html,
@@ -73,4 +74,27 @@ Deno.test("TDD renders the approved Markdown image and rejects the old HTML", as
     throw error;
   }
   throw Error("Accepted legacy TDD markup");
+});
+
+Deno.test("highlighting preserves multiline code and TOCs use unique plain labels", async () => {
+  const rendered = await markdown(
+    "example",
+    "## **Test** [link](/)\n\n## Test link\n\n```js\nconst x = 1;\n  x < 3 && x > 0;\n```",
+    [],
+  );
+  const code = rendered.html.match(/<pre[^>]*><code[^>]*>([\s\S]*?)<\/code>/)
+    ?.[1];
+  ensure(
+    rendered.hasCode && code?.includes("<span") &&
+      code.replaceAll(/<[^>]*>/g, "").replaceAll("&lt;", "<").replaceAll(
+          "&gt;",
+          ">",
+        ).replaceAll("&amp;", "&") === "const x = 1;\n  x < 3 && x > 0;",
+    rendered.html,
+  );
+  const [first, second] = rendered.headings;
+  ensure(
+    first.label === "Test link" && first.id !== second.id,
+    "heading labels and IDs",
+  );
 });

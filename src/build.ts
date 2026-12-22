@@ -2,7 +2,8 @@ import { loadCollection } from "./content/collection.ts";
 import { selectPublic } from "./content/eligibility.ts";
 import { ensure } from "./content/validate.ts";
 import { markdown } from "./render/markdown.ts";
-import { article, home, search, writing } from "./render/pages.ts";
+import { hubs, topicIndex, topicPage } from "./render/topics.ts";
+import { archive, article, home, search, writing } from "./render/pages.ts";
 import { searchRecord } from "./render/search_index.ts";
 
 export async function generate(clock: Date) {
@@ -18,20 +19,37 @@ export async function generate(clock: Date) {
     ensure(!files.has(path), "Duplicate output");
     files.set(path, new TextEncoder().encode(value));
   }
+  for (const name of ["site.css", "reading.js"]) {
+    const path = "assets/" + name;
+    ensure(Deno.lstatSync(path).isFile, "Invalid presentation asset");
+    write("/" + path, Deno.readTextFileSync(path));
+  }
+  write("/posts/archive/index.html", archive(posts));
+  const groups = hubs(posts);
+  write("/topics/index.html", topicIndex(groups));
+  for (const group of groups) {
+    write(group.route + "index.html", topicPage(group));
+  }
   write("/index.html", home(posts));
   write("/posts/index.html", writing(posts));
   write("/search/index.html", search(page, posts));
   const index = [];
   for (const post of posts) {
-    const { html, content } = await markdown(post.id, post.body, assets);
-    write(post.route + "index.html", article(post, html));
-    index.push(searchRecord(post, content));
+    const rendered = await markdown(post.id, post.body, assets);
+    write(post.route + "index.html", article(post, rendered, posts));
+    index.push(searchRecord(post, rendered.content));
   }
   write("/index.json", JSON.stringify(index) + "\n");
   for (const asset of assets) {
     files.set(asset, Deno.readFileSync("static" + asset));
   }
-  const articles = posts.map(({ id, title, route }) => ({ id, title, route }));
+  const articles = posts.map(({ id, title, route, topics, publishedAt }) => ({
+    id,
+    title,
+    route,
+    topics,
+    publishedAt,
+  }));
   return { files, manifest: { articles, assets } };
 }
 

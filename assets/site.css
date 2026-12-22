@@ -1,0 +1,259 @@
+:root {
+  color-scheme: light dark;
+  --paper: #faf9f5;
+  --ink: #172f30;
+  --muted: #506464;
+  --link: #07665c;
+  --rule: #bccac5;
+  --wash: #edf1eb;
+  --accent: #a13d1d;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --ink: #e7eeea;
+    --paper: #112122;
+    --muted: #abc3bf;
+    --link: #83dec7;
+    --rule: #47615f;
+    --wash: #1b3031;
+    --accent: #ffa982;
+  }
+}
+body {
+  margin: auto;
+  padding: 0 5vw;
+  max-width: 60rem;
+  font: 1.07rem/1.6 system-ui,sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+main {
+  max-width: 46rem;
+  margin: clamp(2rem,7vw,5rem) auto;
+}
+a {
+  color: var(--link);
+  text-underline-offset: .2em;
+}
+a:hover {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.skip:not(:focus) {
+  position: absolute;
+  clip-path: inset(100%);
+}
+body > header nav,
+footer,
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem 1.4rem;
+  font-size: 1rem;
+}
+body > header nav,
+footer {
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+footer {
+  border-bottom: none;
+  border-top: 1px solid var(--rule);
+}
+body > header a:first-child,
+footer a:first-child {
+  margin-right: auto;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  color: var(--ink);
+}
+body > header a:not([aria-current]):not(:hover) {
+  text-decoration: none;
+}
+[aria-current] {
+  text-decoration-thickness: 3px;
+}
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.16;
+  text-wrap: balance;
+  scroll-margin-top: 2rem;
+}
+h1 {
+  font: bold clamp(2.2rem,6vw,4rem)/1.07 Georgia,serif;
+  letter-spacing: -.035em;
+  margin: .42em 0;
+}
+h2 {
+  font-size: 1.55rem;
+  margin: 2.2em 0 .7em;
+}
+.eyebrow {
+  color: var(--accent);
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  font-size: .81rem;
+}
+.lead {
+  font: clamp(1.25rem,3vw,1.52rem)/1.5 Georgia,serif;
+}
+.meta,
+time,
+figcaption,
+.directory span {
+  font: .94rem/1.6 system-ui;
+  color: var(--muted);
+}
+.entries,
+.directory,
+details ul {
+  list-style: none;
+  padding: 0;
+}
+.entries li,
+.directory li {
+  border-top: 1px solid var(--rule);
+  padding: 1.1rem 0;
+}
+.entries li:not([hidden]) {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: .25rem;
+}
+.entries time {
+  padding-top: .23rem;
+  font-variant-numeric: tabular-nums;
+}
+.entries a,
+.directory a {
+  font-size: 1.2rem;
+  font-weight: 680;
+  line-height: 1.35;
+}
+.entries p {
+  margin: .45rem 0 0;
+}
+.directory li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  flex-wrap: wrap;
+}
+.topics a,
+button {
+  padding: .32em .7em;
+  background: var(--wash);
+  border-radius: .35rem;
+}
+details {
+  margin: 2rem 0;
+  border-block: 1px solid var(--rule);
+  padding: 1rem 0;
+}
+summary,
+button {
+  cursor: pointer;
+  font-weight: 650;
+}
+details li {
+  margin: .45em 0;
+}
+details li:not(.level-2) {
+  margin-left: 1.3em;
+  font-size: .95rem;
+}
+.prose {
+  font: clamp(1.15rem,2.4vw,1.3rem)/1.72 Georgia,serif;
+  margin-top: 2rem;
+}
+.prose :is(h2,h3,h4) {
+  font-family: system-ui;
+}
+.prose :target {
+  border-inline-start: 4px solid var(--accent);
+  padding-inline-start: .5em;
+}
+blockquote {
+  border-left: 3px solid var(--accent);
+  margin: 1em 0;
+  padding-left: 1em;
+}
+figure {
+  margin: 2rem 0;
+}
+img,
+input {
+  max-width: 100%;
+  height: auto;
+  box-sizing: border-box;
+}
+pre,
+table {
+  display: block;
+  overflow: auto;
+  background: var(--wash);
+  border-collapse: collapse;
+}
+pre,
+td,
+th,
+input,
+button {
+  padding: .65em;
+  border: 1px solid var(--rule);
+}
+pre {
+  line-height: 1.45;
+  tab-size: 4;
+}
+table,
+button,
+input {
+  font: 1rem/1.5 system-ui;
+}
+input {
+  width: 100%;
+}
+button {
+  color: var(--link);
+}
+code {
+  font-size: .88em;
+  background: var(--wash);
+}
+code :is(.kw,.bu,.cf,.ex,.fu,.dt) {
+  color: var(--link);
+  font-weight: bold;
+}
+code :is(.st,.dv,.op,.at,.va,.ch) {
+  color: var(--accent);
+}
+code .co {
+  color: var(--muted);
+  font-style: italic;
+}
+@media (max-width:36rem) {
+  body > header a:first-child {
+    flex-basis: 100%;
+  }
+  .entries li:not([hidden]) {
+    grid-template-columns: 1fr;
+  }
+  .prose :is(ol,ul) {
+    padding-left: 1.3em;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  a {
+    transition: color .12s;
+  }
+}

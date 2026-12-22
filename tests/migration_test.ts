@@ -1,3 +1,4 @@
+import { generate } from "../src/build.ts";
 import edits from "../docs/migration-edits.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { loadCollection } from "../src/content/collection.ts";
@@ -86,4 +87,22 @@ Deno.test("historical selection preserves chronology and asset quarantine", asyn
       !assets.some((path) => path.startsWith("/images/year-building-ai/")),
     "Retrospective escaped quarantine",
   );
+});
+
+Deno.test("all 82 historical heading IDs remain on their original pages", async () => {
+  const { files } = await generate(new Date("2026-12-22T00:00:00Z"));
+  let count = 0;
+  for (const page of baseline.saved) {
+    if (!page.headingIds?.length) continue;
+    const html = new TextDecoder().decode(files.get(page.route + "index.html"));
+    const ids = [...html.matchAll(/<h[2-6] id="([^"]+)"/g)].map((m) => m[1]);
+    for (const id of page.headingIds) {
+      ensure(
+        ids.includes(id) && html.includes(`href="#${id}"`),
+        page.route + "#" + id,
+      );
+      count++;
+    }
+  }
+  ensure(count === 82, "Historical coverage drift");
 });

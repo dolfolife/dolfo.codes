@@ -1,44 +1,101 @@
 import { authors, type Entry } from "../content/types.ts";
 import { escape } from "./html.ts";
 import { layout } from "./layout.ts";
+import { contents, related } from "./reading.ts";
+import { date, hubs, list, topicLinks } from "./topics.ts";
+import type { markdown } from "./markdown.ts";
 
-function list(entries: Entry[]) {
-  return `<ol>${
-    entries.map((e) =>
-      `<li><time>${escape(e.publishedAt!.slice(0, 10))}</time><a href="${
-        escape(e.route)
-      }">${escape(e.title)}</a>${e.summary ? escape(e.summary) : ""}</li>`
-    ).join("")
-  }</ol>`;
+function picks(posts: Entry[], ids: string[]) {
+  return ids.flatMap((id) => posts.filter((e) => e.id === id));
 }
-export function home(entries: Entry[]) {
+export function home(posts: Entry[]) {
+  const selected = picks(posts, ["workchoir-origin", "docker-sandboxes"]);
+  const recent = posts.filter((e) => !selected.includes(e)).slice(0, 3);
   return layout(
     "/",
     "Home",
-    `<h1>Building software and leading teams</h1><p>Dolfo’s notes on engineering leadership, delivery and building with AI.</p><h2>Recent writing</h2>${
-      list(entries.slice(0, 3))
-    }<a href="/posts/">All writing →</a>`,
+    `<p class="eyebrow">Dolfo / Engineering notes</p>
+ <h1>Building software and leading teams</h1>
+ <p class="lead">I’m Dolfo. I write about the way teams deliver software, from coaching engineers to coordinating work with AI agents.</p>
+ ${selected.length ? `<h2>What I’m building</h2>${list(selected)}` : ""}
+ ${recent.length ? `<h2>Recent writing</h2>${list(recent, true)}` : ""}
+ <a href="/posts/">Explore writing →</a>`,
   );
 }
-export function writing(entries: Entry[]) {
-  return layout("/posts/", "Writing", "<h1>Writing</h1>" + list(entries));
+export function writing(posts: Entry[]) {
+  const selected = picks(posts, [
+    "delivery-modes",
+    "workchoir-origin",
+    "mentoring",
+    "tdd",
+  ]);
+  return layout(
+    "/posts/",
+    "Writing",
+    `<h1>Writing</h1>
+ <p><a href="/posts/archive/">Chronological archive →</a></p>
+ <h2>Start here</h2>${list(selected.length ? selected : posts.slice(0, 3))}
+ <h2>Browse by topic</h2>${topicLinks(hubs(posts).map((g) => g.id))}`,
+  );
 }
-export function article(e: Entry, html: string) {
+export function archive(posts: Entry[]) {
+  return layout(
+    "/posts/archive/",
+    "Writing archive",
+    `<a href="/posts/">Writing</a><h1>Writing archive</h1>${list(posts, true)}`,
+  );
+}
+export function article(
+  e: Entry,
+  rendered: Awaited<ReturnType<typeof markdown>>,
+  posts: Entry[],
+) {
+  const { html, headings, content, hasCode } = rendered;
+  const minutes = Math.ceil(content.trim().split(/\s+/).length / 220);
+  const more = related(e, posts);
   const cover = e.cover;
   return layout(
     e.route,
     e.title,
-    `<article><header><h1>${escape(e.title)}</h1><small>${
-      escape(authors[e.author].name)
-    } · <time>${escape(e.publishedAt!.slice(0, 10))}</time></small></header>
-${
+    `<article><header><a href="/posts/">Writing</a>
+ <h1>${escape(e.title)}</h1>${
+      e.summary ? `<p class="lead">${escape(e.summary)}</p>` : ""
+    }
+ <p class="meta">By ${escape(authors[e.author].name)} · Published ${
+      date(e.publishedAt!)
+    }${
+      e.updatedAt ? " · Updated " + date(e.updatedAt) : ""
+    } · ${minutes} min read</p>
+ ${topicLinks(e.topics)}</header>
+ ${
       cover
         ? `<figure><img src="${escape(cover.image)}" alt="${
           escape(cover.alt)
-        }"><figcaption>${escape(cover.caption ?? "")}</figcaption></figure>`
+        }">${
+          cover.caption
+            ? `<figcaption>${escape(cover.caption)}</figcaption>`
+            : ""
+        }</figure>`
         : ""
     }
-<section>${html}</section></article>`,
+ ${contents(headings)}
+ <section class="prose">${html}</section>
+ ${
+      e.references?.length
+        ? `<h2>References</h2><ul>${
+          e.references.map((url) =>
+            `<li><a href="${escape(url)}">${escape(url)}</a></li>`
+          ).join("")
+        }</ul>`
+        : ""
+    }
+ </article>
+ ${
+      more.length
+        ? `<aside><h2>Related writing</h2>${list(more, true)}</aside>`
+        : ""
+    }
+ ${hasCode ? '<script type="module" src="/assets/reading.js"></script>' : ""}`,
     e.language,
   );
 }
