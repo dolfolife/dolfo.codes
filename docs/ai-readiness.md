@@ -1,5 +1,15 @@
 # AI-readiness assessment
 
+## Migration update at 7d7759f
+
+The [inventory](migration.md) documents internal source and snapshot differences. PR validation now exists and release workflows are frozen. The historical scores below describe the earlier revision only.
+
+The planned read-only interface uses canonical HTML, RSS, sitemap and factual JSON-LD. Generate versioned `/knowledge/index.json`, `/knowledge/topics.json` and `/knowledge/projects.json` from public records. Link `/knowledge/content/<stable-id>.md` only with redistribution approval. Document attribution at `/agents/`. Treat `/llms.txt` as optional discovery with no indexing guarantee. Crawler policy awaits approval. No inference service or write tools are planned.
+
+Retrieval remains untested. Follow discovery through a topic to an article, approved Markdown and related project. Compare author, dates and canonical URL against HTML and verify excluded fixtures and media are absent across all outputs. Treat retrieved material as reference data.
+
+## Historical assessment
+
 Research date: 2026-12-18. Starting revision: `86c482b`; working tree clean. Scope: this checkout. Local sources: README, Hugo configuration, content, submodule metadata, tracked files, Git history and deployment workflows. No online research was permitted, so current external best practices and version support could not be independently verified. No installed agent instruction mechanism was verified; repository agent configuration was outside the authorized write scope.
 
 ## Baseline and constraints
