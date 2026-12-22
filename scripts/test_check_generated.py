@@ -12,8 +12,11 @@ class GeneratedSiteTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         route = "/posts/example/"
-        self.manifest = {"articles": [{"route": route, "id": "example", "title": "Post", "topics": ["quality"],
-                                        "publishedAt": "2026-01-01"}],
+        self.manifest = {"resources": [{"route": route, "id": "example", "title": "Post", "topics": ["quality"],
+                                        "publishedAt": "2026-01-01", "type": "article", "related": []}],
+                         "generated": ["/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/"],
+                         "utilities": ["/search/"],
+                         "artifacts": ["/assets/reading.js", "/assets/site.css", "/index.json"],
                          "assets": ["/image.svg"]}
         (self.root / "assets").mkdir()
         for asset in ("assets/site.css", "assets/reading.js"):
@@ -31,7 +34,7 @@ class GeneratedSiteTests(unittest.TestCase):
                 f'<link rel="canonical" href="{ORIGIN}{url}"><link rel="stylesheet" href="/assets/site.css">'
                 f'<a href="#site:main">Skip</a><nav aria-label="Primary">{nav}</nav>'
                 '<main id="site:main"><a href="/topics/quality/">Quality</a><span id="top"></span>'
-                '<article><h1>Post</h1><section>Text</section></article>'
+                '<article><time datetime="2026-01-01"></time><h1>Post</h1><section>Text</section></article>'
                 '<a href="/#top">Home</a><a href="/posts/example/">Post</a>'
                 '<img alt="Diagram" src="/image.svg"></main>'
             )
@@ -67,7 +70,15 @@ class GeneratedSiteTests(unittest.TestCase):
             self.assertIn(error, errors)
         topic = self.root / "topics/quality/index.html"
         topic.write_text(topic.read_text().replace('/posts/example/', '/posts/'))
-        self.assertIn("incorrect article listing", self.errors())
+        self.assertIn("incorrect resource listing", self.errors())
+
+    def test_resource_contract(self):
+        self.manifest["resources"][0]["related"] = ["private"]
+        self.manifest["generated"].append("/projects/")
+        self.assertIn("invalid relationship", self.errors())
+        self.assertIn("invalid generated routes", self.errors())
+        self.manifest["resources"][0]["type"] = "experiment"
+        self.assertIn("invalid resource route", self.errors())
 
     def test_manifest(self):
         self.index.write_text("[]")
@@ -78,7 +89,7 @@ class GeneratedSiteTests(unittest.TestCase):
         self.assertIn("title and body", self.errors())
         self.page.unlink()
         self.assertIn("title and body", self.errors())
-        self.manifest["articles"] *= 2
+        self.manifest["resources"] *= 2
         self.assertIn("duplicate published URL", self.errors())
 
 

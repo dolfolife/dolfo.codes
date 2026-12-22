@@ -1,6 +1,6 @@
 import manifest from "../../data/assets.json" with { type: "json" };
 import { ensure } from "./validate.ts";
-import { external } from "./routes.ts";
+import { external, generatedRoutes } from "./routes.ts";
 import type { Entry } from "./types.ts";
 
 function verifyAsset(path: string) {
@@ -54,16 +54,8 @@ async function destinations(
 }
 export async function publicAssets(entries: readonly Entry[]) {
   const selected = new Set(manifest.site);
-  const routes = new Set([
-    "/",
-    "/posts/",
-    "/posts/archive/",
-    ...entries.filter((e) => e.type === "article").flatMap((e) =>
-      e.topics.map((t) => `/topics/${t}/`)
-    ),
-    "/topics/",
-    ...entries.map((e) => e.route),
-  ]);
+  const routes = generatedRoutes(entries);
+  for (const e of entries) routes.add(e.route);
   function check(url: string, image: boolean) {
     if (manifest.content.includes(url)) {
       selected.add(url);

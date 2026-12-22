@@ -3,54 +3,90 @@ import { selectPublic } from "./content/eligibility.ts";
 import { ensure } from "./content/validate.ts";
 import { markdown } from "./render/markdown.ts";
 import { hubs, topicIndex, topicPage } from "./render/topics.ts";
-import { archive, article, home, search, writing } from "./render/pages.ts";
+import { archive, home, resource, search, writing } from "./render/pages.ts";
 import { searchRecord } from "./render/search_index.ts";
+import { generatedRoutes, inLab } from "./content/routes.ts";
+import { connections } from "./render/reading.ts";
+import { createLayout } from "./render/layout.ts";
+import { projects } from "./render/projects.ts";
+import { lab } from "./render/lab.ts";
 
-export async function generate(clock: Date) {
-  const { records, assets } = await selectPublic(loadCollection(), clock);
-  const posts = records.filter((e) => e.type === "article");
-  const page = records.find((e) => e.route === "/search/" && e.type === "page");
+export async function generate(clock: Date, entries = loadCollection()) {
+  const { records, assets } = await selectPublic(entries, clock);
+  const page = records.find((e) => e.route === "/search/");
+  const editorial = records.filter((e) => e !== page);
+  const posts = editorial.filter((e) => e.type === "article");
   ensure(
-    page && posts.length && records.length === posts.length + 1,
-    "Missing search or articles, or unsupported public record",
+    page?.type === "page" && page.id === "search" && posts.length,
+    "Missing search or articles",
+  );
+  ensure(
+    !page.topics.length && !connections(page).length &&
+      editorial.every((e) => !connections(e).includes(page.id)),
+    "Search is a utility page",
+  );
+  const work = editorial.filter((e) => e.type === "project");
+  const practical = editorial.filter(inLab);
+  const generated = [...generatedRoutes(editorial)];
+  const layout = createLayout(
+    new Set([...generated, ...records.map((e) => e.route)]),
   );
   const files = new Map<string, Uint8Array>();
-  function write(path: string, value: string) {
-    ensure(!files.has(path), "Duplicate output");
-    files.set(path, new TextEncoder().encode(value));
+  function write(path: string, value: string | Uint8Array) {
+    ensure(!files.has(path), "Duplicate output " + path);
+    files.set(
+      path,
+      typeof value === "string" ? new TextEncoder().encode(value) : value,
+    );
   }
-  for (const name of ["site.css", "reading.js"]) {
-    const path = "assets/" + name;
-    ensure(Deno.lstatSync(path).isFile, "Invalid presentation asset");
-    write("/" + path, Deno.readTextFileSync(path));
+  const presentation = ["/assets/site.css", "/assets/reading.js"];
+  for (const path of presentation) {
+    ensure(Deno.lstatSync(path.slice(1)).isFile, "Invalid presentation asset");
+    write(path, Deno.readFileSync(path.slice(1)));
   }
-  write("/posts/archive/index.html", archive(posts));
-  const groups = hubs(posts);
-  write("/topics/index.html", topicIndex(groups));
+  write("/posts/archive/index.html", archive(layout, posts));
+  const groups = hubs(editorial);
+  write("/topics/index.html", topicIndex(layout, groups));
   for (const group of groups) {
-    write(group.route + "index.html", topicPage(group));
+    write(group.route + "index.html", topicPage(layout, group));
   }
-  write("/index.html", home(posts));
-  write("/posts/index.html", writing(posts));
-  write("/search/index.html", search(page, posts));
+  if (work.length) write("/projects/index.html", projects(layout, work));
+  if (practical.length) write("/lab/index.html", lab(layout, practical));
+  write("/index.html", home(layout, posts, work, practical));
+  write("/posts/index.html", writing(layout, posts));
+  write("/search/index.html", search(layout, page, editorial));
   const index = [];
-  for (const post of posts) {
-    const rendered = await markdown(post.id, post.body, assets);
-    write(post.route + "index.html", article(post, rendered, posts));
-    index.push(searchRecord(post, rendered.content));
+  for (const entry of editorial) {
+    const rendered = await markdown(entry.id, entry.body, assets);
+    write(
+      entry.route + "index.html",
+      resource(layout, entry, rendered, editorial),
+    );
+    index.push(searchRecord(entry, rendered.content));
   }
   write("/index.json", JSON.stringify(index) + "\n");
-  for (const asset of assets) {
-    files.set(asset, Deno.readFileSync("static" + asset));
-  }
-  const articles = posts.map(({ id, title, route, topics, publishedAt }) => ({
-    id,
-    title,
-    route,
-    topics,
-    publishedAt,
+  for (const asset of assets) write(asset, Deno.readFileSync("static" + asset));
+  const resources = editorial.map((e) => ({
+    id: e.id,
+    type: e.type,
+    title: e.title,
+    route: e.route,
+    topics: e.topics,
+    publishedAt: e.publishedAt,
+    updatedAt: e.updatedAt,
+    related: connections(e),
+    lifecycle: e.type === "project" ? e.lifecycle : undefined,
   }));
-  return { files, manifest: { articles, assets } };
+  return {
+    files,
+    manifest: {
+      resources,
+      generated,
+      utilities: [page.route],
+      artifacts: [...presentation, "/index.json"],
+      assets,
+    },
+  };
 }
 
 if (import.meta.main) {

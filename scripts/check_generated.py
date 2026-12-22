@@ -27,6 +27,9 @@ class Page(HTMLParser):
         self.code = False
         self.h1_count = 0
         self.references = []
+        self.main_links = []
+        self.dates = []
+        self.text = []
         self.landmarks = []
         self.canonicals = []
         self.title = ""
@@ -63,6 +66,10 @@ class Page(HTMLParser):
             self.canonicals.append(attrs.get("href"))
         if tag == "a":
             self.references.append(("link", attrs.get("href") or ""))
+            if "main" in self.landmarks:
+                self.main_links.append(attrs.get("href"))
+        if tag == "time" and "article" in self.landmarks and not self.has_body:
+            self.dates.append(attrs.get("datetime"))
         if tag == "img":
             if not (attrs.get("alt") or "").strip():
                 self.errors.append("missing alt text")
@@ -77,6 +84,7 @@ class Page(HTMLParser):
         if self.in_script:
             self.scripts[-1][1] += data
             return
+        self.text.append(data)
         if self.landmarks == ["main", "article", "section"] and data.strip():
             self.has_body = True
         if "main" in self.landmarks and "h1" in self.landmarks:
@@ -116,16 +124,33 @@ def check_svg(path):
 
 
 def check_site(root, manifest):
-    articles = manifest["articles"]
-    routes = [a["route"] for a in articles]
-    if not articles or len(set(routes)) != len(routes) or len({a["id"] for a in articles}) != len(routes):
+    resources = manifest["resources"]
+    routes = [a["route"] for a in resources]
+    if not resources or len(set(routes)) != len(routes) or len({a["id"] for a in resources}) != len(routes):
         yield "missing articles or duplicate published URL or ID"
         return
-    if any(not re.fullmatch(r"/posts/[a-z0-9-]+/", route) for route in routes):
-        yield "invalid article route"
-        return
+    prefixes = {"article": "/posts/", "project": "/projects/", "experiment": "/lab/",
+                "playbook": "/lab/playbooks/", "page": "/"}
+    for entry in resources:
+        kind = entry["type"]
+        if kind not in prefixes or not re.fullmatch(prefixes[kind] + r"[a-z0-9]+(?:-[a-z0-9]+)*/", entry["route"]):
+            yield "invalid resource route"
+            return
+        if kind != "page" and not entry.get("publishedAt"):
+            yield "missing publication date"
+            return
+
+    def of_type(kind):
+        return [r["route"] for r in resources if r["type"] == kind]
+
+    articles = of_type("article")
+    projects = of_type("project")
+    lab = of_type("experiment") + of_type("playbook") + [
+        r["route"] for r in resources if r["type"] == "article" and r["id"] == "docker-sandboxes"]
+    if not articles:
+        yield "missing articles"
     groups = {}
-    for article in articles:
+    for article in resources:
         for topic in article["topics"]:
             if not re.fullmatch("[a-z0-9-]+", topic):
                 yield "invalid topic"
@@ -133,14 +158,30 @@ def check_site(root, manifest):
             groups.setdefault(f"/topics/{topic}/", []).append(article["route"])
 
     def order(article):
+        if not article.get("publishedAt"):
+            return (float("inf"), article["id"])
         value = datetime.fromisoformat(article["publishedAt"])
         if value.tzinfo is None:
             value = value.replace(tzinfo=timezone.utc)
         return (-value.timestamp(), article["id"])
 
-    if articles != sorted(articles, key=order):
+    if resources != sorted(resources, key=order):
         yield "incorrect chronology"
-    expected = {"/", "/posts/", "/posts/archive/", "/topics/", "/search/", *groups, *routes}
+    generated = {"/", "/posts/", "/posts/archive/", "/topics/", *groups}
+    listings = {**groups, "/posts/archive/": articles, "/search/": routes}
+    if projects:
+        generated.add("/projects/")
+        listings["/projects/"] = projects
+    if lab:
+        generated.add("/lab/")
+        listings["/lab/"] = lab
+    expected = generated | {"/search/", *routes}
+    if (sorted(generated) != sorted(manifest["generated"]) or manifest["utilities"] != ["/search/"]
+            or set(routes) & {"/search/", "/projects/", "/lab/", "/lab/playbooks/", *generated}
+            or sorted(manifest["artifacts"]) != ["/assets/reading.js", "/assets/site.css", "/index.json"]):
+        yield "invalid generated routes or artifacts"
+    primary = [r for r in ("/", "/posts/", "/projects/", "/lab/", "/topics/", "/about/", "/search/")
+               if r in expected]
     for path in ("assets/reading.js", "assets/site.css"):
         file = root / path
         if not file.is_file() or file.read_bytes() != (Path(__file__).parent.parent / path).read_bytes():
@@ -163,8 +204,8 @@ def check_site(root, manifest):
     for route, page in pages.items():
         section = "/" if route == "/" else "/" + route.split("/")[1] + "/"
         state = "page" if section == route else "location"
-        if (page.primary != ["/", "/posts/", "/topics/", "/search/"]
-                or page.current != [(section, state)]
+        if (page.primary != primary
+                or page.current != ([(section, state)] if section in primary else [])
                 or ("link", "#site:main") not in page.references or page.h1_count != 1
                 or page.styles != ["/assets/site.css"]):
             yield f"{route}: invalid navigation or stylesheet"
@@ -173,7 +214,7 @@ def check_site(root, manifest):
             for attrs, body in page.scripts:
                 digest = hashlib.sha256(body.encode()).hexdigest()
                 if (attrs != {"type": "module"} or len(page.scripts) != 1 or
-                        digest != "d00e141ea87fd77cec3b2beedd23ffec132eba8e0f75989d1f83e7638b629041"):
+                        digest != "e8babd023ba2d487e4bfc0f99fba1d0ca878a5a6651a44a8b20b4eb04860c9d3"):
                     yield f"{route}: unexpected script"
         else:
             allowed = [[{"type": "module", "src": "/assets/reading.js"}, ""]]
@@ -183,10 +224,10 @@ def check_site(root, manifest):
             targets = ["#" + (h or "") for h in page.headings]
             if not all(page.headings) or page.toc != (targets if len(targets) >= 2 else []):
                 yield f"{route}: invalid table of contents"
-        if route in groups or route in ("/posts/archive/", "/search/"):
-            linked = [ref for kind, ref in page.references if kind == "link" and ref in routes]
-            if linked != groups.get(route, routes):
-                yield f"{route}: incorrect article listing"
+        if route in listings:
+            linked = [ref for ref in page.main_links if ref in routes]
+            if linked != listings[route]:
+                yield f"{route}: incorrect resource listing"
         if route == "/topics/":
             if {ref for _, ref in page.references if ref in groups} != set(groups):
                 yield "incomplete topic directory"
@@ -209,20 +250,30 @@ def check_site(root, manifest):
             elif url.fragment and dest in pages and unquote(url.fragment) not in pages[dest].ids:
                 yield f"{route}: missing link fragment {ref!r}"
 
-    for entry in articles:
+    for entry in resources:
         route = entry["route"]
         page = pages.get(route)
         if not page or page.title != entry["title"] or not page.has_body:
-            yield f"{route}: expected article title and body"
-        for listing in ("/posts/archive/", "/search/"):
-            if listing in pages and ("link", route) not in pages[listing].references:
-                yield f"{listing}: missing article {route}"
+            yield f"{route}: expected resource title and body"
+            continue
+        if page.dates != [entry[key] for key in ("publishedAt", "updatedAt") if entry.get(key)]:
+            yield f"{route}: incorrect resource dates"
+        if entry["type"] == "project":
+            status = entry.get("lifecycle")
+            if (status not in ("idea", "exploring", "prototype", "active", "maintained", "archived")
+                    or f"Project status · {status}" not in page.text):
+                yield f"{route}: invalid lifecycle"
+        for target in entry["related"]:
+            dest = next((r["route"] for r in resources if r["id"] == target), None)
+            if (dest == route or dest not in pages or dest not in page.main_links
+                    or route not in pages[dest].main_links):
+                yield f"{route}: invalid relationship"
 
     if "/index.json" in files:
         index = json.loads((root / "index.json").read_text(encoding="utf-8"))
         if len(index) != len(routes):
             yield "search count mismatch"
-        for row, article in zip(index, articles):
+        for row, article in zip(index, resources):
             if (row.get("permalink") != ORIGIN + article["route"] or row.get("title") != article["title"]
                     or not all(isinstance(row.get(k), str) and row[k].strip() for k in ("summary", "content"))):
                 yield "invalid search record"
@@ -234,4 +285,4 @@ if __name__ == "__main__":
     errors = sorted(set(check_site(build / "www", manifest)))
     if errors:
         sys.exit("\n".join(errors))
-    print(f"Checked {len(manifest['articles'])} published articles, base routes, search, assets and links.")
+    print(f"Checked {len(manifest['resources'])} published resources, base routes, search, assets and links.")

@@ -46,3 +46,18 @@ export function external(value: string) {
     );
   }
 }
+
+export function inLab(e: Metadata) {
+  return e.type === "experiment" || e.type === "playbook" ||
+    (e.type === "article" && e.id === "docker-sandboxes");
+}
+
+export function generatedRoutes(entries: readonly Metadata[]) {
+  const routes = new Set(["/", "/posts/", "/posts/archive/", "/topics/"]);
+  for (const e of entries) {
+    if (e.type === "project") routes.add("/projects/");
+    if (inLab(e)) routes.add("/lab/");
+    for (const topic of e.topics) routes.add(`/topics/${topic}/`);
+  }
+  return routes;
+}

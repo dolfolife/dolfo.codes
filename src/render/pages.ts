@@ -1,6 +1,8 @@
 import { authors, type Entry } from "../content/types.ts";
 import { escape } from "./html.ts";
-import { layout } from "./layout.ts";
+import { projectDetails } from "./projects.ts";
+import { limitations } from "./lab.ts";
+import type { Layout } from "./layout.ts";
 import { contents, related } from "./reading.ts";
 import { date, hubs, list, topicLinks } from "./topics.ts";
 import type { markdown } from "./markdown.ts";
@@ -8,64 +10,106 @@ import type { markdown } from "./markdown.ts";
 function picks(posts: Entry[], ids: string[]) {
   return ids.flatMap((id) => posts.filter((e) => e.id === id));
 }
-export function home(posts: Entry[]) {
-  const selected = picks(posts, ["workchoir-origin", "docker-sandboxes"]);
-  const recent = posts.filter((e) => !selected.includes(e)).slice(0, 3);
+export function home(
+  layout: Layout,
+  posts: Entry[],
+  projects: Entry[],
+  lab: Entry[],
+) {
+  const selected = projects.length
+    ? projects.slice(0, 2)
+    : picks(posts, ["workchoir-origin"]);
+  const practical = lab.slice(0, 2);
+  const recent = posts.filter((e) =>
+    !selected.includes(e) && !practical.includes(e)
+  ).slice(0, 3);
   return layout(
     "/",
     "Home",
     `<p class="eyebrow">Dolfo / Engineering notes</p>
  <h1>Building software and leading teams</h1>
  <p class="lead">I’m Dolfo. I write about the way teams deliver software, from coaching engineers to coordinating work with AI agents.</p>
- ${selected.length ? `<h2>What I’m building</h2>${list(selected)}` : ""}
+ ${
+      selected.length
+        ? `<h2>${
+          projects.length ? "Selected projects" : "Building in public"
+        }</h2>${list(selected)}`
+        : ""
+    }
  ${recent.length ? `<h2>Recent writing</h2>${list(recent, true)}` : ""}
- <a href="/posts/">Explore writing →</a>`,
+ <a href="/posts/">Explore writing →</a>
+ ${
+      practical.length
+        ? `<h2>From the Lab</h2>${
+          list(practical)
+        }<a href="/lab/">Explore the Lab →</a>`
+        : ""
+    }`,
   );
 }
-export function writing(posts: Entry[]) {
+export function writing(layout: Layout, posts: Entry[]) {
   const selected = picks(posts, [
     "delivery-modes",
     "workchoir-origin",
     "mentoring",
     "tdd",
   ]);
+  const topics = topicLinks(hubs(posts).map((g) => g.id));
   return layout(
     "/posts/",
     "Writing",
     `<h1>Writing</h1>
  <p><a href="/posts/archive/">Chronological archive →</a></p>
  <h2>Start here</h2>${list(selected.length ? selected : posts.slice(0, 3))}
- <h2>Browse by topic</h2>${topicLinks(hubs(posts).map((g) => g.id))}`,
+ ${topics ? `<h2>Browse by topic</h2>${topics}` : ""}`,
   );
 }
-export function archive(posts: Entry[]) {
+export function archive(layout: Layout, posts: Entry[]) {
   return layout(
     "/posts/archive/",
     "Writing archive",
     `<a href="/posts/">Writing</a><h1>Writing archive</h1>${list(posts, true)}`,
   );
 }
-export function article(
+export function resource(
+  layout: Layout,
   e: Entry,
   rendered: Awaited<ReturnType<typeof markdown>>,
-  posts: Entry[],
+  entries: Entry[],
 ) {
   const { html, headings, content, hasCode } = rendered;
   const minutes = Math.ceil(content.trim().split(/\s+/).length / 220);
-  const more = related(e, posts);
+  const more = related(e, entries);
+  const about = e.route === "/about/"
+    ? picks(entries.filter((p) => p.type === "article"), [
+      "mentoring",
+      "delivery-modes",
+      "docker-sandboxes",
+    ])
+    : [];
+  const parent = e.type === "article"
+    ? '<a href="/posts/">Writing</a>'
+    : e.type === "project"
+    ? '<a href="/projects/">Projects</a>'
+    : e.type === "page"
+    ? ""
+    : `<a href="/lab/">Lab</a> · ${
+      e.type === "experiment" ? "Experiment" : "Playbook"
+    }`;
   const cover = e.cover;
   return layout(
     e.route,
     e.title,
-    `<article><header><a href="/posts/">Writing</a>
+    `<article><header>${parent}
  <h1>${escape(e.title)}</h1>${
       e.summary ? `<p class="lead">${escape(e.summary)}</p>` : ""
     }
- <p class="meta">By ${escape(authors[e.author].name)} · Published ${
-      date(e.publishedAt!)
-    }${
-      e.updatedAt ? " · Updated " + date(e.updatedAt) : ""
-    } · ${minutes} min read</p>
+ ${e.type === "project" ? projectDetails(e) : ""}
+ <p class="meta">By ${escape(authors[e.author].name)}${
+      e.publishedAt ? " · Published " + date(e.publishedAt) : ""
+    }${e.updatedAt ? " · Updated " + date(e.updatedAt) : ""}${
+      e.type === "page" ? "" : ` · ${minutes} min read`
+    }</p>
  ${topicLinks(e.topics)}</header>
  ${
       cover
@@ -80,6 +124,8 @@ export function article(
     }
  ${contents(headings)}
  <section class="prose">${html}</section>
+ ${limitations(e)}
+ ${about.length ? `<h2>Selected writing</h2>${list(about)}` : ""}
  ${
       e.references?.length
         ? `<h2>References</h2><ul>${
@@ -90,21 +136,17 @@ export function article(
         : ""
     }
  </article>
- ${
-      more.length
-        ? `<aside><h2>Related writing</h2>${list(more, true)}</aside>`
-        : ""
-    }
+ ${more.length ? `<aside><h2>Related work</h2>${list(more, true)}</aside>` : ""}
  ${hasCode ? '<script type="module" src="/assets/reading.js"></script>' : ""}`,
     e.language,
   );
 }
-export function search(entry: Entry, entries: Entry[]) {
+export function search(layout: Layout, entry: Entry, entries: Entry[]) {
   return layout(
     entry.route,
     entry.title,
     `<h1>${escape(entry.title)}</h1>
-<label hidden>Search writing<input type="search"></label><p role="status"></p>${
+<label hidden>Search the site<input type="search"></label><p role="status"></p>${
       list(entries)
     }
 <script type="module">
@@ -124,7 +166,7 @@ try {
  });
  status.textContent=query?(count?count+" matches":"No matches. Try another term."):"";
  });
-} catch {status.textContent="Search unavailable. Browse all writing below."}
+} catch {status.textContent="Search unavailable. Browse all entries below."}
 </script>`,
     entry.language,
   );

@@ -1,0 +1,20 @@
+import type { Entry } from "../content/types.ts";
+import type { Layout } from "./layout.ts";
+import { escape } from "./html.ts";
+import { list } from "./topics.ts";
+
+export function projects(layout: Layout, entries: Entry[]) {
+  return layout("/projects/", "Projects", `<h1>Projects</h1>${list(entries)}`);
+}
+
+export function projectDetails(e: Extract<Entry, { type: "project" }>) {
+  const links = [["Repository", e.repository], [
+    "Documentation",
+    e.documentation,
+  ]]
+    .map(([label, url]) => url ? `<a href="${escape(url)}">${label}</a>` : "")
+    .filter(Boolean);
+  return `<p class="lifecycle">Project status · ${escape(e.lifecycle)}</p>${
+    links.length ? `<p class="artifacts">${links.join(" ")}</p>` : ""
+  }`;
+}
