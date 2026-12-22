@@ -1,8 +1,12 @@
 # Migration baseline and release freeze
 
-Source revision `7d7759fb89bc4a87cd479ab89969e27c8478e47f` pins PaperMod at `3bb0ca281fd17eff8e3489011a444f326d7c4c72`. The [earlier audit](../homelab-drafts/new-me-audit.md) records ten rendered posts with Hugo Extended 0.147.9. PR validation still downloads that version. The removed deployment steps used 0.101.0, below the recorded theme minimum of 0.146.0.
+Source revision `7d7759fb89bc4a87cd479ab89969e27c8478e47f` pins PaperMod at `3bb0ca281fd17eff8e3489011a444f326d7c4c72`. The [earlier audit](../homelab-drafts/new-me-audit.md) records ten rendered posts with Hugo Extended 0.147.9. That measurement belongs to the historical Hugo build. The removed deployment steps used 0.101.0, below the recorded theme minimum of 0.146.0.
 
-## Reading the [generated map](migration-map.json)
+The [PR workflow](../.github/workflows/validate-site.yaml) runs the offline TypeScript validation script only when `OFFLINE_SITE_RUNNER_READY` equals `true`. The isolated self-hosted runner needs preinstalled tools. Checkout skips submodules and the job installs nothing. Runner availability and CI success remain unverified.
+
+## Frozen local evidence
+
+The [baseline](migration-baseline.json) captures the version 1 map at `7fe6721b4364bd45c9b80a756cee263210048314` with stable IDs, slugs, authors and SHA-256 fingerprints of UTF-8 Markdown after the closing front matter delimiter line, including trailing whitespace. Inventory tests pin the file digest. Keep it unchanged through conversions. Record reviewed body edits separately with the ID, both fingerprints and the reason. No exceptions have been approved.
 
 Run the [offline commands](../README.md#offline-migration-inventory) on a clean source tree. The map contains internal draft evidence and must stay outside public artifacts.
 
@@ -13,12 +17,17 @@ Run the [offline commands](../README.md#offline-migration-inventory) on a clean 
 | assets | 19 files. The prior audit observed Hugo copying all seven SVG and Mermaid files under year-building-ai despite draft exclusion. Quarantine that entire directory. |
 | routes | 60 unique paths including inferred and excluded entries. Snapshot presence and sitemap membership are independent. Compare 82 saved heading IDs within their pages. Fragments for missing articles remain unknown. |
 
+## Reading the [generated map](migration-map.json)
+
+Version 2 reports current metadata including publication and expiry dates, visibility and editorial status. Search is a page. Historical paths remain in scope even when tags change. The historical totals above apply only to the baseline. Inventory tests compare each original source by ID and check saved evidence, asset membership and historical route decisions. New records can increase totals. Record externally verified exceptions with dated evidence separately from generated observations.
+
 Paths are relative to the configured origin `https://dolfo.codes`. A saved index.html maps to its directory. Each row gives the old path, proposed destination and decision.
 
 - **preserve** keeps the path, subject to eligibility and asset review. Includes the root, posts, search, tags, categories, their existing feeds, JSON search, sitemap, robots and 404. Preserve the robots endpoint pending a policy decision.
 - **alias** keeps the observed page-one behavior. Saved HTML refreshes from `/posts/page/1/` to `/posts/`. HTTP behavior is unknown. Use single-hop permanent redirects for confirmed URL changes and test for loops.
 - **verify-taxonomy** projects six tag slugs and corresponding feeds from dated source tags. Verify spellings, case, pagination and additional terms externally.
 - **review** leaves the four fingerprinted theme bundles unresolved. Check inbound dependencies before retiring them.
+- **exclude-archived** withholds a private archived record.
 - **exclude-draft** withholds the article and associated files. A null destination never authorizes deletion.
 
 ## Evidence required before sign-off

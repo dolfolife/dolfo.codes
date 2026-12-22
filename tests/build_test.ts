@@ -1,13 +1,26 @@
+import { loadCollection } from "../src/content/collection.ts";
+import { selectPublic } from "../src/content/eligibility.ts";
 import { generate } from "../src/build.ts";
 import { preview } from "../src/preview.ts";
 import { ensure } from "../src/content/validate.ts";
 import assets from "../data/assets.json" with { type: "json" };
 
 Deno.test("public snapshot, search contract and isolated preview", async () => {
-  const { files, manifest } = await generate(new Date("2026-12-22T00:00:00Z"));
+  const clock = new Date("2026-12-22T00:00:00Z");
+  const { files, manifest } = await generate(clock);
+  const expected = (await selectPublic(loadCollection(), clock)).records.filter(
+    (e) => e.type === "article",
+  );
   const get = (path: string) =>
     preview(files, new Request("http://127.0.0.1:8000" + path));
-  ensure(manifest.articles.length === 10, "migration baseline");
+  ensure(
+    manifest.articles.length === expected.length &&
+      expected.every((e, i) =>
+        manifest.articles[i].id === e.id &&
+        manifest.articles[i].route === e.route
+      ),
+    "migration baseline",
+  );
   for (
     const path of [
       "/",
@@ -25,8 +38,11 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     );
   }
   const index = await get("/index.json").text();
+  const hits = JSON.parse(index);
   ensure(
-    JSON.parse(index).length === 10 && index.includes("WorkChoir"),
+    Array.isArray(hits) && hits.length === expected.length &&
+      expected.every((e, i) => hits[i].permalink === e.canonical) &&
+      index.includes("WorkChoir"),
     "search",
   );
   const html = Array.from(files.keys()).filter((p) => p.endsWith(".html")).map(

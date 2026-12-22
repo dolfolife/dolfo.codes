@@ -75,12 +75,33 @@ function adapt(path: string, header: string) {
   ensure(!page || seen.has("layout"), "Expected search layout");
   return m;
 }
+// JSON.parse accepts repeated keys and silently discards earlier publication decisions.
+function jsonHeader(header: string): unknown {
+  const value: unknown = JSON.parse(header);
+  // Scan valid JSON only. Consume entire strings so quoted braces stay literal.
+  const objects: Set<string>[] = [];
+  for (
+    const [token, key, colon] of header.matchAll(
+      /("(?:\\.|[^"\\])*")\s*(:)?|[{}]/g,
+    )
+  ) {
+    if (token === "{") objects.push(new Set());
+    else if (token === "}") objects.pop();
+    else if (colon) {
+      const name: string = JSON.parse(key);
+      const keys = objects.at(-1)!;
+      ensure(!keys.has(name), "Duplicate JSON field " + name);
+      keys.add(name);
+    }
+  }
+  return value;
+}
 export function parseSource(path: string, source: string): Entry {
   const parts = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/.exec(source);
   ensure(parts, "Missing front matter");
   const header = parts[1].replaceAll("\r\n", "\n");
   const m: unknown = header.trimStart().startsWith("{")
-    ? JSON.parse(header)
+    ? jsonHeader(header)
     : adapt(path, header);
   validate(m);
   const route = routeFor(m);

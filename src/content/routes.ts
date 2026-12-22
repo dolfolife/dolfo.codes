@@ -26,6 +26,7 @@ export function routeFor(m: Metadata) {
       "/tags/",
       "/categories/",
       "/images/",
+      "/assets/",
     ].includes(route)
   ) throw Error("Reserved route " + route);
   return route;

@@ -1,3 +1,4 @@
+import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { parseSource } from "../src/content/metadata.ts";
 import { checkCollection, loadCollection } from "../src/content/collection.ts";
 import { ensure } from "../src/content/validate.ts";
@@ -46,7 +47,9 @@ Deno.test("registry and legacy contract", () => {
   }
   const entries = loadCollection();
   ensure(
-    entries.length === 12 &&
+    baseline.sources.every((s) =>
+      entries.some((e) => e.id === s.id && e.route === s.route)
+    ) &&
       entries.some((e) => e.route === "/search/" && !e.publishedAt),
     "Missing sources",
   );
