@@ -233,3 +233,61 @@ Deno.test("summary-only projects have one visible description and searchable tex
     "Missing summary in search",
   );
 });
+
+Deno.test("Home selects three projects and About lists every eligible project alongside writing", async () => {
+  const mentoring = example("article", "mentoring");
+  const pages = [
+    example("page", "about", { topics: [] }),
+    mentoring,
+    example("article", "workchoir-origin"),
+  ];
+  const projects = ["a", "b", "c", "d"].map((id) =>
+    example("project", "sample-" + id, { summary: "Description for " + id }, "")
+  );
+  const withheld = example("project", "scheduled", {
+    publishedAt: "2027-01-01",
+    summary: "Future description",
+  });
+  for (const count of [0, 1, 3, 4]) {
+    const { html, files } = await render([
+      ...pages,
+      ...drafts,
+      withheld,
+      ...projects.slice(0, count),
+    ]);
+    ensure(files.has("/projects/index.html") === (count > 0), "Projects route");
+    const home = html("/");
+    const about = html("/about/");
+    ensure(
+      home.includes("<h2>Building in public</h2>") === !count &&
+        home.includes("<h2>Selected projects</h2>") === (count > 0) &&
+        about.includes("<h2>Projects</h2>") === (count > 0) &&
+        about.includes("<h2>Selected writing</h2>") &&
+        about.includes(mentoring.route),
+      "Portfolio sections",
+    );
+    for (
+      const path of count ? ["/", "/about/", "/projects/"] : ["/", "/about/"]
+    ) {
+      const page = html(path);
+      ensure(
+        page.includes('href="/projects/"') === (count > 0) &&
+          !/hidden-project|scheduled|Future description|PRIVATE_BODY/.test(
+            page,
+          ),
+        path,
+      );
+      projects.forEach((project, index) => {
+        const occurrences = index < count && (path !== "/" || index < 3)
+          ? 1
+          : 0;
+        ensure(
+          page.split(project.summary!).length - 1 === occurrences &&
+            page.split('href="' + project.route + '"').length - 1 ===
+              occurrences,
+          path + project.id,
+        );
+      });
+    }
+  }
+});

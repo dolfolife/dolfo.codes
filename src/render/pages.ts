@@ -1,3 +1,4 @@
+import { external } from "../content/routes.ts";
 import { mirrorPath } from "../knowledge/markdown.ts";
 import { authors, type Entry } from "../content/types.ts";
 import { escape } from "./html.ts";
@@ -18,7 +19,7 @@ export function home(
   lab: Entry[],
 ) {
   const selected = projects.length
-    ? projects.slice(0, 2)
+    ? projects.slice(0, 3)
     : picks(posts, ["workchoir-origin"]);
   const practical = lab.slice(0, 2);
   const recent = posts.filter((e) =>
@@ -72,6 +73,28 @@ export function archive(layout: Layout, posts: Entry[]) {
     `<a href="/posts/">Writing</a><h1>Writing archive</h1>${list(posts, true)}`,
   );
 }
+function aboutSections(e: Entry, entries: Entry[]) {
+  const profiles = authors[e.author].profiles.map((url) => {
+    external(url);
+    const host = new URL(url).hostname;
+    const label = host === "github.com"
+      ? "GitHub"
+      : host === "www.linkedin.com"
+      ? "LinkedIn"
+      : host;
+    return `<a href="${escape(url)}">${escape(label)}</a>`;
+  });
+  const projects = entries.filter((item) => item.type === "project");
+  const writing = picks(entries.filter((p) => p.type === "article"), [
+    "mentoring",
+    "delivery-modes",
+    "docker-sandboxes",
+  ]);
+  return `<p class="artifacts">${profiles.join(" ")}</p>
+ ${projects.length ? `<h2>Projects</h2>${list(projects)}` : ""}
+ ${writing.length ? `<h2>Selected writing</h2>${list(writing)}` : ""}`;
+}
+
 export function resource(
   layout: Layout,
   e: Entry,
@@ -81,13 +104,6 @@ export function resource(
   const { html, headings, content, hasCode } = rendered;
   const minutes = Math.ceil(content.trim().split(/\s+/).length / 220);
   const more = related(e, entries);
-  const about = e.route === "/about/"
-    ? picks(entries.filter((p) => p.type === "article"), [
-      "mentoring",
-      "delivery-modes",
-      "docker-sandboxes",
-    ])
-    : [];
   const parent = e.type === "article"
     ? '<a href="/posts/">Writing</a>'
     : e.type === "project"
@@ -139,7 +155,7 @@ export function resource(
  ${contents(headings)}
  ${html ? `<section class="prose">${html}</section>` : ""}
  ${limitations(e)}
- ${about.length ? `<h2>Selected writing</h2>${list(about)}` : ""}
+ ${e.route === "/about/" ? aboutSections(e, entries) : ""}
  ${
       e.references?.length
         ? `<h2>References</h2><ul>${

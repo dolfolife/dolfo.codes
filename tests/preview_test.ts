@@ -21,7 +21,7 @@ const project = parseLiveSource(
     )
     .replace(
       '"article"',
-      '"project","lifecycle":"prototype","updatedAt":"2026-12-21","related":["tdd"]',
+      '"project","summary":"Private project description.","lifecycle":"prototype","updatedAt":"2026-12-21","related":["tdd"]',
     )
     .replace(
       "![Private marker](/private-image.svg)",
@@ -175,6 +175,16 @@ Deno.test("article, project revision and Lab review stay in memory and leave pub
       (await get("/knowledge/topics.json").text()).includes(draft.id),
       "Topic",
     );
+    for (const path of ["/", "/about/"]) {
+      const listing = await get(path).text();
+      ensure(
+        listing.includes("Private project description.") ===
+            (draft === project) &&
+          !new TextDecoder().decode(before.files.get(path + "index.html"))
+            .includes("Private project description."),
+        "Preview-only project on " + path,
+      );
+    }
     if (draft === project) {
       const projects = await get("/knowledge/projects.json").json();
       ensure(

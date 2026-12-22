@@ -5,8 +5,9 @@ Keep these questions outside public output. The [frozen inventory](migration-bas
 - [ ] Obtain live URLs, dates and heading fragments for the WorkChoir and Docker Sandboxes articles. Both sources exist locally and both are absent from the saved pages and sitemap.
 
 - [ ] Reconcile the retrospective with live evidence and obtain owner confirmation of publication intent, date and media rights. Withhold the draft and its seven associated files.
-- [ ] Obtain separate project publication approval, publication dates, verified lifecycle, meaningful updates, repositories and contribution routes for WorkChoir and Monara. The WorkChoir article date applies only to the article. Use the origin article for context. Confirm Monara disclosure and status before presenting the exploratory travel idea publicly.
-- [ ] About currently draws only on published writing. Confirm any additional professional wording, profiles, contact routes and author attribution. Review the nine new summaries, including Search. Confirm substantive update dates, translation links and redistribution rights individually.
+- [x] The owner approved the About name, role, profiles and email. Omit employer details and retain the Dolfo byline.
+- [ ] Add the approved project records separately. WorkChoir has a confirmed publication date of 2026-12-19. Confirm the actual page go-live dates for Monara and AI Hub House independently before making either public. About and Home draw from eligible records only.
+- [ ] Review the nine new summaries, including Search. Confirm substantive update dates, translation links and redistribution rights individually.
 - [x] Converted the TDD image to Markdown with owner-approved reuse and alternative text. The [edit record](migration-edits.json) and migration tests preserve both fingerprints.
 - [ ] Review asset licenses and SVG safety across the collection. Automated SVG inspection alone cannot establish usage rights.
 - [ ] Review the Teamwork series links among cohesion, mentoring and delegation. Each article names the other two. WorkChoir links back to the Docker Sandboxes handoff, so the pair now carries reciprocal links and shares the orchestration topic. Lab links directly to the Docker article under From Writing.

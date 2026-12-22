@@ -2,11 +2,15 @@
 
 ## Finding a piece
 
-Home shows up to two recent public projects. Until one qualifies, the
+Home shows up to three recent public projects. Until one qualifies, the
 WorkChoir origin article can appear under Building in public. From the Lab
 shows up to two recent entries. Recent writing excludes both selections.
 Writing at `/posts/` offers four starting points across delivery, agents,
-coaching and testing. About links to selected published writing. Curated IDs
+coaching and testing. About lists all eligible projects using the same
+summary rows as Home and Projects, followed by selected writing. It omits
+the project section when empty. The undated About page keeps the full name,
+role and selectable email in Markdown. Profile links come from the author
+registry, preserving the Dolfo byline on historical articles. Curated IDs
 in `src/render/pages.ts` resolve only against eligible records.
 
 Projects and Lab appear in navigation when populated. Lab groups experiments,
