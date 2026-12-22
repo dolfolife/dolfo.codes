@@ -65,3 +65,26 @@ For review, start with the [content model](content-model.md) and
 `src/content/`, assembly in `src/build.ts`, presentation in `src/render/`
 and catalogs in `src/knowledge/`. Report changed paths, reproduction commands,
 observed results, unresolved evidence and any untested behavior.
+
+## Reproducing release checks
+
+Use the same checkout, pinned tools and UTC instant for both builds. Run
+from the repository root with a fresh or trusted local build directory.
+
+```sh
+clock=2026-12-22T00:00:00Z
+first=$(deno task build "$clock")
+second=$(deno task build "$clock")
+deno task release:check "$clock" "$first" "$second"
+deno task performance:check "$first"
+python3 -B scripts/check_generated.py "$first"
+```
+
+The normal `deno task validate` run picks one current UTC instant and
+includes these checks, a recursive diff and the negative fixtures.
+Keep the printed digest and payload JSON outside the serving root. For the
+example clock at revision `7feb8e1` with these checks, the 69 public files
+and private manifest produced SHA-256
+`75f812e7f24b6a74ac7e2a0112cfc72931bb885577581a84805aa3c794975557`.
+Changes in eligibility, source or rendering can legitimately change it.
+Investigate differences before recording new [release evidence](release-checklist.md).

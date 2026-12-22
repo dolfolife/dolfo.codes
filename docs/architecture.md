@@ -75,3 +75,22 @@ The [map](migration.md) includes private records and potential routes for all fi
 
 1. Test keyboard navigation, contrast, responsive reading, headings and reduced motion against WCAG 2.2 AA.
 2. Derive feeds and sitemap from the public selection and validate XML. Keep Markdown redistribution and crawler policy gated on approval. See [AI readiness](ai-readiness.md).
+
+## Offline release integrity
+
+The release checker regenerates the expected file map in memory at the
+same clock. This costs one extra render and catches changes shared by
+both disk copies. It checks every regular file including the private
+manifest, rejects symlinks inside the tree and compares exact bytes.
+The fingerprint is SHA-256 of compact UTF-8 JSON rows sorted by path.
+Each row holds the build-relative path starting with a slash, byte count
+and lowercase hexadecimal SHA-256 of its contents. Directory names above
+the build, file times and permissions do not affect the result.
+
+Regeneration shares the generator's assumptions. Python separately
+checks rendered project link destinations and labels against reviewed
+values, restricts Markdown to the WorkChoir origin article and scans
+public paths and bytes for known private markers. Product markers apply
+while their respective project routes are absent. Review these rules and
+fixtures with any new approval. A digest establishes byte identity only.
+It cannot authenticate the source or detect all sensitive information.

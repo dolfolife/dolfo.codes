@@ -35,6 +35,32 @@ LIFECYCLES = {
 }
 
 
+PROJECT_LINKS = {
+    "/projects/monara/": [("https://dev.monara.live/", "Join the waitlist")],
+    "/projects/ai-hub-house/": [("https://www.aihub.house/", "Website")],
+    "/projects/workchoir/": [
+        ("https://github.com/WorkChoir/workchoir", "Repository"),
+        ("https://workchoir.github.io/workchoir/", "Documentation"),
+        ("https://github.com/WorkChoir/workchoir/issues/new/choose", "Open an issue"),
+    ],
+}
+
+
+def valid_project_links(route, page):
+    return page.external_target is None and page.external_links == PROJECT_LINKS.get(route, [])
+
+
+def disclosure_markers(projects):
+    markers = [b"private_fixture", b"private-fixture", b"private-image", b"private_body",
+               b"private local preview", b"ai-retrospective", b"year-building-ai",
+               b"a-year-of-building-with-ai", b"-----begin private key-----"]
+    if "/projects/monara/" not in projects:
+        markers.append(b"monara")
+    if "/projects/ai-hub-house/" not in projects:
+        markers.extend([b"ai hub house", b"ai-hub-house", b"aihub.house"])
+    return markers
+
+
 def valid_lifecycle(status, page):
     return (isinstance(status, str) and status in LIFECYCLES
             and f"Project status · {LIFECYCLES[status]}" in page.text)
@@ -69,6 +95,9 @@ class Page(HTMLParser):
         self.h1_count = 0
         self.references = []
         self.main_links = []
+        self.external_links = []
+        self.external_target = None
+        self.link_text = ""
         self.dates = []
         self.text = []
         self.landmarks = []
@@ -122,7 +151,11 @@ class Page(HTMLParser):
         if tag == "link" and attrs.get("rel") == "canonical":
             self.canonicals.append(attrs.get("href"))
         if tag == "a":
-            self.references.append(("link", attrs.get("href") or ""))
+            href = attrs.get("href") or ""
+            self.references.append(("link", href))
+            if not href.startswith(("/", "#")) or href.startswith("//"):
+                self.external_target = href
+                self.link_text = ""
             if "main" in self.landmarks:
                 self.main_links.append(attrs.get("href"))
         if tag == "time" and "article" in self.landmarks and not self.has_body:
@@ -131,7 +164,11 @@ class Page(HTMLParser):
             if not (attrs.get("alt") or "").strip():
                 self.errors.append("missing alt text")
             self.references.append(("image", attrs.get("src") or ""))
-        if any(key.startswith("on") for key in attrs) or tag in ("iframe", "object", "embed", "base"):
+        if (any(key.startswith("on") for key in attrs)
+                or tag in ("iframe", "object", "embed", "base", "svg", "math", "style", "area")
+                or attrs.keys() & {"http-equiv", "srcdoc", "formaction", "action", "ping", "srcset"}
+                or any("\\" in value or re.search(r"[\x00-\x1f]", value)
+                       for value in (attrs.get("href") or "", attrs.get("src") or ""))):
             self.errors.append("unsafe markup")
         if tag == "script":
             self.scripts.append([attrs, ""])
@@ -141,6 +178,8 @@ class Page(HTMLParser):
         if self.in_script:
             self.scripts[-1][1] += data
             return
+        if self.external_target is not None:
+            self.link_text += data
         self.text.append(data)
         if self.paragraph == "meta" and " min read" in data:
             self.reading_time = True
@@ -152,6 +191,9 @@ class Page(HTMLParser):
             self.title += data
 
     def handle_endtag(self, tag):
+        if tag == "a" and self.external_target is not None:
+            self.external_links.append((self.external_target, self.link_text))
+            self.external_target = None
         if tag == "p":
             self.paragraph = None
         if tag == "nav":
@@ -421,10 +463,19 @@ def check_site(root, manifest):
         yield "file set differs from manifest"
     yield from check_xml(root, expected, resources, feeds)
     yield from check_knowledge(root, resources, expected)
+    permitted = {"/knowledge/content/workchoir-origin.md"} if any(
+        r["id"] == "workchoir-origin" and r["type"] == "article" for r in resources) else set()
+    if (set(mirrors.values()) != permitted
+            or {f for f in files if f.lower().endswith((".md", ".markdown"))} != permitted):
+        yield "unauthorized or missing Markdown mirror"
+    markers = disclosure_markers(projects)
     assets &= files
     for file in files:
         path = root / file[1:]
-        if not path.stat().st_size:
+        raw = path.read_bytes().lower()
+        if any(marker in raw or marker in file.lower().encode() for marker in markers):
+            yield f"{file}: private marker"
+        if not raw:
             yield f"{file}: empty file"
         if file.endswith(".svg"):
             error = check_svg(path)
@@ -453,6 +504,8 @@ def check_site(root, manifest):
             yield f"{route}: inconsistent Markdown links"
         if page.main_links.count(MIRROR_CATALOG) != int(bool(mirrors) and route == "/agents/"):
             yield f"{route}: inconsistent Markdown catalog link"
+        if route.startswith("/projects/") and not valid_project_links(route, page):
+            yield f"{route}: unapproved or missing project link"
         if route not in routes and page.metadata:
             yield f"{route}: unexpected JSON-LD"
         if route == "/search/":

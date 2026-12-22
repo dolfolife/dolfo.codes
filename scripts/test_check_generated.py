@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from check_generated import Page, valid_resource_body, valid_lifecycle
+from check_generated import Page, valid_project_links, valid_resource_body, valid_lifecycle
 from check_generated import check_site, ORIGIN, ARTIFACTS, DISCOVERY, CATALOGS, structured
 
 
@@ -90,6 +90,39 @@ class GeneratedSiteTests(unittest.TestCase):
 
     def errors(self):
         return "\n".join(check_site(self.root, self.manifest))
+
+    def test_project_links(self):
+        for route, url, label in [
+            ("/projects/monara/", "https://dev.monara.live/", "Join the waitlist"),
+            ("/projects/ai-hub-house/", "https://www.aihub.house/", "Website"),
+        ]:
+            link = f'<a href="{url}">{label}</a>'
+            for markup in (link, "", link * 2, link.replace(label, "Sign in"),
+                           link.replace(url, url + "?tracking=1"),
+                           link + '<a href="https://example.org/">More</a>'):
+                self.page.write_text(markup)
+                self.assertEqual(valid_project_links(route, Page(self.page)), markup == link)
+
+    def test_disclosure(self):
+        for path, marker in [(self.page, b"Private local preview"), (self.image, b"PRIVATE_FIXTURE_IMAGE"),
+                             (self.index, b"PRIVATE_FIXTURE_BODY"), (self.page, b"dev.monara.live"),
+                             (self.page, b"aihub.house"), (self.page, b"ai-retrospective")]:
+            raw = path.read_bytes()
+            path.write_bytes(raw.replace(b"Text", marker) if path == self.index else raw + marker)
+            self.assertIn("private marker", self.errors())
+            path.write_bytes(raw)
+        mirror = self.root / "knowledge/content/example.md"
+        mirror.parent.mkdir()
+        mirror.write_text("Unapproved")
+        self.manifest["assets"].append("/knowledge/content/example.md")
+        self.assertIn("unauthorized or missing Markdown mirror", self.errors())
+
+    def test_unsafe_markup(self):
+        raw = self.page.read_text()
+        for markup in ('<meta http-equiv="refresh" content="0">', '<img onerror="bad()">',
+                       '<form action="javascript:bad()">', '<svg></svg>'):
+            self.page.write_text(raw + markup)
+            self.assertIn("unsafe markup", self.errors())
 
     def test_project_labels(self):
         labels = {code: code for code in ("idea", "exploring", "prototype", "beta", "active", "maintained", "archived")}
