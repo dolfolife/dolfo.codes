@@ -7,6 +7,8 @@ import { connections } from "../render/reading.ts";
 export function catalogs(entries: Entry[], groups: ReturnType<typeof hubs>) {
   const resources = entries.map((e) => ({
     id: e.id,
+    ...(e.status === "draft" &&
+      { status: "draft", visibility: "private", previewPath: e.route }),
     type: e.type,
     title: e.title,
     summary: e.summary,

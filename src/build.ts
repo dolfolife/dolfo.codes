@@ -2,7 +2,7 @@ import { mirror, mirrorPath } from "./knowledge/markdown.ts";
 import { catalogs } from "./knowledge/catalog.ts";
 import { agents, discovery } from "./knowledge/discovery.ts";
 import { loadCollection } from "./content/collection.ts";
-import { selectPublic } from "./content/eligibility.ts";
+import { selectPreview, selectPublic } from "./content/eligibility.ts";
 import { ensure } from "./content/validate.ts";
 import { markdown } from "./render/markdown.ts";
 import { hubs, topicIndex, topicPage } from "./render/topics.ts";
@@ -22,7 +22,25 @@ export async function generate(
   entries = loadCollection(),
   robots?: RobotsPolicy,
 ) {
-  const { records, assets } = await selectPublic(entries, clock);
+  return render(await selectPublic(entries, clock), robots);
+}
+
+export async function draftPreview(
+  clock: Date,
+  id: string,
+  entries = loadCollection(),
+) {
+  const selection = await selectPreview(entries, clock, id);
+  return (await render(selection.published, undefined, selection)).files;
+}
+
+async function render(
+  published: Awaited<ReturnType<typeof selectPublic>>,
+  robots?: RobotsPolicy,
+  local?: Awaited<ReturnType<typeof selectPreview>>,
+) {
+  const records = local?.records ?? published.records;
+  const assets = local ? [...local.media.keys()] : published.assets;
   const page = records.find((e) => e.route === "/search/");
   const editorial = records.filter((e) => e !== page);
   const posts = editorial.filter((e) => e.type === "article");
@@ -41,7 +59,16 @@ export async function generate(
   const practical = editorial.filter(inLab);
   const generated = [...generatedRoutes(editorial)];
   const routes = new Set([...generated, ...records.map((e) => e.route)]);
-  const layout = createLayout(routes);
+  const base = createLayout(routes);
+  const layout: typeof base = (...args) => {
+    const html = base(...args);
+    return local
+      ? html.replace(
+        '<main id="site:main" tabindex="-1">',
+        `$&<p><strong>Private local preview</strong> · <a href="${local.draft.route}">View draft</a></p>`,
+      )
+      : html;
+  };
   const files = new Map<string, Uint8Array>();
   function write(path: string, value: string | Uint8Array) {
     ensure(!files.has(path), "Duplicate output " + path);
@@ -50,8 +77,24 @@ export async function generate(
       typeof value === "string" ? new TextEncoder().encode(value) : value,
     );
   }
-  const legacy = compatibility(layout, posts, robots);
-  legacy.set("/sitemap.xml", sitemap(routes, editorial));
+  const publicEditorial = local
+    ? published.records.filter((e) => e !== page)
+    : editorial;
+  const publicRoutes = local
+    ? new Set([
+      ...generatedRoutes(publicEditorial),
+      ...published.records.map((e) => e.route),
+    ])
+    : routes;
+  const legacy = compatibility(
+    layout,
+    publicEditorial.filter((e) => e.type === "article"),
+    robots,
+  );
+  legacy.set(
+    "/sitemap.xml",
+    sitemap(publicRoutes, publicEditorial),
+  );
   for (const [path, value] of legacy) write(path, value);
   const presentation = [
     "/assets/site.css",
@@ -69,7 +112,7 @@ export async function generate(
   for (const [path, data] of Object.entries(knowledge)) {
     write(path, JSON.stringify(data) + "\n");
   }
-  write("/llms.txt", discovery(routes, mirrors.length > 0));
+  write("/llms.txt", discovery(publicRoutes, mirrors.length > 0));
   write("/agents/index.html", agents(layout, mirrors.length > 0));
   write("/topics/index.html", topicIndex(layout, groups));
   for (const group of groups) {
@@ -92,7 +135,12 @@ export async function generate(
     index.push(searchRecord(entry, rendered.content));
   }
   write("/index.json", JSON.stringify(index) + "\n");
-  for (const asset of assets) write(asset, Deno.readFileSync("static" + asset));
+  for (const asset of assets) {
+    write(
+      asset,
+      local?.media.get(asset) ?? Deno.readFileSync("static" + asset),
+    );
+  }
   const resources = editorial.map((e) => ({
     id: e.id,
     markdownApproved: e.markdownApproved,

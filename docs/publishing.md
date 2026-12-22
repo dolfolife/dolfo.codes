@@ -48,15 +48,44 @@ including the former TDD image block. Use Markdown images with meaningful
 alternative text and an approved asset path. The [TDD image edit](migration.md#reviewed-tdd-image-edit)
 documents the review and preservation checks for that historical body.
 
-For local review `selectDraft(entries, id)` returns one private draft in a
-separate result without a public manifest. The loopback preview currently
-serves the public build only.
+## Local draft review
+
+1. Start with the [article example or portfolio fields](content-model.md).
+   Save the file locally under `content/`. Keep unapproved material out of
+   shared branches, generated inventories, screenshots and review logs.
+2. Run `deno task preview:draft sample-note` with the exact ID. Open
+   http://127.0.0.1:8001/ directly. Every page includes **View draft**.
+   The server accepts one private draft. Public, archived and unknown IDs
+   fail. Only eligible public targets can satisfy its editorial relationships.
+3. Review the page, image descriptions, code, sources, dates and related
+   links. Check Writing archive, Projects or Lab as appropriate. Search for
+   a distinctive phrase at `/search/` and inspect `/index.json`. Follow
+   `/agents/` to the local resource, topic and project catalogs. Verify the
+   ID and connected records. Use the draft's `previewPath` on this server.
+   Canonical URLs represent proposed destinations and provide no evidence
+   of publication. No draft Markdown mirror, RSS item or sitemap entry is made.
+4. Restart after edits. Stop with Ctrl+C. Run `deno task preview` on
+   port 8000 and confirm the draft route and media are absent and search
+   and catalogs contain only eligible records. Loopback has no user
+   authentication. Use a trusted machine without port sharing or tunneling.
+5. Review the diff with the owner before changing publication fields.
+   After approved changes to source inventory, run `deno task inventory`
+   locally, inspect the private map for sensitive observations and run the
+   checks below. Keep frozen migration evidence unchanged. Release needs
+   a separate decision even when all checks pass.
+
+For private illustrations use `static/drafts/<id>/figure.svg` and reference
+`/drafts/<id>/figure.svg`. Use lowercase letters, digits and hyphens in the
+filename with a single extension of svg, png or jpg. Only referenced files
+for that ID are included. The retrospective has a separate fixed list of
+historical diagrams and plain-text sources. Never add private paths to
+the public asset registry. For publication, review rights and contents,
+choose an approved public path, register it and update references.
 
 ## Offline evidence
 
-Use preinstalled Deno 2.9.8 and Pandoc 3.14. The content task grants read access
-to content, static files and fixtures and subprocess permission for Pandoc. Run
-only with a trusted Pandoc binary on PATH.
+Use the [pinned tools](../README.md#local-development). The content tests run
+trusted Pandoc and Python binaries and exercise HTTP handlers in memory.
 
 ```sh
 deno task content:test
