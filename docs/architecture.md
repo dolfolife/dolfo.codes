@@ -4,10 +4,18 @@
 
 ## Public build
 
-1. `src/build.ts` loads validated Markdown records and calls `selectPublic` once with the build clock. Only selected articles, the Search page and approved assets enter generation. Unsupported public record types fail the build so new types require an explicit rendering decision.
+1. `src/build.ts` loads validated Markdown records and calls `selectPublic` once with the build clock. Selected articles, projects, experiments, playbooks and pages form the editorial collection. Search is a separate utility page. Only approved assets enter generation.
 2. `src/render/markdown.ts` adapts the exact legacy TDD image in memory and parses CommonMark with pipe tables and GitHub-style heading identifiers. It rejects raw nodes, checks parsed links and images, normalizes internal directory links and reserves heading level one for the article title. Pandoc writes HTML and plain search text from the same tree. Template values are escaped separately.
 3. Search lists every selected editorial resource in publication order. A checked browser module progressively enhances the list using the build-generated [lexical index](#search-index).
 4. Generation produces a map of public files shared with loopback preview. Disk builds write a fresh `www/` and a sibling manifest containing resource IDs, types, languages, topics, routes, titles and asset paths. Independent Python checks compare the tree and search records with the manifest, inspect semantic HTML, resolve local references and check SVG structure. The historical inventory reads tracked output separately. No saved HTML feeds the renderer.
+
+## Knowledge generation
+
+The [v1 interface](knowledge-interface.md) shares the editorial collection and populated topic groups with HTML. Catalogs explicitly select fields to prevent new internal metadata from becoming public automatically. The smaller project and topic catalogs refer to content IDs so readers can resolve details from one record. The curated discovery list omits unavailable sections. The generator reserves `/agents/` and `/knowledge/` and rejects duplicate output paths in memory.
+
+Each editorial page includes a Schema.org graph with a Person byline and BreadcrumbList. Articles use Article. Other resources use WebPage, with Project as the main entity for project pages. This avoids inferring software releases or external identities. JSON serialization escapes angle brackets and ampersands before embedding in HTML. Executable modules retain their separate allowlist.
+
+`deno task validate` compares two builds at one clock. The offline TypeScript checker evaluates the subset of JSON Schema used by the three catalogs and validates calendar dates and ID uniqueness. Python independently reconstructs catalog membership and metadata from the private manifest and registries, then checks rendered facts, links and scripts. Schema changes must keep both checks and their negative fixtures in sync.
 
 ## Search index
 
@@ -36,5 +44,5 @@ The [map](migration.md) includes private records and potential routes for all fi
 
 ## Remaining migration work
 
-1. Compose Home from selected work, recent writing and experiments. Preserve Writing at `/posts/` with a date-sorted archive and curated paths. Connect Projects, Lab, About, Search, Topics and For Agents. Prefer explicit relationships, then shared topics with stable tie-breaking. Test keyboard navigation, contrast, responsive reading, headings and reduced motion against WCAG 2.2 AA.
-2. Derive feeds, sitemap, structured data and public knowledge exports from the same selection. See [AI readiness](ai-readiness.md). Independently inspect generated pages and XML with Python, retaining link, fragment, image and SVG checks.
+1. Test keyboard navigation, contrast, responsive reading, headings and reduced motion against WCAG 2.2 AA.
+2. Derive feeds and sitemap from the public selection and validate XML. Keep Markdown redistribution and crawler policy gated on approval. See [AI readiness](ai-readiness.md).

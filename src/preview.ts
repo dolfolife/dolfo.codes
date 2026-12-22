@@ -4,6 +4,7 @@ const types: Record<string, string> = {
   css: "text/css; charset=utf-8",
   js: "text/javascript; charset=utf-8",
   html: "text/html; charset=utf-8",
+  txt: "text/plain; charset=utf-8",
   json: "application/json",
   webmanifest: "application/manifest+json",
   svg: "image/svg+xml",
@@ -26,6 +27,7 @@ export function preview(files: Map<string, Uint8Array>, request: Request) {
     headers: {
       "Content-Type": types[file.split(".").pop()!] ??
         "application/octet-stream",
+      "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
     },
   });

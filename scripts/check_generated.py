@@ -11,6 +11,20 @@ from urllib.parse import unquote, urljoin, urlsplit
 ORIGIN = "https://dolfo.codes"
 
 
+CATALOGS = ["/knowledge/index.json", "/knowledge/topics.json", "/knowledge/projects.json"]
+DISCOVERY = [*CATALOGS, "/llms.txt"]
+ARTIFACTS = ["/assets/reading.js", "/assets/search.js", "/assets/site.css", "/index.json", *DISCOVERY]
+DATA = Path(__file__).parent.parent / "data"
+AUTHORS = json.loads((DATA / "authors.json").read_text())
+TOPICS = json.loads((DATA / "topics.json").read_text())
+
+
+def unique_object(pairs):
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError("duplicate key")
+    return dict(pairs)
+
+
 class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
@@ -22,6 +36,10 @@ class Page(HTMLParser):
         self.current = []
         self.styles = []
         self.scripts = []
+        self.metadata = []
+        self.languages = []
+        self.indexes = []
+        self.topic_links = []
         self.in_script = False
         self.code = False
         self.h1_count = 0
@@ -38,7 +56,15 @@ class Page(HTMLParser):
         self.close()
 
     def handle_starttag(self, tag, attrs):
+        if len(attrs) != len(dict(attrs)):
+            self.errors.append("duplicate attribute")
         attrs = dict(attrs)
+        if tag == "html":
+            self.languages.append(attrs.get("lang"))
+        if tag == "link" and attrs.get("rel") != "canonical" and attrs.get("rel") != "stylesheet":
+            self.indexes.append(attrs)
+        if tag == "a" and self.nav == "Topics":
+            self.topic_links.append(attrs.get("href"))
         if tag == "h1":
             self.h1_count += 1
         if tag == "nav":
@@ -94,6 +120,14 @@ class Page(HTMLParser):
             self.nav = None
         if tag == "script":
             self.in_script = False
+            if self.scripts and self.scripts[-1][0] == {"type": "application/ld+json"}:
+                _, raw = self.scripts.pop()
+                try:
+                    if re.search("[<>&]", raw):
+                        raise ValueError("unsafe JSON")
+                    self.metadata.append(json.loads(raw, object_pairs_hook=unique_object))
+                except ValueError:
+                    self.errors.append("unsafe or malformed JSON-LD")
         if tag in ("main", "article", "section", "h1"):
             if not self.landmarks or self.landmarks.pop() != tag:
                 self.errors.append("unbalanced landmarks")
@@ -122,6 +156,67 @@ def check_svg(path):
                 return "external SVG resource"
 
 
+def structured(entry):
+    kind, title = entry["type"], entry["title"]
+    url = ORIGIN + entry["route"]
+    node = {"@type": "Article" if kind == "article" else "WebPage",
+            "identifier": entry["id"], "name": title, "url": url, "inLanguage": entry["language"],
+            "author": {"@type": "Person", "identifier": entry["author"],
+                       "name": AUTHORS[entry["author"]]["name"]}}
+    for field, key in (("summary", "description"), ("publishedAt", "datePublished"), ("updatedAt", "dateModified")):
+        if field in entry:
+            node[key] = entry[field]
+    trail = [("Home", "/")]
+    if kind == "article":
+        node["headline"] = title
+        trail.append(("Writing", "/posts/"))
+    elif kind == "project":
+        node["mainEntity"] = {"@type": "Project", "name": title, "url": url}
+        trail.append(("Projects", "/projects/"))
+    elif kind != "page":
+        trail.append(("Lab", "/lab/"))
+    trail.append((title, entry["route"]))
+    crumbs = [{"@type": "ListItem", "position": i, "name": name, "item": ORIGIN + route}
+              for i, (name, route) in enumerate(trail, 1)]
+    return {"@context": "https://schema.org", "@graph": [
+        node, {"@type": "BreadcrumbList", "itemListElement": crumbs}]}
+
+
+def check_knowledge(root, resources, expected):
+    def linked(a, b):
+        return b["id"] in a["related"] + a["projects"]
+
+    rows = []
+    projects = []
+    for entry in resources:
+        row = {k: v for k, v in entry.items() if k != "route"}
+        row["canonical"] = ORIGIN + entry["route"]
+        row["author"] = {"id": entry["author"], "name": AUTHORS[entry["author"]]["name"]}
+        rows.append(row)
+        if entry["type"] == "project":
+            projects.append(dict(id=entry["id"], canonical=row["canonical"], lifecycle=entry["lifecycle"],
+                                 resourceIds=[r["id"] for r in resources if linked(entry, r) or linked(r, entry)]))
+    topics = []
+    for key, name in TOPICS.items():
+        ids = [r["id"] for r in resources if key in r["topics"]]
+        if ids:
+            topics.append(dict(id=key, name=name, canonical=f"{ORIGIN}/topics/{key}/", resourceIds=ids))
+    for path, key, items in zip(CATALOGS, ("resources", "topics", "projects"), (rows, topics, projects)):
+        try:
+            doc = json.loads((root / path[1:]).read_text(), object_pairs_hook=unique_object)
+            if doc != {"version": 1, key: items} or type(doc["version"]) is not int:
+                yield f"{path}: inconsistent knowledge catalog"
+        except (OSError, ValueError):
+            yield f"{path}: missing or malformed knowledge catalog"
+    paths = ["/agents/", *CATALOGS, "/posts/", "/topics/", "/projects/", "/lab/", "/about/"]
+    if (root / "llms.txt").is_file():
+        raw = (root / "llms.txt").read_text()
+        urls = re.findall(r"^- \[[^\]\n]+\]\(([^)]+)\)$", raw, re.M)
+        if (urls != [ORIGIN + p for p in paths if p in expected or p in CATALOGS]
+                or raw.count("](") != len(urls) or raw.count("https://") != len(urls) or ".md" in raw):
+            yield "invalid discovery manifest"
+
+
 def check_site(root, manifest):
     resources = manifest["resources"]
     routes = [a["route"] for a in resources]
@@ -132,6 +227,9 @@ def check_site(root, manifest):
                 "playbook": "/lab/playbooks/", "page": "/"}
     for entry in resources:
         kind = entry["type"]
+        if entry.get("author") not in AUTHORS:
+            yield "unknown resource author"
+            return
         if kind not in prefixes or not re.fullmatch(prefixes[kind] + r"[a-z0-9]+(?:-[a-z0-9]+)*/", entry["route"]):
             yield "invalid resource route"
             return
@@ -151,7 +249,7 @@ def check_site(root, manifest):
     groups = {}
     for article in resources:
         for topic in article["topics"]:
-            if not re.fullmatch("[a-z0-9-]+", topic):
+            if topic not in TOPICS:
                 yield "invalid topic"
                 return
             groups.setdefault(f"/topics/{topic}/", []).append(article["route"])
@@ -166,7 +264,7 @@ def check_site(root, manifest):
 
     if resources != sorted(resources, key=order):
         yield "incorrect chronology"
-    generated = {"/", "/posts/", "/posts/archive/", "/topics/", *groups}
+    generated = {"/agents/", "/", "/posts/", "/posts/archive/", "/topics/", *groups}
     listings = {**groups, "/posts/archive/": articles, "/search/": routes}
     if projects:
         generated.add("/projects/")
@@ -177,7 +275,7 @@ def check_site(root, manifest):
     expected = generated | {"/search/", *routes}
     if (sorted(generated) != sorted(manifest["generated"]) or manifest["utilities"] != ["/search/"]
             or set(routes) & {"/search/", "/projects/", "/lab/", "/lab/playbooks/", *generated}
-            or sorted(manifest["artifacts"]) != ["/assets/reading.js", "/assets/search.js", "/assets/site.css", "/index.json"]):
+            or sorted(manifest["artifacts"]) != sorted(ARTIFACTS)):
         yield "invalid generated routes or artifacts"
     primary = [r for r in ("/", "/posts/", "/projects/", "/lab/", "/topics/", "/about/", "/search/")
                if r in expected]
@@ -187,8 +285,9 @@ def check_site(root, manifest):
             yield f"unexpected or missing asset {path}"
     assets = set(manifest["assets"])
     files = {"/" + p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
-    if files != {r + "index.html" for r in expected} | assets | {"/index.json", "/assets/site.css", "/assets/reading.js", "/assets/search.js"}:
+    if files != {r + "index.html" for r in expected} | assets | set(ARTIFACTS):
         yield "file set differs from manifest"
+    yield from check_knowledge(root, resources, expected)
     assets &= files
     for file in files:
         path = root / file[1:]
@@ -208,6 +307,12 @@ def check_site(root, manifest):
                 or ("link", "#site:main") not in page.references or page.h1_count != 1
                 or page.styles != ["/assets/site.css"]):
             yield f"{route}: invalid navigation or stylesheet"
+        if (page.indexes != [{"rel": "index", "type": "application/json", "href": CATALOGS[0]}]
+                or ("link", "/agents/") not in page.references
+                or (route == "/agents/" and not set(DISCOVERY).issubset(page.main_links))):
+            yield f"{route}: invalid discovery links"
+        if route not in routes and page.metadata:
+            yield f"{route}: unexpected JSON-LD"
         if route == "/search/":
             if page.scripts != [[{"type": "module", "src": "/assets/search.js"}, ""]]:
                 yield f"{route}: unexpected script"
@@ -239,18 +344,24 @@ def check_site(root, manifest):
                 continue
             dest = unquote(url.path)
             if not ref.strip() or url.netloc != "dolfo.codes" or (
-                dest not in assets and (kind == "image" or dest not in pages)
+                dest not in assets and (kind == "image" or (dest not in pages and dest not in DISCOVERY))
             ):
                 yield f"{route}: missing {kind} target {ref!r}"
             elif url.fragment and dest in pages and unquote(url.fragment) not in pages[dest].ids:
                 yield f"{route}: missing link fragment {ref!r}"
 
+    by_id = {r["id"]: r for r in resources}
     for entry in resources:
         route = entry["route"]
         page = pages.get(route)
         if not page or page.title != entry["title"] or not page.has_body:
             yield f"{route}: expected resource title and body"
             continue
+        if (page.metadata != [structured(entry)] or page.languages != [entry["language"]]
+                or not any(t.split(" · ", 1)[0] == "By " + AUTHORS[entry["author"]]["name"] for t in page.text)
+                or page.topic_links != [f"/topics/{topic}/" for topic in entry["topics"]]
+                or (entry.get("summary") and entry["summary"] not in page.text)):
+            yield f"{route}: inconsistent JSON-LD or visible metadata"
         if page.dates != [entry[key] for key in ("publishedAt", "updatedAt") if entry.get(key)]:
             yield f"{route}: incorrect resource dates"
         if entry["type"] == "project":
@@ -258,8 +369,15 @@ def check_site(root, manifest):
             if (status not in ("idea", "exploring", "prototype", "active", "maintained", "archived")
                     or f"Project status · {status}" not in page.text):
                 yield f"{route}: invalid lifecycle"
-        for target in entry["related"]:
-            dest = next((r["route"] for r in resources if r["id"] == target), None)
+        if any(by_id.get(t, {}).get("type") != "project" for t in entry["projects"]):
+            yield f"{route}: invalid project relationship"
+        if "translationOf" in entry:
+            original = by_id.get(entry["translationOf"])
+            if (not original or original["route"] not in page.main_links or original["type"] != entry["type"]
+                    or original["language"] == entry["language"] or "translationOf" in original):
+                yield f"{route}: invalid translation"
+        for target in entry["related"] + entry["projects"]:
+            dest = by_id.get(target, {}).get("route")
             if (dest == route or dest not in pages or dest not in page.main_links
                     or route not in pages[dest].main_links):
                 yield f"{route}: invalid relationship"
@@ -290,4 +408,4 @@ if __name__ == "__main__":
     errors = sorted(set(check_site(build / "www", manifest)))
     if errors:
         sys.exit("\n".join(errors))
-    print(f"Checked {len(manifest['resources'])} published resources, base routes, search, assets and links.")
+    print(f"Checked {len(manifest['resources'])} published resources, catalogs, JSON-LD, base routes, search, assets and links.")

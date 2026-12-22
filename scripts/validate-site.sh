@@ -5,7 +5,7 @@ test ! -L .build
 mkdir -p .build
 export TMPDIR="$PWD/.build" DENO_NO_UPDATE_CHECK=1 DENO_DIR="$PWD/.build/cache"
 deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts
-deno fmt --check deno.json assets/site.css assets/reading.js assets/search.js src tests/*.ts scripts/*.ts
+deno fmt --check schemas/knowledge-v1.schema.json deno.json assets/site.css assets/reading.js assets/search.js src tests/*.ts scripts/*.ts
 deno lint assets/reading.js assets/search.js src tests/*.ts scripts/*.ts
 deno check --no-remote --no-npm src/build.ts src/preview.ts scripts/*.ts tests/*.ts
 deno check --no-remote --no-npm --check-js assets/reading.js assets/search.js
@@ -17,5 +17,6 @@ first=$(deno task build "$clock")
 second=$(deno task build "$clock")
 test "$first" != "$second"
 diff -r "$first" "$second"
+deno run --no-remote --no-npm --no-prompt --allow-read="$first/www/knowledge" scripts/check_knowledge.ts "$first"
 python3 -B scripts/check_generated.py "$first"
 printf 'Identical builds in %s and %s\n' "$first" "$second"

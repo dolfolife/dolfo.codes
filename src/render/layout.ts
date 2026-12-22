@@ -1,3 +1,5 @@
+import { metadata } from "./metadata.ts";
+import type { Entry } from "../content/types.ts";
 import { origin } from "../content/routes.ts";
 import { escape } from "./html.ts";
 
@@ -17,6 +19,7 @@ export function createLayout(routes: ReadonlySet<string>) {
     title: string,
     main: string,
     language = "en",
+    entry?: Entry,
   ) {
     const navigation = links.map(([href, label]) =>
       `<a href="${href}"${
@@ -34,10 +37,12 @@ export function createLayout(routes: ReadonlySet<string>) {
       origin + escape(route)
     }">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="index" type="application/json" href="/knowledge/index.json">
+${entry ? metadata(entry) : ""}
 </head><body><a class="skip" href="#site:main">Skip to content</a>
 <header><nav aria-label="Primary">${navigation}</nav></header>
 <main id="site:main" tabindex="-1">${main}</main>
-<footer><a href="/">dolfo.codes</a><a href="/posts/archive/">Writing archive</a></footer>
+<footer><a href="/">dolfo.codes</a><a href="/posts/archive/">Writing archive</a><a href="/agents/">For Agents</a></footer>
 </body></html>\n`;
   };
 }

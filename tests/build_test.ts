@@ -26,6 +26,7 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
   for (
     const path of [
       "/",
+      "/agents/",
       "/posts/",
       "/posts/archive/",
       "/topics/",
@@ -62,6 +63,58 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     );
   }
   const docker = expected.find((e) => e.id === "docker-sandboxes")!;
+  const discovery = get("/llms.txt");
+  ensure(
+    discovery.headers.get("content-type") === "text/plain; charset=utf-8",
+    "manifest MIME",
+  );
+  const raw = await discovery.text();
+  const agents = await get("/agents/").text();
+  const catalogs = [];
+  for (const name of ["index", "topics", "projects"]) {
+    const path = "/knowledge/" + name + ".json";
+    ensure(
+      raw.includes("https://dolfo.codes" + path) &&
+        agents.includes('href="' + path + '"'),
+      "missing catalog link",
+    );
+    const response = get(path);
+    ensure(
+      response.ok &&
+        response.headers.get("content-type") === "application/json" &&
+        response.headers.get("cache-control") === "no-store",
+      path,
+    );
+    const doc = await response.json();
+    ensure(doc.version === 1, path);
+    catalogs.push(doc);
+  }
+  const [content, topics, projects] = catalogs;
+  const topic = topics.topics.find((t: { id: string }) => t.id === "ai");
+  const article = content.resources.find((r: { id: string }) =>
+    topic.resourceIds.includes(r.id) && r.id === docker.id
+  );
+  ensure(
+    article.canonical === docker.canonical &&
+      article.author.id === docker.author &&
+      article.publishedAt === docker.publishedAt,
+    "topic lookup",
+  );
+  const source = await get(new URL(article.canonical).pathname).text();
+  ensure(
+    source.includes('rel="canonical" href="' + article.canonical + '"') &&
+      source.includes("By " + article.author.name) &&
+      source.includes('datetime="' + article.publishedAt + '"'),
+    "citation",
+  );
+  ensure(
+    content.resources.length === resources.length &&
+      projects.projects.length ===
+        resources.filter((e) => e.type === "project").length &&
+      !/ai-retrospective|year-building-ai|markdownUrl|knowledge\/content\//i
+        .test(raw + agents + JSON.stringify(catalogs)),
+    "catalog disclosure",
+  );
   const lab = await get("/lab/").text();
   const hasProjects = resources.some((e) => e.type === "project");
   const about = await get("/about/").text();
@@ -123,6 +176,8 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
   for (
     const path of [
       "/manifest.json",
+      "/knowledge/content/docker-sandboxes.md",
+      "/knowledge/unknown.json",
       "/content/search.md",
       "/posts/a-year-of-building-with-ai/",
       "/public/index.html",
