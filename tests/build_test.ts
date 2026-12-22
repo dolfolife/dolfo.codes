@@ -126,11 +126,32 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
   ensure(
     about.includes('href="/about/" aria-current="page"') &&
       about.includes(docker.route) &&
-      !about.includes("Published") &&
+      about.includes("<h2>Selected writing</h2>") &&
+      !/Published|Updated|datePublished|dateModified|min read/.test(about) &&
       about.includes('href="/projects/"') === hasProjects &&
       get("/projects/").status === (hasProjects ? 200 : 404),
     "About and conditional projects",
   );
+  ensure(
+    about.includes(
+      '<p class="lead">I’m Rodolfo (Dolfo) Sanchez, a Software Engineering Manager.</p>',
+    ) &&
+      about.includes('<a href="https://github.com/dolfolife">GitHub</a>') &&
+      about.includes(
+        '<a href="https://www.linkedin.com/in/dolfolife">LinkedIn</a>',
+      ) &&
+      about.includes("<p>Email me at me@dolfo.codes.</p>") &&
+      !about.includes("mailto:"),
+    "Approved About identity and contact",
+  );
+  for (const article of expected) {
+    ensure(
+      (await get(article.route).text()).includes(
+        '<p class="meta">By Dolfo · Published ',
+      ),
+      article.route,
+    );
+  }
   const archive = await get("/posts/archive/").text();
   const links = [...archive.matchAll(/href="(\/posts\/[a-z0-9-]+\/)"/g)].map(
     (m) => m[1],
