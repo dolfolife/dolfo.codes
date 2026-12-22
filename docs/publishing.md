@@ -56,6 +56,27 @@ including the former TDD image block. Use Markdown images with meaningful
 alternative text and an approved asset path. The [TDD image edit](migration.md#reviewed-tdd-image-edit)
 documents the review and preservation checks for that historical body.
 
+## Product review
+
+Use the [local review procedure](#local-draft-review) with one command at a time.
+Stop the first preview before starting the second.
+
+| Command | Preview path | Product status | External project links |
+| --- | --- | --- | --- |
+| `deno task preview:draft monara` | `/projects/monara/` | private beta | None |
+| `deno task preview:draft ai-hub-house` | `/projects/ai-hub-house/` | in development | Website at https://www.aihub.house/ |
+
+Keep each approved summary as the only description. Omit contribution routes,
+update dates and Markdown mirrors. Both public paths must return 404 while
+the records remain private drafts. Review each separately on Home, About,
+Projects, Search and in the local catalogs.
+
+For each activation, obtain that page’s confirmed go-live date from the owner.
+Set only that record to published and public with the confirmed calendar date
+as `publishedAt`. Never derive it from a build or merge. Regenerate the
+inventory and rerun validation. If the schedule moves, correct the source date
+and rebuild before promotion. Deployment requires separate authorization.
+
 ## Local draft review
 
 1. Start with the [article example or portfolio fields](content-model.md).

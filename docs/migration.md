@@ -53,7 +53,7 @@ Paths are relative to the configured origin `https://dolfo.codes`. A saved index
 - **verify-taxonomy** projects six tag slugs and corresponding feeds from dated source tags. Verify spellings, case, pagination and additional terms externally.
 - **review** leaves the four fingerprinted theme bundles unresolved. Check inbound dependencies before retiring them.
 - **exclude-archived** withholds a private archived record.
-- **exclude-draft** withholds the article and associated files. A null destination never authorizes deletion.
+- **exclude-draft** withholds private drafts and associated files. A null destination never authorizes deletion.
 
 ## Evidence required before sign-off
 
@@ -76,14 +76,24 @@ items with the public manifest. The historical decisions remain unchanged.
 
 | Current map outcome | Paths | Local expectation |
 | --- | ---: | --- |
-| Preserve | 35 | 200 except for the error document, which returns 404 |
+| Preserve | 36 | 200 except for the error document, which returns 404 |
 | Inferred taxonomy | 12 | Six tag directories and their RSS feeds return 200 |
 | Permanent alias | 1 | `/posts/page/1/` returns 308 directly to `/posts/` with the query intact |
-| Draft exclusions | 8 | 404 for the retrospective and its seven files |
+| Draft exclusions | 10 | 404 for both product drafts, the retrospective and its seven files |
 | Theme review | 4 | 404 pending inbound-link evidence |
 | Pending crawler policy | 1 | `/robots.txt` stays absent |
 
-The current total of 61 includes About. The frozen inventory has 60.
+The current total of 64 includes About, WorkChoir and the two staged products.
+The frozen inventory has 60.
+
+Historical tests use 2026-12-22. For a public project outside the frozen
+inventory with a later publication date, reconciliation requires 404 before
+that date and 200 from publication onward. Each route is checked independently.
+Pass the original build clock as the optional second argument to
+`scripts/check_compatibility.ts` when checking a historical build.
+The full inventory test advances to the latest published project date if
+needed. Release validation omits the clock argument and requires every
+preserved project route to resolve.
 Unknown paths serve the same accessible error document as `/404.html` with
 status 404. The error document has no canonical and stays out of the sitemap.
 

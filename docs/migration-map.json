@@ -209,6 +209,38 @@
       "bodySha256": "ae191486735bbcd4eb194575cb8a9afadc5f518a8fe226c9061db25b2e473e7a"
     },
     {
+      "path": "content/projects/ai-hub-house.md",
+      "id": "ai-hub-house",
+      "slug": "ai-hub-house",
+      "author": "dolfo",
+      "kind": "project",
+      "route": "/projects/ai-hub-house/",
+      "title": "AI Hub House",
+      "date": null,
+      "updatedAt": null,
+      "expiresAt": null,
+      "visibility": "private",
+      "status": "draft",
+      "tags": [],
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "content/projects/monara.md",
+      "id": "monara",
+      "slug": "monara",
+      "author": "dolfo",
+      "kind": "project",
+      "route": "/projects/monara/",
+      "title": "Monara",
+      "date": null,
+      "updatedAt": null,
+      "expiresAt": null,
+      "visibility": "private",
+      "status": "draft",
+      "tags": [],
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
       "path": "content/projects/workchoir.md",
       "id": "workchoir",
       "slug": "workchoir",
@@ -881,6 +913,20 @@
       "inSavedSitemap": true,
       "to": "/posts/weakness/",
       "decision": "preserve"
+    },
+    {
+      "from": "/projects/ai-hub-house/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "exclude-draft"
+    },
+    {
+      "from": "/projects/monara/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": null,
+      "decision": "exclude-draft"
     },
     {
       "from": "/projects/workchoir/",

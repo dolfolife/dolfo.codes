@@ -4,14 +4,18 @@ import current from "../docs/migration-map.json" with { type: "json" };
 import { reconcile } from "../scripts/check_compatibility.ts";
 import { generate } from "../src/build.ts";
 import { loadCollection } from "../src/content/collection.ts";
-import { ensure } from "../src/content/validate.ts";
-import { origin, tagGroups } from "../src/content/routes.ts";
+import { ensure, instant } from "../src/content/validate.ts";
+import { aliases, origin, tagGroups } from "../src/content/routes.ts";
 import { preview } from "../src/preview.ts";
 
 const clock = new Date("2026-12-22");
 Deno.test("historical redirects, statuses, headers and withheld routes", async () => {
   const { files } = await generate(clock);
-  const counts = reconcile(files);
+  const checkRoutes = (
+    rows: Parameters<typeof reconcile>[1] = current.routes,
+    redirects: ReadonlyMap<string, string> = aliases,
+  ) => reconcile(files, rows, redirects, clock);
+  const counts = checkRoutes();
   ensure(
     counts.alias === 1 && counts["pending-policy"] === 1 &&
       counts["verify-taxonomy"] === 12,
@@ -59,22 +63,21 @@ Deno.test("historical redirects, statuses, headers and withheld routes", async (
   const alias = "/posts/page/1/";
   const invalid = [
     () =>
-      reconcile(files, [...current.routes, {
+      checkRoutes([...current.routes, {
         from: "/unknown/",
         to: null,
         decision: "unknown",
       }]),
-    () => reconcile(files, current.routes.filter((r) => r.from !== "/tags/")),
-    () => reconcile(files, current.routes, new Map([[alias, alias]])),
+    () => checkRoutes(current.routes.filter((r) => r.from !== "/tags/")),
+    () => checkRoutes(current.routes, new Map([[alias, alias]])),
     () =>
-      reconcile(
-        files,
+      checkRoutes(
         current.routes,
         new Map([[alias, "/posts/"], ["/posts/", alias]]),
       ),
     () => {
       files.delete("/posts/index.html");
-      reconcile(files);
+      checkRoutes();
     },
   ];
   for (const check of invalid) {
@@ -146,4 +149,56 @@ Deno.test("ambiguous tag paths and invalid crawler input fail closed", () => {
     }
     throw Error("Unexpected compatibility output");
   }
+});
+
+Deno.test("full inventory reconciles at the latest project publication", async () => {
+  const dates = current.sources.flatMap((s) =>
+    s.kind === "project" && s.status === "published" && s.date
+      ? [instant(s.date)]
+      : []
+  );
+  const release = new Date(Math.max(clock.getTime(), ...dates));
+  reconcile((await generate(release)).files);
+});
+
+Deno.test("future projects require 404 until each publication and 200 thereafter", async () => {
+  const { files } = await generate(clock);
+  const first = "/projects/first/";
+  const second = "/projects/second/";
+  const rows = [
+    ...current.routes,
+    ...[first, second].map((from) => ({
+      from,
+      to: from,
+      decision: "preserve",
+    })),
+  ];
+  const sources = [
+    ...current.sources,
+    ...[first, second, "/posts/hello-world/"].map((route, i) => ({
+      kind: "project",
+      route,
+      status: "published",
+      visibility: "public",
+      date: i === 0 ? "2026-12-22" : "2026-12-23",
+    })),
+  ];
+  const check = (date: Date) => reconcile(files, rows, aliases, date, sources);
+  const expectFailure = (message: string) => {
+    try {
+      check(clock);
+    } catch (error) {
+      ensure(String(error).includes(message), String(error));
+      return;
+    }
+    throw Error("Expected " + message);
+  };
+  expectFailure("Missing target " + first);
+  files.set(first + "index.html", new Uint8Array());
+  check(clock);
+  files.set(second + "index.html", new Uint8Array());
+  expectFailure("Premature target " + second);
+  check(new Date("2026-12-23"));
+  files.delete("/posts/hello-world/index.html");
+  expectFailure("Missing target /posts/hello-world/");
 });

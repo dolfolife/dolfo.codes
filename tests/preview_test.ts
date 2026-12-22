@@ -1,3 +1,4 @@
+import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { draftPreview, generate } from "../src/build.ts";
 import { draftResponse, preview, previewOptions } from "../src/preview.ts";
 import { loadCollection, parseLiveSource } from "../src/content/collection.ts";
@@ -239,6 +240,11 @@ Deno.test("article, project revision and Lab review stay in memory and leave pub
     }
   }
   const after = await generate(clock, entries);
+  assertUnchanged(before, after);
+});
+
+type Build = Awaited<ReturnType<typeof generate>>;
+function assertUnchanged(before: Build, after: Build) {
   ensure(
     before.files.size === after.files.size &&
       JSON.stringify(before.manifest) === JSON.stringify(after.manifest),
@@ -255,5 +261,110 @@ Deno.test("article, project revision and Lab review stay in memory and leave pub
       !new TextDecoder().decode(data).includes("PRIVATE_FIXTURE"),
       "Public leak",
     );
+  }
+}
+
+Deno.test("each product preview isolates copy, links and media without changing public artifacts", async () => {
+  const collection = loadCollection();
+  const before = await generate(clock, collection);
+  const withheld = baseline.routes.filter((r) => r.decision === "exclude-draft")
+    .map((r) => r.from);
+  ensure(withheld.length === 8, "Retrospective and seven files");
+  const products = ["monara", "ai-hub-house"].map((id) => {
+    const entry = collection.find((e) => e.id === id);
+    ensure(entry?.type === "project" && entry.summary, id);
+    return entry;
+  });
+  const publicGet = (path: string) =>
+    preview(before.files, new Request("http://127.0.0.1:8000" + path));
+  for (const path of [...withheld, ...products.map((e) => e.route)]) {
+    ensure(publicGet(path).status === 404, path);
+  }
+
+  function checkIsolation(files: Build["files"], selected?: string) {
+    for (const [path, bytes] of files) {
+      const text = path +
+        (/\.(html|json|txt|xml|md|js|css|svg)$/.test(path)
+          ? new TextDecoder().decode(bytes)
+          : "");
+      ensure(
+        !/ai-retrospective|year-building-ai|a-year-of-building-with-ai/.test(
+          text,
+        ),
+        path,
+      );
+      for (const product of products) {
+        if (selected === product.id) continue;
+        ensure(
+          !text.includes(product.id) && !text.includes(product.title) &&
+            !(product.website && text.includes(product.website)),
+          path,
+        );
+      }
+    }
+  }
+  checkIsolation(before.files);
+  for (const product of products) {
+    const files = await draftPreview(clock, product.id, collection);
+    checkIsolation(files, product.id);
+    const get = (path: string) =>
+      draftResponse(files, new Request(base + path));
+    const page = get(product.route);
+    ensure(
+      page.ok && page.headers.get("x-robots-tag")?.includes("noindex"),
+      product.id,
+    );
+    const detail =
+      (await page.text()).split("<article>")[1].split("</article>")[0];
+    const label = product.id === "monara" ? "private beta" : "in development";
+    ensure(
+      detail.includes("<h1>" + product.title + "</h1>") &&
+        detail.includes('<p class="lead">' + product.summary + "</p>") &&
+        detail.split(product.summary!).length === 2 &&
+        detail.includes("Project status · " + label) &&
+        !/Published|Updated|Contribut|Repository|Documentation|min read|Read Markdown|class="prose"/i
+          .test(detail),
+      product.id,
+    );
+    const links = [...detail.matchAll(/<a [^>]*>.*?<\/a>/g)].map((m) => m[0]);
+    const expected = ['<a href="/projects/">Projects</a>'];
+    if (product.website) {
+      expected.push('<a href="' + product.website + '">Website</a>');
+    }
+    ensure(links.join() === expected.join(), product.id + " links");
+    for (
+      const path of [
+        "/",
+        "/about/",
+        "/projects/",
+        "/index.json",
+        "/knowledge/index.json",
+      ]
+    ) {
+      ensure((await get(path).text()).includes(product.summary!), path);
+    }
+    const catalog = await get("/knowledge/projects.json").json();
+    ensure(
+      catalog.projects.some((
+        item: { id: string; lifecycle: string; resourceIds: string[] },
+      ) =>
+        item.id === product.id && item.lifecycle === product.lifecycle &&
+        !item.resourceIds.length
+      ),
+      product.id + " catalog",
+    );
+    for (
+      const path of [
+        ...withheld,
+        ...products.filter((e) => e !== product).map((e) => e.route),
+        "/knowledge/content/" + product.id + ".md",
+      ]
+    ) {
+      ensure(get(path).status === 404, path);
+    }
+    for (const path of ["/sitemap.xml", "/index.xml", "/posts/index.xml"]) {
+      ensure(!(await get(path).text()).includes(product.route), path);
+    }
+    assertUnchanged(before, await generate(clock, collection));
   }
 });

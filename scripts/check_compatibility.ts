@@ -1,15 +1,36 @@
 import current from "../docs/migration-map.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { aliases, origin } from "../src/content/routes.ts";
-import { ensure } from "../src/content/validate.ts";
+import { ensure, instant } from "../src/content/validate.ts";
 import { preview } from "../src/preview.ts";
 
 type Row = Pick<typeof current.routes[number], "from" | "to" | "decision">;
+type Source = Pick<
+  typeof current.sources[number],
+  "kind" | "route" | "status" | "visibility" | "date"
+>;
 export function reconcile(
   files: Map<string, Uint8Array>,
   rows: Row[] = current.routes,
   redirects: ReadonlyMap<string, string> = aliases,
+  clock?: Date,
+  sources: Source[] = current.sources,
 ) {
+  // Without an explicit historical clock, require the entire release inventory.
+  const future = new Set<string>();
+  if (clock) {
+    ensure(Number.isFinite(clock.getTime()), "Invalid compatibility clock");
+    for (const source of sources) {
+      if (
+        source.kind === "project" && source.status === "published" &&
+        source.visibility === "public" && source.date &&
+        instant(source.date) > clock.getTime() &&
+        !baseline.routes.some((r) => r.from === source.route)
+      ) {
+        future.add(source.route);
+      }
+    }
+  }
   const seen = new Set<string>();
   const counts = new Map<string, number>();
   const get = (path: string) => preview(files, new Request(origin + path));
@@ -34,7 +55,10 @@ export function reconcile(
       case "preserve":
       case "verify-taxonomy":
         ensure(from === to, "Unexpected destination " + from);
-        if (from === "/robots.txt") {
+        if (decision === "preserve" && future.has(from)) {
+          outcome = "exclude-future";
+          ensure(response.status === 404, "Premature target " + from);
+        } else if (from === "/robots.txt") {
           outcome = "pending-policy";
           ensure(
             response.status === 404 && !files.has(from),
@@ -69,7 +93,11 @@ export function reconcile(
     counts.set(outcome, (counts.get(outcome) ?? 0) + 1);
   }
   for (
-    const path of [...baseline.routes.map((r) => r.from), ...redirects.keys()]
+    const path of [
+      ...baseline.routes.map((r) => r.from),
+      ...sources.map((s) => s.route),
+      ...redirects.keys(),
+    ]
   ) ensure(seen.has(path), "Unclassified route " + path);
   return Object.fromEntries(counts);
 }
@@ -88,5 +116,9 @@ if (import.meta.main) {
     }
   };
   load("");
-  console.log("Local route reconciliation", reconcile(files));
+  const clock = Deno.args[1] === undefined ? undefined : new Date(Deno.args[1]);
+  console.log(
+    "Local route reconciliation",
+    reconcile(files, current.routes, aliases, clock),
+  );
 }
