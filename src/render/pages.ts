@@ -1,3 +1,4 @@
+import { mirrorPath } from "../knowledge/markdown.ts";
 import { authors, type Entry } from "../content/types.ts";
 import { escape } from "./html.ts";
 import { projectDetails } from "./projects.ts";
@@ -96,6 +97,7 @@ export function resource(
     : `<a href="/lab/">Lab</a> · ${
       e.type === "experiment" ? "Experiment" : "Playbook"
     }`;
+  const path = mirrorPath(e);
   const cover = e.cover;
   return layout(
     e.route,
@@ -117,6 +119,11 @@ export function resource(
     }${e.updatedAt ? " · Updated " + date(e.updatedAt) : ""}${
       e.type === "page" ? "" : ` · ${minutes} min read`
     }</p>
+ ${
+      path
+        ? `<p><a href="${path}" type="text/markdown">Read Markdown</a></p>`
+        : ""
+    }
  ${topicLinks(e.topics)}</header>
  ${
       cover

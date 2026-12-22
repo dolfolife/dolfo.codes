@@ -1,3 +1,4 @@
+import { identifier, origin } from "../src/content/routes.ts";
 import schema from "../schemas/knowledge-v1.schema.json" with { type: "json" };
 import { ensure, instant } from "../src/content/validate.ts";
 
@@ -82,6 +83,25 @@ function matches(value: unknown, rule: Rule): boolean {
   return true;
 }
 export function checkCatalog(name: string, doc: unknown) {
+  if (name === "mirrors") {
+    ensure(
+      doc && typeof doc === "object" && Object.keys(doc).length === 2 &&
+        "version" in doc && doc.version === 1 && "mirrors" in doc &&
+        Array.isArray(doc.mirrors) && doc.mirrors.length,
+      "Invalid mirror catalog",
+    );
+    const seen = new Set<string>();
+    for (const row of doc.mirrors) {
+      identifier(row?.id);
+      ensure(
+        Object.keys(row).length === 2 && !seen.has(row.id) &&
+          row.markdownUrl === origin + "/knowledge/content/" + row.id + ".md",
+        "Invalid mirror row",
+      );
+      seen.add(row.id);
+    }
+    return;
+  }
   const rule = schema.oneOf.find((r) =>
     name !== "version" && Object.hasOwn(r.properties, name)
   );
@@ -102,5 +122,14 @@ if (import.meta.main) {
       (name === "resources" ? "index" : name) + ".json";
     checkCatalog(name, JSON.parse(Deno.readTextFileSync(path)));
   }
-  console.log("Validated three v1 knowledge catalogs.");
+  const dir = Deno.args[0] + "/www/knowledge";
+  if (
+    Array.from(Deno.readDirSync(dir)).some((f) => f.name === "markdown.json")
+  ) {
+    checkCatalog(
+      "mirrors",
+      JSON.parse(Deno.readTextFileSync(dir + "/markdown.json")),
+    );
+  }
+  console.log("Validated v1 knowledge catalogs.");
 }

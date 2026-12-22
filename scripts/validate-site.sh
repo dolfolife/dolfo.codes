@@ -18,5 +18,6 @@ second=$(deno task build "$clock")
 test "$first" != "$second"
 diff -r "$first" "$second"
 deno run --no-remote --no-npm --no-prompt --allow-read="$first/www/knowledge" scripts/check_knowledge.ts "$first"
+deno run --no-remote --no-npm --no-prompt --allow-read="$first/www" scripts/smoke_discovery.ts "$first"
 python3 -B scripts/check_generated.py "$first"
 printf 'Identical builds in %s and %s\n' "$first" "$second"
