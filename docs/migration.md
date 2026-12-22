@@ -66,3 +66,45 @@ Both manual workflows intentionally fail on dispatch without checkout, credentia
 Before cutover, retain a verified known-good deployment or immutable artifact externally and record its ID and restoration test. None is verified here. Require separate owner approvals for preview and production of the reviewed public artifact. Check redirects, content types, cache headers, critical paths and draft exclusions in preview and again after release.
 
 If checks regress, halt promotion or restore the verified prior deployment under authorization and repeat those checks. For source recovery use the recorded content, configuration and theme pin with the historical validator. Keep the freeze in place and avoid restoring old push workflows. The localhost snapshot is unsuitable for rollback.
+
+## Local compatibility check · 2026-12-22
+
+`deno task validate` compares two builds at one clock, then checks the
+generated files through in-memory preview responses. The independent Python
+check parses the XML, verifies exact canonical coverage and compares feed
+items with the public manifest. The historical decisions remain unchanged.
+
+| Current map outcome | Paths | Local expectation |
+| --- | ---: | --- |
+| Preserve | 35 | 200 except for the error document, which returns 404 |
+| Inferred taxonomy | 12 | Six tag directories and their RSS feeds return 200 |
+| Permanent alias | 1 | `/posts/page/1/` returns 308 directly to `/posts/` with the query intact |
+| Draft exclusions | 8 | 404 for the retrospective and its seven files |
+| Theme review | 4 | 404 pending inbound-link evidence |
+| Pending crawler policy | 1 | `/robots.txt` stays absent |
+
+The current total of 61 includes About. The frozen inventory has 60.
+Unknown paths serve the same accessible error document as `/404.html` with
+status 404. The error document has no canonical and stays out of the sitemap.
+
+Only public article tags produce compatibility listings. Lowercase ASCII
+letters, digits and hyphen-separated words are supported after replacing
+spaces with hyphens. Ambiguous spellings fail the build. Other labels have
+no inferred URL. The empty categories directory points readers to Topics.
+
+### Hosting evidence still required
+
+The static directory contains the error document. The preview handler
+implements status codes, redirects and headers. Copying files alone cannot
+guarantee those responses. No Vercel configuration was added. Before host
+acceptance, verify the serving root, directory normalization, query handling,
+single-hop redirects, custom 404 status, cache and MIME headers against an
+authorized dated capture. Reconcile tag spellings and old theme references
+separately. No production behavior was observed.
+
+The optional third argument to `generate` accepts an explicitly approved
+policy with `ownerApproved: true` and nonempty user-agent directives. The
+renderer appends the canonical sitemap URL. Only synthetic tests supply
+this argument. The CLI has no policy configured and the release checks
+reject robots output until the owner approves actual directives and the
+checks are updated for that reviewed policy.

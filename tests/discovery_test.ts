@@ -113,7 +113,7 @@ Deno.test("topic, approved article, Markdown and linked project through preview"
     "Lost heading, code or destinations: " + raw,
   );
   for (const [path, bytes] of files) {
-    if (!/\.(md|html|json|txt)$/.test(path)) continue;
+    if (!/\.(md|html|json|txt|xml)$/.test(path)) continue;
     const text = new TextDecoder().decode(bytes);
     ensure(!/hidden-note|HIDDEN_BODY|scheduled|stale|pending/.test(text), path);
     if (path.endsWith(".html")) {

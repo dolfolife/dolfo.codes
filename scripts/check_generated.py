@@ -1,5 +1,7 @@
 """Independently verify one offline build and its private manifest."""
 from datetime import datetime, timezone
+from email.utils import format_datetime
+import html
 import json
 import re
 import sys
@@ -199,7 +201,7 @@ def check_knowledge(root, resources, expected):
     rows = []
     projects = []
     for entry in resources:
-        row = {k: v for k, v in entry.items() if k not in ("route", "markdownApproved", "references")}
+        row = {k: v for k, v in entry.items() if k not in ("route", "markdownApproved", "references", "tags")}
         row["canonical"] = ORIGIN + entry["route"]
         row["author"] = {"id": entry["author"], "name": AUTHORS[entry["author"]]["name"]}
         rows.append(row)
@@ -242,6 +244,64 @@ def check_knowledge(root, resources, expected):
         if (urls != [ORIGIN + p for p in paths if p in expected or p in catalogs]
                 or raw.count("](") != len(urls) or raw.count("https://") != len(urls) or ".md" in raw):
             yield "invalid discovery manifest"
+
+
+def compatibility(resources):
+    posts = [r for r in resources if r["type"] == "article"]
+    tags = {}
+    feeds = {"/": posts, "/posts/": posts, "/categories/": []}
+    for post in posts:
+        for title in post.get("tags", []):
+            slug = title.lower().replace(" ", "-")
+            if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+                path = f"/tags/{slug}/"
+                tags[path] = dict(route=path, title=title)
+                feeds.setdefault(path, []).append(post)
+    feeds["/tags/"] = [tags[path] for path in sorted(tags)]
+    return feeds
+
+
+def check_xml(root, expected, resources, feeds):
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    dates = {r["route"]: r.get("updatedAt") or r.get("publishedAt") for r in resources}
+    try:
+        tree = ET.parse(root / "sitemap.xml").getroot()
+        rows = [(node.findtext(ns + "loc"), node.findtext(ns + "lastmod")) for node in tree]
+        if (tree.tag != ns + "urlset" or any(node.tag != ns + "url" or
+                [x.tag for x in node] not in ([ns + "loc"], [ns + "loc", ns + "lastmod"]) for node in tree)
+                or rows != [(ORIGIN + path, dates.get(path)) for path in sorted(expected)]):
+            yield "invalid sitemap coverage or lastmod"
+    except (OSError, ET.ParseError):
+        yield "missing or malformed sitemap"
+
+    for route, entries in feeds.items():
+        path = route + "index.xml"
+        try:
+            rss = ET.parse(root / path[1:]).getroot()
+        except (OSError, ET.ParseError):
+            yield f"{path}: missing or malformed RSS"
+            continue
+        channel = rss.find("channel")
+        atom = "{http://www.w3.org/2005/Atom}link"
+        if (rss.tag != "rss" or rss.get("version") != "2.0" or len(rss) != 1 or channel is None
+                or channel.findtext("link") != ORIGIN + route or not channel.findtext("title")
+                or not channel.findtext("description") or channel.find(atom) is None
+                or channel.find(atom).attrib != dict(href=ORIGIN + path, rel="self", type="application/rss+xml")
+                or [x.tag for x in channel] != ["title", "link", "description", atom] + ["item"] * len(entries)):
+            yield f"{path}: invalid RSS channel"
+            continue
+        for item, entry in zip(channel.findall("item"), entries):
+            link = ORIGIN + entry["route"]
+            fields = dict(title=entry["title"], link=link, guid=link)
+            if entry.get("publishedAt"):
+                date = datetime.fromisoformat(entry["publishedAt"])
+                date = date.astimezone(timezone.utc) if date.tzinfo else date.replace(tzinfo=timezone.utc)
+                fields["pubDate"] = format_datetime(date, usegmt=True)
+            if entry.get("summary"):
+                fields["description"] = html.escape(entry["summary"]).replace("&#x27;", "&#39;")
+            if ([(x.tag, x.text) for x in item] != list(fields.items()) or any(len(x) for x in item)
+                    or item.find("guid").get("isPermaLink") != "true"):
+                yield f"{path}: inconsistent RSS item"
 
 
 def check_site(root, manifest):
@@ -301,6 +361,13 @@ def check_site(root, manifest):
         listings["/lab/"] = lab
     mirrors = mirror_paths(resources)
     artifacts = ARTIFACTS + ([MIRROR_CATALOG, *mirrors.values()] if mirrors else [])
+    feeds = compatibility(resources)
+    feed_paths = {route + "index.xml" for route in feeds}
+    artifacts += ["/404.html", "/sitemap.xml", *feed_paths]
+    for route, items in feeds.items():
+        if route.startswith(("/categories/", "/tags/")):
+            generated.add(route)
+            listings[route] = [item["route"] for item in items]
     expected = generated | {"/search/", *routes}
     if (sorted(generated) != sorted(manifest["generated"]) or manifest["utilities"] != ["/search/"]
             or set(routes) & {"/search/", "/projects/", "/lab/", "/lab/playbooks/", *generated}
@@ -316,6 +383,7 @@ def check_site(root, manifest):
     files = {"/" + p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
     if files != {r + "index.html" for r in expected} | assets | set(artifacts):
         yield "file set differs from manifest"
+    yield from check_xml(root, expected, resources, feeds)
     yield from check_knowledge(root, resources, expected)
     assets &= files
     for file in files:
@@ -328,6 +396,8 @@ def check_site(root, manifest):
                 yield f"{file}: {error}"
 
     pages = {r: Page(root / r[1:] / "index.html") for r in expected if r + "index.html" in files}
+    if "/404.html" in files:
+        pages["/404.html"] = Page(root / "404.html")
     for route, page in pages.items():
         section = "/" if route == "/" else "/" + route.split("/")[1] + "/"
         state = "page" if section == route else "location"
@@ -336,7 +406,9 @@ def check_site(root, manifest):
                 or ("link", "#site:main") not in page.references or page.h1_count != 1
                 or page.styles != ["/assets/site.css"]):
             yield f"{route}: invalid navigation or stylesheet"
-        if (page.indexes != [{"rel": "index", "type": "application/json", "href": CATALOGS[0]}]
+        if (page.indexes != [
+                dict(rel="index", type="application/json", href=CATALOGS[0]),
+                dict(rel="alternate", type="application/rss+xml", title="Writing", href="/index.xml")]
                 or ("link", "/agents/") not in page.references
                 or (route == "/agents/" and not set(DISCOVERY).issubset(page.main_links))):
             yield f"{route}: invalid discovery links"
@@ -359,13 +431,13 @@ def check_site(root, manifest):
             if not all(page.headings) or page.toc != (targets if len(targets) >= 2 else []):
                 yield f"{route}: invalid table of contents"
         if route in listings:
-            linked = [ref for ref in page.main_links if ref in routes]
+            linked = [ref for ref in page.main_links if ref in routes or (route == "/tags/" and ref.startswith("/tags/") and ref.endswith("/"))]
             if linked != listings[route]:
                 yield f"{route}: incorrect resource listing"
         if route == "/topics/":
             if {ref for _, ref in page.references if ref in groups} != set(groups):
                 yield "incomplete topic directory"
-        if not page.title.strip() or page.landmarks or page.canonicals != [ORIGIN + route]:
+        if not page.title.strip() or page.landmarks or page.canonicals != ([] if route == "/404.html" else [ORIGIN + route]):
             yield f"{route}: invalid heading, landmarks or canonical"
         for error in page.errors:
             yield f"{route}: {error}"
@@ -377,8 +449,10 @@ def check_site(root, manifest):
             if url.netloc != "dolfo.codes" and kind == "link":
                 continue
             dest = unquote(url.path)
+            if dest == "/404.html" and not ref.startswith("#"):
+                yield f"{route}: link to error page"
             if not ref.strip() or url.netloc != "dolfo.codes" or (
-                dest not in assets and (kind == "image" or (dest not in pages and dest not in DISCOVERY and dest != MIRROR_CATALOG and dest not in mirrors.values()))
+                dest not in assets and (kind == "image" or (dest not in pages and dest not in feed_paths and dest not in DISCOVERY and dest != MIRROR_CATALOG and dest not in mirrors.values()))
             ):
                 yield f"{route}: missing {kind} target {ref!r}"
             elif url.fragment and dest in pages and unquote(url.fragment) not in pages[dest].ids:

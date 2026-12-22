@@ -55,6 +55,9 @@ export function inLab(e: Metadata) {
 
 export function generatedRoutes(entries: readonly Metadata[]) {
   const routes = new Set([
+    "/tags/",
+    "/categories/",
+    ...tagGroups(entries).keys(),
     "/agents/",
     "/",
     "/posts/",
@@ -67,4 +70,23 @@ export function generatedRoutes(entries: readonly Metadata[]) {
     for (const topic of e.topics) routes.add(`/topics/${topic}/`);
   }
   return routes;
+}
+
+export const aliases = new Map([["/posts/page/1/", "/posts/"]]);
+
+export function tagGroups<T extends Metadata>(entries: readonly T[]) {
+  const groups = new Map<string, { title: string; entries: T[] }>();
+  for (const entry of entries) {
+    if (entry.type !== "article") continue;
+    for (const title of entry.tags ?? []) {
+      const slug = title.toLowerCase().replaceAll(" ", "-");
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) continue;
+      const path = "/tags/" + slug + "/";
+      const group = groups.get(path) ?? { title, entries: [] as T[] };
+      if (group.title !== title) throw Error("Ambiguous tag route " + path);
+      group.entries.push(entry);
+      groups.set(path, group);
+    }
+  }
+  return new Map([...groups].sort(([a], [b]) => a < b ? -1 : 1));
 }

@@ -53,3 +53,23 @@ Keep quotations distinct from interpretation. Preserve the difference between pe
 ## Offline coverage
 
 `deno task validate` runs `scripts/smoke_discovery.ts` against generated files using in-memory preview responses. The real AI topic and Docker Sandboxes article exercise HTML attribution. No real mirror or project association is approved yet. `tests/discovery_test.ts` exercises the full retrieval path with synthetic data, including denied requests. Neither check contacts the live host.
+
+## Syndication and sitemap
+
+- `/index.xml` and `/posts/index.xml` serve RSS 2.0 for eligible articles,
+  newest first. Each permalink and GUID uses the canonical HTML URL.
+  Summaries, when available, are plain text escaped for HTML inside XML.
+  RSS dates use GMT to whole seconds. A date-only publication uses midnight
+  UTC for serialization. Cite the original precision from HTML or the catalog.
+- `/tags/index.xml` lists public article tag directories. Each supported
+  directory has an article feed, for example `/tags/ai/index.xml`.
+  `/categories/index.xml` has no items because there are no category records.
+- `/sitemap.xml` lists canonical HTML, including Search and navigation.
+  A resource uses its substantive update date or original publication date
+  for `lastmod`. Undated pages and generated directories omit it. Redirects,
+  errors, machine formats and private material are excluded.
+
+Local preview uses `application/rss+xml` for feeds and `application/xml`
+for the sitemap, both UTF-8. All preview responses use `Cache-Control: no-store`
+and `X-Content-Type-Options: nosniff`. Production headers and crawler
+directives remain unverified. See the [migration checks](migration.md).

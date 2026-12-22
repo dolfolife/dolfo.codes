@@ -33,16 +33,19 @@ export function createLayout(routes: ReadonlySet<string>) {
     return `<!doctype html>
 <html lang="${escape(language)}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(title)} · dolfo.codes</title><link rel="canonical" href="${
-      origin + escape(route)
-    }">
+<title>${escape(title)} · dolfo.codes</title>${
+      route === "/404.html"
+        ? '<meta name="robots" content="noindex">'
+        : `<link rel="canonical" href="${origin + escape(route)}">`
+    }
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="index" type="application/json" href="/knowledge/index.json">
+<link rel="alternate" type="application/rss+xml" title="Writing" href="/index.xml">
 ${entry ? metadata(entry) : ""}
 </head><body><a class="skip" href="#site:main">Skip to content</a>
 <header><nav aria-label="Primary">${navigation}</nav></header>
 <main id="site:main" tabindex="-1">${main}</main>
-<footer><a href="/">dolfo.codes</a><a href="/posts/archive/">Writing archive</a><a href="/agents/">For Agents</a></footer>
+<footer><a href="/posts/index.xml">RSS</a><a href="/tags/">Tags</a><a href="/">dolfo.codes</a><a href="/posts/archive/">Writing archive</a><a href="/agents/">For Agents</a></footer>
 </body></html>\n`;
   };
 }
