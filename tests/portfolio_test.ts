@@ -407,17 +407,16 @@ const approved = [
   },
 ];
 
-// The collection as it will be once both drafts go public.
+// All three projects public, with and without the AI Hub House website. Its link
+// was left out at launch because the website did not work.
 function launched(website = true) {
   return loadCollection().map((e) => {
-    if (e.type !== "project" || e.status === "published") return e;
-    const project: Entry = {
-      ...e,
-      status: "published",
-      visibility: "public",
-      publishedAt: "2026-12-21",
-    };
-    if (!website && e.id === "ai-hub-house") delete project.website;
+    if (e.type !== "project") return e;
+    const project: Entry = { ...e, publishedAt: "2026-12-19" };
+    if (e.id === "ai-hub-house") {
+      if (website) project.website = "https://www.aihub.house/";
+      else delete project.website;
+    }
     return project;
   });
 }
@@ -530,7 +529,9 @@ Deno.test("approved product records hold only the approved fields", () => {
     ensure(
       entry?.type === "project" && entry.slug === id &&
         entry.lifecycle === lifecycle &&
-        entry.website === website && entry.websitePurpose === purpose &&
+        (entry.website === website ||
+          id === "ai-hub-house" && !entry.website) &&
+        entry.websitePurpose === purpose &&
         !entry.repository && !entry.documentation &&
         !entry.topics.length && !entry.related && !entry.references &&
         !entry.projects && !entry.tags && !entry.cover &&

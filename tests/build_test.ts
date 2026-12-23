@@ -413,7 +413,27 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
   ensure(get("/posts").status === 308, "directory redirect");
 });
 
-Deno.test("private projects stay out of every public artifact", async () => {
+Deno.test("Monara and AI Hub House go public together on launch day", async () => {
+  const { files } = await generate(new Date("2026-12-24"));
+  const read = (path: string) => new TextDecoder().decode(files.get(path));
+  ensure(
+    read("/projects/index.html").includes(
+      'content="What I’m building: WorkChoir, Monara and AI Hub House, and where each one stands."',
+    ) &&
+      files.has("/projects/monara/index.html") &&
+      files.has("/projects/ai-hub-house/index.html"),
+    "All three projects",
+  );
+  for (const [path, bytes] of files) {
+    ensure(
+      !path.endsWith(".html") ||
+        !new TextDecoder().decode(bytes).includes("aihub.house"),
+      "Link to a website that does not work in " + path,
+    );
+  }
+});
+
+Deno.test("projects stay out of every public artifact before their date", async () => {
   const { files, manifest } = await generate(new Date("2026-12-23"));
   const privateCopy = /Monara|AI Hub House|aihub\.house|ai-hub-house/i;
   ensure(!privateCopy.test(JSON.stringify(manifest)), "Public manifest");

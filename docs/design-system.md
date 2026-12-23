@@ -280,21 +280,21 @@ that spacing. Review CSS changes with the palette, reflow and payload checks.
 
 ## Static payload budgets
 
-These are the uncompressed byte counts of a build on 2026-12-23. Individual
+These are the uncompressed byte counts of a build for 2026-12-24. Individual
 limits catch a single large page or asset even when the collection stays
 under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 17 pages | 154,827 | 220,000 |
+| HTML across 19 pages | 164,333 | 220,000 |
 | Largest HTML page | 31,957 | 40,000 |
 | Stylesheet | 12,161 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
 | JavaScript across three files | 6,904 | 8,000 |
-| Search index at `/index.json` | 111,102 | 150,000 |
+| Search index at `/index.json` | 114,304 | 150,000 |
 | Media including icons, without fonts | 161,690 | 770,000 |
 | Largest media file, `/images/workchoir/library.png` | 117,885 | 200,000 |
-| Entire public tree | 630,802 | 1,200,000 |
+| Entire public tree | 644,664 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

@@ -273,6 +273,9 @@ Deno.test("each simulated private product preview isolates copy, links and media
     entry.status = "draft";
     entry.visibility = "private";
     delete entry.publishedAt;
+    if (entry.type === "project" && entry.id === "ai-hub-house") {
+      entry.website = "https://www.aihub.house/";
+    }
   }
   const before = await generate(clock, collection);
   const withheld = baseline.routes.filter((r) => r.decision === "exclude-draft")

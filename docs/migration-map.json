@@ -216,11 +216,11 @@
       "kind": "project",
       "route": "/projects/ai-hub-house/",
       "title": "AI Hub House",
-      "date": null,
+      "date": "2026-12-24",
       "updatedAt": null,
       "expiresAt": null,
-      "visibility": "private",
-      "status": "draft",
+      "visibility": "public",
+      "status": "published",
       "tags": [],
       "bodySha256": "6f2e9d04a37edd8d5f66897b4a7bbc54738cbdc7c5c4314225210e1e71277b97"
     },
@@ -232,11 +232,11 @@
       "kind": "project",
       "route": "/projects/monara/",
       "title": "Monara",
-      "date": null,
+      "date": "2026-12-24",
       "updatedAt": null,
       "expiresAt": null,
-      "visibility": "private",
-      "status": "draft",
+      "visibility": "public",
+      "status": "published",
       "tags": [],
       "bodySha256": "ab932117b81718c861a15e8c704d6f55b5b2faf2321129bd7eda0eed5fe2456b"
     },
@@ -927,15 +927,15 @@
       "from": "/projects/ai-hub-house/",
       "inSnapshot": false,
       "inSavedSitemap": false,
-      "to": null,
-      "decision": "exclude-draft"
+      "to": "/projects/ai-hub-house/",
+      "decision": "preserve"
     },
     {
       "from": "/projects/monara/",
       "inSnapshot": false,
       "inSavedSitemap": false,
-      "to": null,
-      "decision": "exclude-draft"
+      "to": "/projects/monara/",
+      "decision": "preserve"
     },
     {
       "from": "/projects/workchoir/",
