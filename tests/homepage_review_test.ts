@@ -1,6 +1,11 @@
 import { loadCollection } from "../src/content/collection.ts";
 import { ensure } from "../src/content/validate.ts";
-import { renderHomepageReview } from "../src/review/homepage.ts";
+import { generate } from "../src/build.ts";
+import { homepageResponse } from "../src/preview.ts";
+import {
+  homepageReviewFiles,
+  renderHomepageReview,
+} from "../src/review/homepage.ts";
 import { homepageInventory } from "../src/review/inventory.ts";
 
 const entries = loadCollection();
@@ -90,5 +95,39 @@ Deno.test("unclassified projects remain visible after products with escaped copy
       html.includes("&lt;Fourth&gt;") && html.includes("A &amp; B") &&
       html.includes("Editorial classification needed"),
     "Fourth project",
+  );
+});
+
+Deno.test("icon button and responsive styles are confined to the private homepage", async () => {
+  const report = await homepageInventory(entries, clock);
+  const { files, manifest } = await generate(clock, entries);
+  const path = "/assets/homepage-review.css";
+  const styles = Deno.readFileSync(path.slice(1));
+  const review = homepageReviewFiles(files, report, entries, styles);
+  const get = (route: string) =>
+    homepageResponse(review, new Request("http://127.0.0.1:8002" + route));
+  const html = await get("/").text();
+  const css = get(path);
+  ensure(
+    html.includes(`href="${path}"`) &&
+      css.headers.get("content-type")?.startsWith("text/css") &&
+      await css.text() === new TextDecoder().decode(styles),
+    "Preview stylesheet",
+  );
+  ensure(
+    !files.has(path) && !manifest.artifacts.includes(path) &&
+      !new TextDecoder().decode(files.get("/index.html")).includes(path),
+    "Public build excludes review styles",
+  );
+  const script = '<script src="/assets/theme.js"></script>';
+  const button = html.match(/<button id="theme"[^>]*>[\s\S]*?<\/button>/)?.[0];
+  ensure(
+    html.includes(script) &&
+      html.indexOf(script) < html.indexOf("/assets/site.css") &&
+      button?.includes('type="button" aria-label="Dark mode"') &&
+      button.includes('<svg aria-hidden="true"') &&
+      button.includes('class="sun"') &&
+      button.includes('class="moon"') && !button.replace(/<[^>]+>/g, "").trim(),
+    "Early preference and native icon-only toggle",
   );
 });

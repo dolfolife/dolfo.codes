@@ -10,10 +10,11 @@ deno task homepage:preview 2026-12-23
 ```
 
 Open `http://127.0.0.1:8002/` directly. Stop with Ctrl+C and restart to change
-the review instant. The preview replaces only the homepage in an in-memory copy
-of the public site. Article and About links open the existing local pages.
-Project actions lead to external sites. Keep the preview private and do not
-forward its port. Responses disable caching and indexing.
+the review instant. The preview replaces the homepage and adds
+`/assets/homepage-review.css` in an in-memory copy of the public site. Article
+and About links open the existing local pages. Project actions lead to external
+sites. Keep the preview private and do not forward its port. Responses disable
+caching and indexing.
 
 The proposed introduction is “I’m Dolfo, a software engineering manager. I write
 about leading teams, delivering software and building with AI.”
@@ -25,6 +26,30 @@ message. Older articles stay out of the selection.
 
 Owner approval is pending. The preview leaves publication metadata, public
 output, feeds and search unchanged. It cannot establish live visibility.
+
+## Senior Web Designer review
+
+Use the December 23 baseline at 320, 768 and 1440 CSS pixels in both themes.
+Record the browser, viewport, theme, review instant and any issues for the
+owner. Design approval is pending.
+
+- Check that the private notice and clock are readable but the introduction
+  leads visually. Follow the headings through Codes, writing and About. Check
+  that summaries stay easy to scan and each status sits with its project.
+- At 320 pixels, expect one column. At 768 and 1440 pixels with default text
+  size, expect WorkChoir first and the two products side by side below it.
+  Increase text size to 200% and check for wrapping without clipping, overlap or
+  horizontal scrolling. Check the longer article title and draft labels.
+- Tab to the icon and look for a clear focus outline. Verify the accessible name
+  stays “Dark mode”. Enter and Space should each toggle once and retain focus.
+  The icon shows the current theme, with a sun for light (unpressed) and a moon
+  for dark (pressed). Check link focus in both themes.
+- With no saved choice, change the system theme while the page is open. After
+  choosing a theme, reload and follow About. Its text control should read “Dark
+  mode On” in dark mode and “Dark mode Off” in light mode. Change it there and
+  reopen the proposal to verify the shared preference.
+- With storage blocked, check that a choice lasts for the current page and that
+  a reload follows the system again.
 
 ## Content manager handoff
 
