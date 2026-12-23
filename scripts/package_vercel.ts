@@ -4,6 +4,7 @@ import inventory from "../docs/migration-map.json" with { type: "json" };
 import {
   aliases,
   contentType,
+  fonts,
   responseHeaders,
 } from "../src/content/routes.ts";
 import { ensure } from "../src/content/validate.ts";
@@ -45,6 +46,7 @@ const publicPaths = new Set([
   "/assets/reading.js",
   "/assets/search.js",
   "/assets/theme.js",
+  ...fonts,
 ]);
 
 function checkPublic(path: string, bytes: Uint8Array) {

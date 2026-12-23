@@ -168,7 +168,13 @@ export function resource(
         : ""
     }
  ${contents(headings)}
- ${html ? `<section class="prose">${html}</section>` : ""}
+ ${
+      html
+        ? `<section class="prose${
+          e.type === "article" ? " serif" : ""
+        }">${html}</section>`
+        : ""
+    }
  ${limitations(e)}
  ${e.route === "/about/" ? aboutSections(e, entries) : ""}
  ${

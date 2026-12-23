@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from check_generated import Page, valid_project_links, valid_resource_body, valid_lifecycle
-from check_generated import check_site, ORIGIN, ARTIFACTS, DISCOVERY, CATALOGS, structured
+from check_generated import check_site, ORIGIN, ARTIFACTS, FONTS, DISCOVERY, CATALOGS, structured
 
 
 class GeneratedSiteTests(unittest.TestCase):
@@ -19,8 +19,8 @@ class GeneratedSiteTests(unittest.TestCase):
                          "utilities": ["/search/"],
                          "artifacts": ARTIFACTS + ["/404.html", "/sitemap.xml", "/index.xml", "/posts/index.xml", "/tags/index.xml", "/categories/index.xml"],
                          "assets": ["/image.svg"]}
-        (self.root / "assets").mkdir()
-        for asset in ("assets/theme.js", "assets/site.css", "assets/reading.js", "assets/search.js"):
+        (self.root / "assets/fonts").mkdir(parents=True)
+        for asset in ("assets/theme.js", "assets/site.css", "assets/reading.js", "assets/search.js", *(f[1:] for f in FONTS)):
             (self.root / asset).write_bytes((Path(__file__).parent.parent / asset).read_bytes())
         entry = self.manifest["resources"][0]
         self.catalog = self.root / "knowledge/index.json"

@@ -4,7 +4,8 @@ import { ensure } from "../src/content/validate.ts";
 const budgets = {
   html: 220000,
   largestPage: 40000,
-  css: 6500,
+  css: 14000,
+  fonts: 160000,
   javascript: 8000,
   search: 150000,
   media: 770000,
@@ -17,6 +18,7 @@ export function measure(files: ReadonlyMap<string, Uint8Array>) {
     html: 0,
     largestPage: 0,
     css: 0,
+    fonts: 0,
     javascript: 0,
     search: 0,
     media: 0,
@@ -31,9 +33,10 @@ export function measure(files: ReadonlyMap<string, Uint8Array>) {
       sizes.largestPage = Math.max(sizes.largestPage, size);
     } else if (path.endsWith(".css")) sizes.css += size;
     else if (path.endsWith(".js")) sizes.javascript += size;
+    else if (/\.woff2?$/.test(path)) sizes.fonts += size;
     else if (path === "/index.json") sizes.search = size;
     else if (
-      /\.(png|jpe?g|svg|ico|webp|gif|avif|mp4|webm|woff2?)$/i.test(path)
+      /\.(png|jpe?g|svg|ico|webp|gif|avif|mp4|webm)$/i.test(path)
     ) {
       sizes.media += size;
       sizes.largestMedia = Math.max(sizes.largestMedia, size);

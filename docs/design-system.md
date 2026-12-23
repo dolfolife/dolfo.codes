@@ -44,11 +44,24 @@ reachable from the archive and Search.
 
 ## Shared layout and design tokens
 
-The site keeps its light tokens in
-`assets/site.css`. The proposed v0.3.0 extension adds dark values for the
-owner's two-theme requirement and error colors for both themes (AC6).
-These additions await owner review. Keep token revisions versioned and record
-the reason, affected criteria and measurements for any exceptions.
+`assets/site.css` holds the colors, type and spacing for both themes. The
+[redesign spec](https://github.com/dolfolife/dolfo.codes/issues/66) is the
+source for their values.
+
+### Type
+
+- **Familjen Grotesk** is used everywhere. **Literata** is used for
+  paragraphs and lists inside articles, which carry the `serif` class.
+  Browsers download Literata only on those pages.
+- Both are variable fonts with real italics, hosted in `assets/fonts/` beside
+  their SIL Open Font License files. `fonts` in `src/content/routes.ts` lists
+  the files for the build, the preview and the packaged release.
+- The files cover Latin text. Arrows, check marks and emoji use the
+  visitor's system fonts, and text shows in a system font until the files
+  load.
+- Body text is 18px with line height 1.6, or 1.7 in Literata. Headings are
+  semibold with tight spacing. The homepage headline scales from 44px to
+  108px and the contact heading from 40px to 80px.
 
 ### Header and appearance (AC3–AC6, AC9)
 
@@ -64,43 +77,36 @@ On and Off mirror its pressed state. The state has reserved width and the
 button stays invisible until interactive. With scripts unavailable, system
 colors still apply and the hidden button is absent from keyboard order.
 Light is the fallback. Native controls follow the effective palette.
-The existing v0.3.0 color values and target sizes are unchanged.
 
 ### Color and contrast (AC6)
 
-Each ratio pair gives contrast against canvas first and surface second.
-`tests/design_test.ts` linearizes sRGB channels, computes relative luminance
-and compares unrounded ratios. Every text role including syntax and focus
-colors must reach 4.5:1, including on large text. Borders require 3:1.
+Each ratio pair gives contrast against the background first and the panel
+second. `tests/design_test.ts` holds the values and computes the ratios.
+Text, secondary text and accent must reach 4.5:1 on both. Borders of
+controls must reach 3:1, so they use the secondary text color. Dividers are
+decorative and exempt.
 
-| Role | Light | Ratios | Dark | Ratios |
-| --- | --- | --- | --- | --- |
-| Canvas | #FFFFFF | — | #101721 | — |
-| Surface | #F3F4F6 | — | #1E293B | — |
-| Text | #17202A | 16.45 / 14.95 | #F3F4F6 | 16.36 / 13.29 |
-| Muted | #374151 | 10.31 / 9.37 | #CBD5E1 | 12.12 / 9.85 |
-| Link | #174EA6 | 7.85 / 7.13 | #93C5FD | 9.98 / 8.11 |
-| Focus | #7C2D12 | 9.37 / 8.51 | #FDBA74 | 10.67 / 8.67 |
-| Border | #6B7280 | 4.83 / 4.39 | #94A3B8 | 7.02 / 5.71 |
-| Error | #991B1B | 8.31 / 7.55 | #FCA5A5 | 9.48 / 7.71 |
+| Role | Token | Light | Ratios | Dark | Ratios |
+| --- | --- | --- | --- | --- | --- |
+| Background | `--canvas` | #ffffff | — | #0d1d17 | — |
+| Panel and code background | `--surface` | #eaf3ee | — | #152a22 | — |
+| Text | `--text` | #10291f | 15.45 / 13.65 | #e6f1eb | 15.05 / 13.09 |
+| Secondary text, control borders | `--muted` | #4a6157 | 6.69 / 5.91 | #a3b9af | 8.39 / 7.29 |
+| Accent, focus outline | `--accent` | #0a6b4a | 6.53 / 5.77 | #7bdcb0 | 10.54 / 9.16 |
+| Dividers | `--line` | #cbdad2 | — | #2c4439 | — |
 
-- Underline links. Thicken the line on hover and current locations. Double
-  it on active links. Use a 3px focus outline with a 3px gap.
-- Buttons use canvas lettering over link, focus on hover and text on press.
-  The canvas ratios above also apply in reverse. Disabled controls use
-  muted lettering, surface fill and a dashed boundary. Invalid fields and
-  alerts use the error role and a thicker border. Keep errors in words.
-  Existing search and copy status messages retain normal text.
-- Code uses surface with link for keywords, focus for strings and muted for
-  comments. The handoff uses a surface background and link strokes,
-  canvas labels on solid link fills and link lettering on surface.
+- Links use the text color with a thin underline. Hover changes them to the
+  accent and thickens the line. The current page has a thicker line, and a
+  pressed link has a double one. The focus outline is 3px with a 3px gap.
+- **Read Dolfo Writes** is the only filled button. Other buttons have a
+  border and accent lettering, and fill with the accent while pressed.
+- Code uses the panel background in the system monospace font, without
+  syntax colors.
 
 ### Layout and interaction (AC5, AC9)
 
-Use system UI with a sans-serif fallback, 1rem body text, 1.6 line height
-and 1.2 for headings. The content frame caps at 72rem with 1rem gutters,
-increasing to 2.5rem at 48rem. Reading pages center a 65ch column. Home uses the frame for the hero and
-example with 65ch prose.
+Pages are up to 1440px wide, with side margins that grow from 1.25rem to
+5rem. Text sits in a column 42rem (672px) wide.
 Entry metadata stacks above titles and search fields stack below 48rem.
 The spacing scale runs from xs through xl at 0.25, 0.5, 1, 1.5 and 2.5rem.
 Long words wrap. Wide tables and preformatted code scroll locally.
@@ -169,6 +175,8 @@ with clipboard permission denied, reduced motion and both system palettes.
 
 ### Local review on 2026-12-23
 
+This review and the header review below predate the new fonts and colors.
+
 Headless Chromium 160 rendered generated Writing, Team Modes, Introducing
 WorkChoir and Search HTML with the stylesheet inlined and external loads
 blocked. The probe exposed the hidden search form directly and added a
@@ -210,28 +218,26 @@ This checks frame state and sampled geometry. Actual screen-reader speech,
 native text and 400% browser zoom, cold-load paint timing, layout shift
 metrics and other browsers remain unverified.
 
-The generator ships the CSS source directly. Compact rules preserve the
-6,500-byte ceiling. The file opts out of automatic reformatting to retain
+The generator ships the CSS source directly. The file opts out of automatic reformatting to retain
 that spacing. Review CSS changes with the palette, reflow and payload checks.
 
 ## Static payload budgets
 
-The [reproduction build](engineering.md#reproducing-release-checks) at
-2026-12-23T08:30:39Z produced the following uncompressed byte counts.
-Limits allow roughly 25% growth, rounded up for incremental changes.
-Individual limits catch a single large page or asset even when the
-collection stays under budget.
+These are the uncompressed byte counts of a build on 2026-12-23. Individual
+limits catch a single large page or asset even when the collection stays
+under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 36 pages | 179,200 | 220,000 |
-| Largest HTML page | 32,049 | 40,000 |
-| CSS | 6,464 | 6,500 |
-| JavaScript across three files | 7,476 | 8,000 |
+| HTML across 36 pages | 178,659 | 220,000 |
+| Largest HTML page | 32,021 | 40,000 |
+| Stylesheet | 6,468 | 14,000 |
+| Fonts, all four files | 145,652 | 160,000 |
+| JavaScript across three files | 7,477 | 8,000 |
 | Search index at `/index.json` | 118,281 | 150,000 |
-| Media including icons | 609,984 | 770,000 |
+| Media including icons, without fonts | 609,984 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 953,189 | 1,200,000 |
+| Entire public tree | 1,107,102 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

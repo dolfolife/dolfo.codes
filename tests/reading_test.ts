@@ -40,7 +40,7 @@ Deno.test("explicit links precede topic overlap, then newest and stable ID", () 
 Deno.test("reading layout wraps titles and contains wide code and tables", () => {
   const css = Deno.readTextFileSync("assets/site.css").replace(/\s+/g, " ");
   ensure(/body \{[^}]*overflow-wrap: anywhere;/.test(css), "Long words");
-  ensure(/main \{[^}]*max-width: 65ch;/.test(css), "Reading measure");
+  ensure(/main \{[^}]*max-width: 42rem;/.test(css), "Reading measure");
   ensure(
     /pre, table \{[^}]*display: block;[^}]*overflow: auto;/.test(css),
     "Local scrolling",

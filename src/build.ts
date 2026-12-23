@@ -10,7 +10,7 @@ import { hubs, topicIndex, topicPage } from "./render/topics.ts";
 import { archive, home, resource, writing } from "./render/pages.ts";
 import { search } from "./render/search.ts";
 import { searchRecord } from "./render/search_index.ts";
-import { generatedRoutes, inLab } from "./content/routes.ts";
+import { fonts, generatedRoutes, inLab } from "./content/routes.ts";
 import { connections } from "./render/reading.ts";
 import { createLayout } from "./render/layout.ts";
 import { projects } from "./render/projects.ts";
@@ -102,6 +102,7 @@ async function render(
     "/assets/reading.js",
     "/assets/search.js",
     "/assets/theme.js",
+    ...fonts,
   ];
   for (const path of presentation) {
     ensure(Deno.lstatSync(path.slice(1)).isFile, "Invalid presentation asset");

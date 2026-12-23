@@ -16,7 +16,10 @@ EMAIL = "mailto:me@dolfo.codes"
 
 CATALOGS = ["/knowledge/index.json", "/knowledge/topics.json", "/knowledge/projects.json"]
 DISCOVERY = [*CATALOGS, "/llms.txt"]
-ARTIFACTS = ["/assets/theme.js", "/assets/reading.js", "/assets/search.js", "/assets/site.css", "/index.json", *DISCOVERY]
+FONTS = ["/assets/fonts/" + name for name in (
+    "familjen-italic.woff2", "familjen-license.txt", "familjen.woff2",
+    "literata-italic.woff2", "literata-license.txt", "literata.woff2")]
+ARTIFACTS = ["/assets/theme.js", "/assets/reading.js", "/assets/search.js", "/assets/site.css", *FONTS, "/index.json", *DISCOVERY]
 DATA = Path(__file__).parent.parent / "data"
 AUTHORS = json.loads((DATA / "authors.json").read_text())
 TOPICS = json.loads((DATA / "topics.json").read_text())
@@ -464,7 +467,7 @@ def check_site(root, manifest):
     primary = ["/", "/posts/"]
     secondary = [r for r in ("/projects/", "/lab/", "/topics/", "/about/", "/search/")
                if r in expected]
-    for path in ("assets/theme.js", "assets/reading.js", "assets/search.js", "assets/site.css"):
+    for path in ("assets/theme.js", "assets/reading.js", "assets/search.js", "assets/site.css", *(f[1:] for f in FONTS)):
         file = root / path
         if not file.is_file() or file.read_bytes() != (Path(__file__).parent.parent / path).read_bytes():
             yield f"unexpected or missing asset {path}"
