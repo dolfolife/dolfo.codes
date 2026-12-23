@@ -1,8 +1,11 @@
+import { evidenceReview } from "../src/review/evidence.ts";
+import { fixture } from "./fixtures/assistance.ts";
 import { loadCollection } from "../src/content/collection.ts";
 import { ensure } from "../src/content/validate.ts";
 import { generate } from "../src/build.ts";
 import { homepageResponse } from "../src/preview.ts";
 import {
+  homepageApproval,
   homepageReviewFiles,
   renderHomepageReview,
 } from "../src/review/homepage.ts";
@@ -129,5 +132,54 @@ Deno.test("icon button and responsive styles are confined to the private homepag
       button.includes('class="sun"') &&
       button.includes('class="moon"') && !button.replace(/<[^>]+>/g, "").trim(),
     "Early preference and native icon-only toggle",
+  );
+});
+
+Deno.test("brief requires all six owner decisions for the reviewed inventory", async () => {
+  const report = await homepageInventory(entries, clock);
+  const day = "2026-12-23";
+  const data = fixture("article-verified");
+  const pending = evidenceReview(data);
+  const reviewed = evidenceReview(data, {
+    destination: "Fixture homepage",
+    expectedBehavior: "Open panel",
+    observedResult: "No change",
+    developerAuthorizedOn: day,
+    feasibility: "feasible",
+    findings: "Verified fixture fix",
+    ownerDecision: "repair",
+    reviewedOn: day,
+  });
+  const owner = {
+    leadershipOn: day,
+    orderedProjectsOn: day,
+    writingOn: day,
+    writingReviewInstant: report.reviewedAt,
+    visualDesignOn: day,
+    visibilityExplanation: "Fixture excluded drafts",
+    visibilityEvidence: "Fixture comparison",
+    visibilityReviewedOn: day,
+  };
+  ensure(
+    homepageApproval(report, pending, owner).status === "pending",
+    "Missing evidence review",
+  );
+  for (const field of Object.keys(owner)) {
+    ensure(
+      homepageApproval(report, reviewed, { ...owner, [field]: " " }).status ===
+        "pending",
+      field,
+    );
+  }
+  ensure(
+    homepageApproval(report, reviewed, {
+      ...owner,
+      writingReviewInstant: "2026-12-22T00:00:00.000Z",
+    }).status === "pending",
+    "Stale writing",
+  );
+  ensure(
+    homepageApproval(report, reviewed, owner).status === "approved",
+    "Complete review",
   );
 });
