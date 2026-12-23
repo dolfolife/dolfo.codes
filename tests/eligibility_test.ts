@@ -1,3 +1,5 @@
+import { generate } from "../src/build.ts";
+import { checkIsolation } from "../scripts/check_journey.ts";
 import edits from "../docs/migration-edits.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { loadCollection } from "../src/content/collection.ts";
@@ -195,4 +197,33 @@ Deno.test("preview keeps evidence selection separate from local records", async 
       preview.published.records[0] === example,
     "Preview contaminated public evidence inputs",
   );
+});
+
+Deno.test("draft and review markers stay out of artifacts and manifest", async () => {
+  const { files, manifest } = await generate(clock, [
+    ...loadCollection(),
+    fixture,
+  ]);
+  const encode = new TextEncoder();
+  files.set("/manifest.json", encode.encode(JSON.stringify(manifest)));
+  checkIsolation(files);
+  for (
+    const [path, marker] of [
+      ["/manifest.json", "ai-retrospective"],
+      ["/index.json", "PRIVATE_FIXTURE_BODY"],
+      ["/knowledge/index.json", "approvalRef"],
+      ["/journey-review/A/index.html", ""],
+      ["/index.html", "Test scope &lt;only&gt;"],
+    ]
+  ) {
+    const copy = new Map(files);
+    copy.set(path, encode.encode(marker));
+    try {
+      checkIsolation(copy);
+    } catch (error) {
+      if (String(error).includes("material in " + path)) continue;
+      throw error;
+    }
+    throw Error("Accepted private marker in " + path);
+  }
 });

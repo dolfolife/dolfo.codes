@@ -18,6 +18,7 @@ second=$(deno task build "$clock")
 test "$first" != "$second"
 deno task release:check "$clock" "$first" "$second"
 diff -r "$first" "$second"
+deno task journey:check "$first"
 deno task performance:check "$first"
 deno run --no-remote --no-npm --no-prompt --allow-read="$first/www/knowledge" scripts/check_knowledge.ts "$first"
 deno run --no-remote --no-npm --no-prompt --allow-read="$first/www" scripts/smoke_discovery.ts "$first"

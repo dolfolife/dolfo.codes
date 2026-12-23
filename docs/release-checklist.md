@@ -16,3 +16,16 @@
       `www/` belongs in the serving root. Keep the manifest private.
 
 Offline validation leaves deployment approval and external checks open.
+
+## Journey gates
+
+- [ ] Record the [AC1–AC10 evidence and gaps](journey-validation.md).
+      Check owner approval of identity, copy, reuse, exact source revision,
+      destinations and any interpretation before enabling claims.
+- [ ] Verify the expected public A state or empty Writing fallback.
+      Inspect both manifests, guide links, disclosure recovery, theme behavior
+      and all budgets. Exclude fixture text, review roots and comparison B
+      from every public path, search record, feed and catalog.
+- [ ] Record study authorization and adoption separately. Require distinct
+      decisions for AI/privacy, code acceptance, opening a PR and publishing.
+      Preserve the deployment freeze until separately authorized.
