@@ -1,6 +1,18 @@
 import { ensure, instant } from "../src/content/validate.ts";
 import { fingerprint, readTree, verifyRelease } from "./check_release.ts";
 
+export function validateRevision(revision: string, clock: string) {
+  ensure(
+    typeof revision === "string" && /^[0-9a-f]{40}$/.test(revision),
+    "Expected full commit SHA",
+  );
+  ensure(
+    typeof clock === "string" && clock.endsWith("Z"),
+    "Expected UTC clock",
+  );
+  instant(clock);
+}
+
 export async function exportRelease(
   build: string,
   verifiedDigest: string,
@@ -8,9 +20,7 @@ export async function exportRelease(
   clock: string,
   stagingParent = ".build",
 ) {
-  ensure(/^[0-9a-f]{40}$/.test(revision), "Expected full commit SHA");
-  ensure(clock.endsWith("Z"), "Expected UTC clock");
-  instant(clock);
+  validateRevision(revision, clock);
   ensure(Deno.lstatSync(stagingParent).isDirectory, "Invalid staging parent");
   // Copy from the same snapshot we hash, even if the build changes later.
   const snapshot = readTree(build);

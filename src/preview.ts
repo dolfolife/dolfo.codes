@@ -1,26 +1,12 @@
 import { draftPreview, generate } from "./build.ts";
-import { aliases } from "./content/routes.ts";
+import {
+  aliases,
+  contentType,
+  responseHeaders as headers,
+} from "./content/routes.ts";
 
-const types: Record<string, string> = {
-  mmd: "text/plain; charset=utf-8",
-  md: "text/markdown; charset=utf-8",
-  css: "text/css; charset=utf-8",
-  js: "text/javascript; charset=utf-8",
-  html: "text/html; charset=utf-8",
-  txt: "text/plain; charset=utf-8",
-  json: "application/json",
-  webmanifest: "application/manifest+json",
-  svg: "image/svg+xml",
-  png: "image/png",
-  jpg: "image/jpeg",
-  ico: "image/x-icon",
-};
 export function preview(files: Map<string, Uint8Array>, request: Request) {
   const { pathname: path, search } = new URL(request.url);
-  const headers = {
-    "Cache-Control": "no-store",
-    "X-Content-Type-Options": "nosniff",
-  };
   const target = aliases.get(path.endsWith("/") ? path : path + "/");
   if (target && files.has(target + "index.html")) {
     return new Response(null, {
@@ -45,12 +31,7 @@ export function preview(files: Map<string, Uint8Array>, request: Request) {
   return new Response(bytes.slice(), {
     headers: {
       ...headers,
-      "Content-Type": file === "/sitemap.xml"
-        ? "application/xml; charset=utf-8"
-        : file.endsWith("/index.xml")
-        ? "application/rss+xml; charset=utf-8"
-        : types[file.split(".").pop()!] ??
-          "application/octet-stream",
+      "Content-Type": contentType(file),
     },
   });
 }
