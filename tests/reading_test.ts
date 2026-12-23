@@ -36,3 +36,19 @@ Deno.test("explicit links precede topic overlap, then newest and stable ID", () 
   }
   ensure(reserved, "archive collision");
 });
+
+Deno.test("reading layout wraps titles and contains wide code and tables", () => {
+  const css = Deno.readTextFileSync("assets/site.css").replace(/\s+/g, " ");
+  ensure(/body \{[^}]*overflow-wrap: anywhere;/.test(css), "Long words");
+  ensure(/main \{[^}]*max-width: 65ch;/.test(css), "Reading measure");
+  ensure(
+    /pre, table \{[^}]*display: block;[^}]*overflow: auto;/.test(css),
+    "Local scrolling",
+  );
+  const [narrow, wide] = css.split(/@media \(min-width:\s*48rem\)/);
+  ensure(
+    !narrow.includes("grid-template-columns") &&
+      wide?.includes("grid-template-columns:"),
+    "Stack entries below 48rem",
+  );
+});
