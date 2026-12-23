@@ -1,4 +1,8 @@
-import type { PublicEvidence, ResolvedArticle } from "../content/types.ts";
+import type {
+  EvidenceClaim,
+  PublicEvidence,
+  ResolvedArticle,
+} from "../content/types.ts";
 import { escape } from "./html.ts";
 import { date } from "./topics.ts";
 
@@ -8,30 +12,40 @@ function source(evidence: PublicEvidence, id: string) {
   return evidence.sources.find((s) => s.id === id)!;
 }
 
+function citedClaim(
+  evidence: PublicEvidence,
+  claim: EvidenceClaim,
+  intro = false,
+) {
+  const citations = claim.sourceIds.map((id) => {
+    const s = source(evidence, id);
+    const locator = claim.supportLocator;
+    const heading = locator.startsWith("#");
+    return `<a href="${escape(s.url + (heading ? locator : ""))}">${
+      escape(s.title)
+    }</a> · Observed ${date(s.observedAt)} · ${
+      heading ? escape(locator) : "“" + escape(locator) + "”"
+    }`;
+  });
+  return `<div id="claim-${
+    escape(claim.id)
+  }" tabindex="-1" role="group" aria-labelledby="text-${
+    escape(claim.id)
+  }"><p id="text-${escape(claim.id)}"${intro ? ' class="lead"' : ""}>${
+    escape(claim.text)
+  }</p>
+    ${
+    claim.attribution === "author-assertion"
+      ? "Author’s account"
+      : "Editorial interpretation"
+  } · ${citations.join(" · ")}</div>`;
+}
+
 function ApproachIntro(evidence: PublicEvidence, example?: ResolvedArticle) {
   const { profile } = evidence;
-  const claims = profile?.approachClaims.map((claim) => {
-    const citations = claim.sourceIds.map((id) => {
-      const s = source(evidence, id);
-      const locator = claim.supportLocator;
-      const heading = locator.startsWith("#");
-      return `<a href="${escape(s.url + (heading ? locator : ""))}">${
-        escape(s.title)
-      }</a> ${
-        heading
-          ? escape(locator.slice(1).replaceAll("-", " "))
-          : "“" + escape(locator) + "”"
-      }`;
-    });
-    return `<div id="claim-${escape(claim.id)}" tabindex="-1"><p class="lead">${
-      escape(claim.text)
-    }</p>
-    ${
-      claim.attribution === "author-assertion"
-        ? "Author’s account"
-        : "Editorial interpretation"
-    } · ${citations.join(" · ")}</div>`;
-  }).join("") ?? "";
+  const claims =
+    profile?.approachClaims.map((claim) => citedClaim(evidence, claim, true))
+      .join("") ?? "";
   // This illustration describes one specific incident, never a generic workflow.
   const handoff = example?.verification === "article-verified" &&
     example.id === "docker-sandboxes" &&
@@ -101,7 +115,53 @@ function EvidenceCard(article: ResolvedArticle, s: Source) {
       ? `<a href="${escape(s.url)}">Find this title in the posts index</a>`
       : ""
   }
+  <div><a href="#decision">View decision record ↓</a></div>
   </div>${SourceNote(article, s)}</section>`;
+}
+
+function DecisionSummary(evidence: PublicEvidence, article: ResolvedArticle) {
+  const {
+    situation,
+    decision,
+    alternatives,
+    benefit,
+    cost,
+    outcome,
+    canonicalUrl,
+  } = article;
+  function row(label: string, claims: EvidenceClaim[], missing = "Unknown") {
+    return `<div><dt><strong>${label}</strong></dt><dd>${
+      claims.map((claim) => citedClaim(evidence, claim)).join("") || missing
+    }</dd></div>`;
+  }
+  return `<section>
+  <h2 id="decision" tabindex="-1">Decision record</h2>
+  <dl class="decision">
+  ${row("Situation", situation ? [situation] : [])}
+  ${row("Choice", decision ? [decision] : [])}
+  ${row("Alternatives", alternatives)}
+  ${row("Benefit", benefit ? [benefit] : [])}
+  ${row("Cost", cost ? [cost] : [])}
+  ${
+    row(
+      "Outcome",
+      outcome.claim ? [outcome.claim] : [],
+      outcome.status === "not-reported"
+        ? "Not reported in the original article"
+        : "Unknown",
+    )
+  }
+  </dl>
+  ${
+    canonicalUrl
+      ? `<a href="${escape(canonicalUrl)}">Read the original article · ${
+        escape(article.title)
+      }</a>`
+      : ""
+  }
+  <div class="topics"><a href="#approach">Back to approach</a>
+  <a href="/posts/">Browse writing</a></div>
+  </section>`;
 }
 
 function ProfileSummary({ profile }: PublicEvidence) {
@@ -126,6 +186,7 @@ export function approach(evidence: PublicEvidence) {
     used,
     html: `<div class="journey">${ApproachIntro(evidence, example)}
     ${example ? EvidenceCard(example, source(evidence, example.sourceId)) : ""}
+    ${example ? DecisionSummary(evidence, example) : ""}
     ${links ? `<h2>Related writing</h2><ul>${links}</ul>` : ""}
     ${ProfileSummary(evidence)}</div>`,
   };
