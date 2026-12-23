@@ -15,6 +15,7 @@
     "journey:check": "deno run --no-remote --no-npm --no-prompt --allow-read=.build scripts/check_journey.ts",
     "journey:review": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc --allow-read=content,static,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js,.build --allow-write=.build scripts/review_journey.ts",
     "release:package": "deno run --no-remote --no-npm --no-prompt --allow-read=.build --allow-write=.build scripts/package_vercel.ts",
+    "deployment:verify": "deno run --no-remote --no-npm --no-prompt --allow-read=.build/candidate --allow-net=dolfo.codes:443,*.vercel.app:443 scripts/verify_deployment.ts",
     "release:export": "sh scripts/validate-site.sh --export",
     "validate": "sh scripts/validate-site.sh",
     "build": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts && deno run --no-remote --no-npm --no-prompt --allow-run=pandoc --allow-read=content,static,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js,.build --allow-write=.build src/build.ts",
