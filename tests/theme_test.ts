@@ -7,7 +7,12 @@ const run = new Function(
   Deno.readTextFileSync("assets/theme.js"),
 );
 
-function load(saved: string | null, matches: boolean, denyWrite = false) {
+function load(
+  saved: string | null,
+  matches: boolean,
+  denyWrite = false,
+  icon = false,
+) {
   const dataset: { theme?: string } = {};
   const document = Object.assign(new EventTarget(), {
     documentElement: { dataset },
@@ -16,7 +21,8 @@ function load(saved: string | null, matches: boolean, denyWrite = false) {
   const state = { textContent: "Off" };
   let pressed = "";
   const button = Object.assign(new EventTarget(), {
-    querySelector: (selector: string) => selector === "span" ? state : null,
+    querySelector: (selector: string) =>
+      !icon && selector === "span" ? state : null,
     setAttribute(name: string, value: string) {
       ensure(name === "aria-pressed", "toggle state");
       pressed = value;
@@ -45,7 +51,8 @@ function load(saved: string | null, matches: boolean, denyWrite = false) {
     saved: () => saved,
     check(dark: boolean) {
       ensure(
-        pressed === String(dark) && state.textContent === (dark ? "On" : "Off"),
+        pressed === String(dark) &&
+          (icon || state.textContent === (dark ? "On" : "Off")),
         "announced and visible state",
       );
       ensure(
@@ -107,4 +114,20 @@ Deno.test("explicit dark colors stay identical to the contrast-tested system pal
   const declarations = (rule: string) =>
     rule.match(/{([^{}]+)}/)![1].replace(/\s/g, "");
   ensure(declarations(system) === declarations(explicit), "dark palette drift");
+});
+
+Deno.test("icon toggle follows system and retains overrides with or without storage", () => {
+  for (const blocked of [true, false]) {
+    const page = load(blocked ? null : "", false, blocked, true);
+    page.check(false);
+    page.change();
+    page.check(true);
+    page.click();
+    page.check(false);
+    page.change();
+    page.change();
+    page.check(false);
+    ensure(page.saved() === (blocked ? null : "light"), "saved choice");
+    if (!blocked) load(page.saved(), true, false, true).check(false);
+  }
 });

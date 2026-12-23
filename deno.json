@@ -5,8 +5,10 @@
   "lock": false,
   "nodeModulesDir": "none",
   "tasks": {
+    "homepage:preview": "deno run --no-remote --no-npm --no-prompt --allow-read=content,static,assets/site.css,assets/homepage-review.css,assets/reading.js,assets/search.js,assets/theme.js --allow-run=pandoc --allow-net=127.0.0.1:8002 scripts/review_homepage.ts --preview",
+    "homepage:review": "deno run --no-remote --no-npm --no-prompt --allow-read=content,static --allow-run=pandoc scripts/review_homepage.ts",
     "search:measure": "deno run --no-remote --no-npm --no-prompt --allow-read=content,static,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js --allow-run=pandoc scripts/measure_search.ts",
-    "content:test": "deno test --no-remote --no-npm --no-prompt --allow-read=content,static,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js,tests/fixtures,.build/export-tests --allow-write=.build/export-tests --allow-run=pandoc,python3 tests",
+    "content:test": "deno test --no-remote --no-npm --no-prompt --allow-read=content,static,assets/site.css,assets/homepage-review.css,assets/reading.js,assets/search.js,assets/theme.js,tests/fixtures,.build/export-tests --allow-write=.build/export-tests --allow-run=pandoc,python3 tests",
     "inventory": "deno run --no-remote --no-npm --no-prompt --allow-read=content,static,docs/migration-baseline.json --allow-write=docs/migration-map.json scripts/inventory.ts",
     "inventory:test": "deno test --no-remote --no-npm --no-prompt --allow-read=content,static,docs/migration-baseline.json,docs/migration-map.json,.github/workflows scripts/inventory_test.ts",
     "inventory:check": "deno check --no-remote --no-npm scripts/inventory_test.ts && deno lint scripts/inventory.ts scripts/inventory_test.ts && deno task inventory:test",

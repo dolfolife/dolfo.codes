@@ -1,0 +1,100 @@
+main {
+  max-width: 62rem;
+  margin-block: var(--lg) 5rem;
+}
+
+.review-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md);
+  padding-block-end: var(--md);
+  border-bottom: 1px solid var(--border);
+  color: var(--focus);
+}
+
+.review-bar p,
+.projects p,
+.writing p,
+h4 {
+  margin: 0;
+}
+
+#theme {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+#theme[aria-pressed="true"] .sun,
+#theme[aria-pressed="false"] .moon {
+  display: none;
+}
+
+h1,
+section {
+  margin-top: clamp(3rem, 7vw, 5rem);
+}
+
+h1 {
+  max-width: 20ch;
+}
+
+.lead {
+  color: var(--muted);
+  max-width: 46ch;
+  line-height: 1.45;
+}
+
+h2 {
+  font-size: clamp(1.65rem, 4vw, 2.25rem);
+  letter-spacing: -.025em;
+  margin: 0 0 var(--md);
+}
+
+h3 {
+  color: var(--muted);
+  font-size: 1rem;
+  margin: var(--xl) 0 var(--md);
+  padding-bottom: var(--sm);
+  border-bottom: 1px solid var(--border);
+}
+
+.projects,
+.writing {
+  display: grid;
+  padding: 0;
+  list-style: none;
+  gap: var(--xl);
+}
+
+.projects {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+li {
+  display: grid;
+  align-content: start;
+  gap: var(--sm);
+}
+
+h4,
+.writing a {
+  font-size: 1.3rem;
+  line-height: 1.35;
+  font-weight: 680;
+}
+
+section p,
+.writing {
+  max-width: 65ch;
+}
+
+.writing {
+  margin-top: var(--lg);
+  gap: var(--lg);
+}
+
+.writing time {
+  font-variant-numeric: tabular-nums;
+}
