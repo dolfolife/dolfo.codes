@@ -30,12 +30,6 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
       "/",
       "/agents/",
       "/posts/",
-      "/posts/archive/",
-      "/topics/",
-      "/lab/",
-      ...new Set(
-        resources.flatMap((e) => e.topics.map((t) => `/topics/${t}/`)),
-      ),
       "/search/",
       ...manifest.resources.map((a) => a.route),
     ]
@@ -166,7 +160,6 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
       '<a href="https://github.com/dolfolife">GitHub</a>',
       '<a href="https://www.linkedin.com/in/dolfolife">LinkedIn</a>',
       '<a href="/about/">Dolfo About</a>',
-      'href="/lab/">Explore the Lab',
     ]
   ) ensure(homepage.includes(markup), "Homepage " + markup);
   const docker = expected.find((e) => e.id === "docker-sandboxes")!;
@@ -225,13 +218,12 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
       !/markdownUrl|knowledge\/content\//.test(JSON.stringify(catalogs)),
     "catalog disclosure",
   );
-  const lab = await get("/lab/").text();
   const hasProjects = resources.some((e) => e.type === "project");
   const about = await get("/about/").text();
   ensure(
-    lab.includes(docker.route) && !lab.includes('class="prose"') &&
+    !homepage.includes("From the Lab") &&
       manifest.resources.filter((e) => e.title === docker.title).length === 1,
-    "Docker must use its article URL",
+    "One Docker article and no empty Lab",
   );
   ensure(
     about.includes('aria-label="Dolfo About" aria-current="page"') &&
@@ -321,11 +313,6 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
       source.includes('datetime="2026-12-18"'),
     "Local decision locators and publication date",
   );
-  const archive = await get("/posts/archive/").text();
-  const links = [...archive.matchAll(/href="(\/posts\/[a-z0-9-]+\/)"/g)].map(
-    (m) => m[1],
-  ).filter((h) => h !== "/posts/archive/");
-  ensure(links.join() === expected.map((e) => e.route).join(), "Archive order");
   const search = await get("/search/").text();
   ensure(
     search.includes(

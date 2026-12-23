@@ -5,7 +5,7 @@ import { projectDetails } from "./projects.ts";
 import { limitations } from "./lab.ts";
 import { introduction, type Layout, profileLinks } from "./layout.ts";
 import { contents, related } from "./reading.ts";
-import { articles, date, list, topicLinks } from "./topics.ts";
+import { articles, date, list } from "./topics.ts";
 import type { markdown } from "./markdown.ts";
 
 function picks(posts: Entry[], ids: string[]) {
@@ -77,15 +77,6 @@ export function writing(layout: Layout, posts: Entry[]) {
     }${section("No group yet", grouped())}</div>`,
   );
 }
-export function archive(layout: Layout, posts: Entry[]) {
-  return layout(
-    "/posts/archive/",
-    "Writing archive",
-    `<a href="/posts/">Dolfo Writes</a><h1>Writing archive</h1>${
-      list(posts, true)
-    }`,
-  );
-}
 function aboutSections(e: Entry, entries: Entry[]) {
   const projects = entries.filter((item) => item.type === "project");
   const writing = picks(entries.filter((p) => p.type === "article"), [
@@ -143,7 +134,7 @@ export function resource(
         ? `<p><a href="${path}" type="text/markdown">Read Markdown</a></p>`
         : ""
     }
- ${topicLinks(e.topics)}</header>
+</header>
  ${
       cover
         ? `<figure><img src="${escape(cover.image)}" alt="${

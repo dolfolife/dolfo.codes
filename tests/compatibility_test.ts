@@ -5,7 +5,11 @@ import { reconcile } from "../scripts/check_compatibility.ts";
 import { generate } from "../src/build.ts";
 import { loadCollection } from "../src/content/collection.ts";
 import { ensure, instant } from "../src/content/validate.ts";
-import { aliases, origin, tagGroups } from "../src/content/routes.ts";
+import {
+  origin,
+  redirects as redirectsFor,
+  tagGroups,
+} from "../src/content/routes.ts";
 import { preview } from "../src/preview.ts";
 
 const clock = new Date("2026-12-22");
@@ -13,12 +17,12 @@ Deno.test("historical redirects, statuses, headers and withheld routes", async (
   const { files } = await generate(clock);
   const checkRoutes = (
     rows: Parameters<typeof reconcile>[1] = current.routes,
-    redirects: ReadonlyMap<string, string> = aliases,
+    redirects: ReadonlyMap<string, string> = redirectsFor(files),
   ) => reconcile(files, rows, redirects, clock);
   const counts = checkRoutes();
   ensure(
-    counts.alias === 2 && counts["pending-policy"] === 1 &&
-      counts["verify-taxonomy"] === 12,
+    counts.alias === 20 && counts["pending-policy"] === 1 &&
+      counts["verify-taxonomy"] === 6,
     "missing exceptions",
   );
   const get = (path: string) => preview(files, new Request(origin + path));
@@ -26,12 +30,51 @@ Deno.test("historical redirects, statuses, headers and withheld routes", async (
     (await get("/#approach").text()).includes("<h1>I lead software teams"),
     "Old homepage links must still open the homepage",
   );
+  // Every address the redesign spec redirects, and nothing else.
+  const moved = [
+    "/categories/",
+    "/lab/",
+    "/posts/archive/",
+    "/posts/hello-world/",
+    "/posts/page/1/",
+    "/tags/",
+    "/tags/ai/",
+    "/tags/docker/",
+    "/tags/open-source/",
+    "/tags/platform-engineering/",
+    "/tags/software-engineering/",
+    "/tags/workflows/",
+    "/topics/",
+    "/topics/ai/",
+    "/topics/building/",
+    "/topics/delivery/",
+    "/topics/leadership/",
+    "/topics/orchestration/",
+    "/topics/platform/",
+    "/topics/quality/",
+  ];
+  ensure(
+    [...redirectsFor(files).keys()].sort().join() === moved.join(),
+    "Redirects " + [...redirectsFor(files).keys()].sort().join(),
+  );
+  const sitemap = await get("/sitemap.xml").text();
+  for (const [path, bytes] of files) {
+    if (!/\.(html|md|txt)$/.test(path)) continue;
+    const text = new TextDecoder().decode(bytes);
+    for (const from of moved) {
+      ensure(
+        !text.includes(`href="${from}"`) && !text.includes(`${origin + from})`),
+        path + " links to " + from,
+      );
+    }
+  }
+  for (const from of moved) {
+    ensure(!sitemap.includes(`${origin + from}<`), "Sitemap has " + from);
+  }
   for (
     const path of [
-      "/posts/page/1/",
-      "/posts/page/1",
-      "/posts/hello-world/",
-      "/posts/hello-world",
+      ...moved,
+      ...moved.map((path) => path.slice(0, -1)),
       "/posts",
     ]
   ) {
@@ -54,6 +97,20 @@ Deno.test("historical redirects, statuses, headers and withheld routes", async (
       res.status === 404 &&
         (await res.text()).includes("<h1>Page not found</h1>"),
       path,
+    );
+  }
+  for (
+    const [path, items] of [["/", 9], ["/posts/", 9], ["/tags/", 6], [
+      "/categories/",
+      0,
+    ], ["/tags/ai/", 2]] as const
+  ) {
+    const res = get(path + "index.xml");
+    const xml = await res.text();
+    ensure(
+      res.status === 200 && xml.split("<item>").length === items + 1 &&
+        xml.includes(`href="${origin + path}index.xml" rel="self"`),
+      "Feed " + path + " " + (xml.split("<item>").length - 1),
     );
   }
   for (const [path, bytes] of files) {
@@ -91,7 +148,7 @@ Deno.test("historical redirects, statuses, headers and withheld routes", async (
         to: null,
         decision: "unknown",
       }]),
-    () => checkRoutes(current.routes.filter((r) => r.from !== "/tags/")),
+    () => checkRoutes(current.routes.filter((r) => r.from !== "/posts/")),
     () => checkRoutes(current.routes, new Map([[alias, alias]])),
     () =>
       checkRoutes(
@@ -213,7 +270,8 @@ Deno.test("future projects require 404 until each publication and 200 thereafter
       date: (i === 0 ? start : next).toISOString(),
     })),
   ];
-  const check = (date?: Date) => reconcile(files, rows, aliases, date, sources);
+  const check = (date?: Date) =>
+    reconcile(files, rows, undefined, date, sources);
   const expectFailure = (message: string, run = () => check(start)) => {
     try {
       run();

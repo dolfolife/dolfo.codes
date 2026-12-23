@@ -14,7 +14,6 @@ export function discovery(routes: ReadonlySet<string>, available = false) {
     ["/agents/", "For Agents"],
     ...links(available),
     ["/posts/", "Dolfo Writes"],
-    ["/topics/", "Topics"],
     ["/projects/", "Dolfo Codes"],
     ["/lab/", "Lab"],
     ["/about/", "Dolfo About"],

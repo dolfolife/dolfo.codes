@@ -15,7 +15,7 @@ class GeneratedSiteTests(unittest.TestCase):
         route = "/posts/example/"
         self.manifest = {"resources": [{"route": route, "id": "example", "title": "Post", "language": "en", "topics": ["quality"],
                                         "publishedAt": "2026-01-01", "type": "article", "group": "building", "related": [], "author": "dolfo", "projects": []}],
-                         "generated": ["/tags/", "/categories/", "/agents/", "/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/"],
+                         "generated": ["/agents/", "/", "/posts/"],
                          "utilities": ["/search/"],
                          "artifacts": ARTIFACTS + ["/404.html", "/sitemap.xml", "/index.xml", "/posts/index.xml", "/tags/index.xml", "/categories/index.xml"],
                          "assets": ["/image.svg"]}
@@ -34,7 +34,7 @@ class GeneratedSiteTests(unittest.TestCase):
                  resourceIds=["example"])])))
         (self.root / "knowledge/projects.json").write_text('{"version":1,"projects":[]}')
         (self.root / "llms.txt").write_text("".join(f"- [Link]({ORIGIN}{link})\n"
-            for link in ["/agents/", *CATALOGS, "/posts/", "/topics/"]))
+            for link in ["/agents/", *CATALOGS, "/posts/"]))
         urls = [*self.manifest["generated"], "/search/", route]
         self.sitemap = self.root / "sitemap.xml"
         self.sitemap.write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(
@@ -71,7 +71,7 @@ class GeneratedSiteTests(unittest.TestCase):
                 f'<link rel="canonical" href="{ORIGIN}{url}"><link rel="stylesheet" href="/assets/site.css">'
                 f'<a href="#site:main">Skip</a><nav aria-label="Main">{link("/", "Dolfo")}'
                 + link("/posts/", "Writes", ' aria-label="Dolfo Writes"') + f'{THEME_BUTTON}</nav><footer>{footer}</footer>'
-                f'<main id="site:main">{extra}<nav aria-label="Topics"><a href="/topics/quality/">Quality</a></nav>'
+                f'<main id="site:main">{extra}'
                 '<span id="top"></span><p>By Dolfo</p>'
                 '<article><time datetime="2026-01-01"></time><h1>Post</h1><section>Text</section></article>'
                 '<a href="/#top">Home</a><a href="/posts/example/">Post</a>'
@@ -80,10 +80,8 @@ class GeneratedSiteTests(unittest.TestCase):
             if url == "/posts/":
                 link = '<a href="/posts/example/">Post</a>'
                 path.write_text(path.read_text().replace(link, f"<h3>{link}</h3>"))
-            if url in ("/tags/", "/categories/"):
-                path.write_text(path.read_text().replace('<a href="/posts/example/">Post</a>', ''))
-        (self.root / "404.html").write_text((self.root / "tags/index.html").read_text().replace(
-            f'<link rel="canonical" href="{ORIGIN}/tags/">', ''))
+        (self.root / "404.html").write_text((self.root / "agents/index.html").read_text().replace(
+            f'<link rel="canonical" href="{ORIGIN}/agents/">', '').replace(' aria-current="page"', ''))
         self.search = self.root / "search/index.html"
         self.search.write_text(self.search.read_text() + '<script type="module" src="/assets/search.js"></script>')
         self.page = path
@@ -214,14 +212,23 @@ class GeneratedSiteTests(unittest.TestCase):
         self.assertIn("missing link target", self.errors())
         self.assertIn("missing image target", self.errors())
 
+    def test_redirected_pages(self):
+        raw = self.page.read_text()
+        for old in ("/lab/", "/posts/archive/", "/topics/quality/", "/tags/", "/categories/"):
+            self.page.write_text(raw.replace("Text", f'Text <a href="{old}">Old</a>'))
+            self.assertIn(f"missing link target '{old}'", self.errors())
+        self.page.write_text(raw)
+        (self.root / "tags/index.html").write_text(raw)
+        self.assertIn("file set differs from manifest", self.errors())
+
     def test_reading_contract(self):
         self.page.write_text(self.page.read_text().replace("Text",
             '<h2 id="x">First</h2><h2 id="x">Second</h2><script type="module">bad()</script>'))
         errors = self.errors()
         for error in ("duplicate ID", "table of contents", "unexpected script"):
             self.assertIn(error, errors)
-        topic = self.root / "topics/quality/index.html"
-        topic.write_text(topic.read_text().replace('/posts/example/', '/posts/'))
+        writes = self.root / "posts/index.html"
+        writes.write_text(writes.read_text().replace('/posts/example/', '/posts/'))
         self.assertIn("incorrect resource listing", self.errors())
 
     def test_resource_contract(self):

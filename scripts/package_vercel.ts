@@ -1,10 +1,9 @@
 import assets from "../data/assets.json" with { type: "json" };
-import topics from "../data/topics.json" with { type: "json" };
 import inventory from "../docs/migration-map.json" with { type: "json" };
 import {
-  aliases,
   contentType,
   fonts,
+  redirects as redirectsFor,
   responseHeaders,
 } from "../src/content/routes.ts";
 import { ensure } from "../src/content/validate.ts";
@@ -22,15 +21,11 @@ const publicPaths = new Set([
   ...assets.site,
   ...assets.content,
   ...published.map((source) => source.route + "index.html"),
-  ...Object.keys(topics).map((topic) => "/topics/" + topic + "/index.html"),
   "/index.html",
   "/posts/index.html",
-  "/posts/archive/index.html",
   "/projects/index.html",
   "/lab/index.html",
   "/agents/index.html",
-  "/topics/index.html",
-  "/categories/index.html",
   "/categories/index.xml",
   "/index.xml",
   "/posts/index.xml",
@@ -52,7 +47,7 @@ const publicPaths = new Set([
 function checkPublic(path: string, bytes: Uint8Array) {
   ensure(
     publicPaths.has(path) ||
-      /^\/tags\/(?:[a-z0-9-]+\/)?index\.(?:html|xml)$/.test(path) ||
+      /^\/tags\/(?:[a-z0-9-]+\/)?index\.xml$/.test(path) ||
       published.some((source) =>
         source.id && path === "/knowledge/content/" + source.id + ".md"
       ),
@@ -68,7 +63,7 @@ function checkPublic(path: string, bytes: Uint8Array) {
 
 function config(files: Map<string, Uint8Array>) {
   const paths = [...files.keys()].sort();
-  const redirects = [...aliases].map(([from, to]) => ({
+  const redirects = [...redirectsFor(files)].map(([from, to]) => ({
     src: "^" + RegExp.escape(from) + "?$",
     status: 308,
     headers: { Location: to },

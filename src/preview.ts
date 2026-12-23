@@ -1,13 +1,13 @@
 import { draftPreview, generate } from "./build.ts";
 import {
-  aliases,
   contentType,
+  redirects,
   responseHeaders as headers,
 } from "./content/routes.ts";
 
 export function preview(files: Map<string, Uint8Array>, request: Request) {
   const { pathname: path, search } = new URL(request.url);
-  const target = aliases.get(path.endsWith("/") ? path : path + "/");
+  const target = redirects(files).get(path.endsWith("/") ? path : path + "/");
   if (target && files.has(target + "index.html")) {
     return new Response(null, {
       status: 308,

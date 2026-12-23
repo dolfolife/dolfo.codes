@@ -13,8 +13,9 @@ Old links to `/#approach` still open Home.
 ## Finding a piece
 
 Home shows up to three recent public projects. Until one qualifies, the
-WorkChoir origin article can appear under Building in public. From the Lab
-shows up to two recent entries. Recent writing excludes both selections.
+WorkChoir origin article can appear under Building in public. Recent writing
+excludes them. From the Lab appears only when an experiment or playbook is
+published.
 
 Dolfo Writes at `/posts/` lists every article in two groups, newest first,
 with its title, date, summary and "Featured" where it applies. From 992px the
@@ -31,9 +32,10 @@ role and selectable email in Markdown. Profile links come from the author
 registry, preserving the Dolfo byline on historical articles. Curated IDs
 in `src/render/pages.ts` resolve only against eligible records.
 
-Lab groups experiments, playbooks and writing separately. The Docker
-Sandboxes article stays under Dolfo Writes with its original URL and appears in Lab as a link. Project rows
-show lifecycle alongside the date. Project details expose available artifact
+Lab has no page today because it has no entries. Publishing an experiment or
+playbook brings `/lab/` back. Until then it redirects.
+
+Project rows show lifecycle alongside the date. Project details expose available artifact
 links, and experiments can end with a separate limitations section.
 
 For summary-only projects, show the description once on the detail page.
@@ -41,13 +43,18 @@ Use a standard **Website** link unless `websitePurpose` is `waitlist`.
 In that case, label the link **Join the waitlist**. The project lifecycle
 alone does not determine the link label.
 
-The archive at `/posts/archive/` lists every eligible article by publication
-instant, newest first, with stable ID as the tie-breaker. Dates retain the
-author's calendar day and the full source value in HTML. The topic directory
-at `/topics/` follows registry order and omits empty groups. Each
-`/topics/<id>/` lists all eligible types in archive order, with undated
-pages last. Articles without topics remain
-reachable from the archive and Search.
+### Old addresses
+
+Lab, the archive, topics, tags and categories redirect permanently to Dolfo
+Writes. `redirects` in `src/content/routes.ts` is the only list. The preview,
+the packaged release, the content map and the deployment check all read it. A
+new tag needs no entry, because its redirect comes from its feed.
+
+Every feed keeps its address, including tag and category feeds. No page or
+agent file links to a redirected address, and the sitemap leaves them out.
+The two exceptions are data, not links to follow: the topic catalog and the
+tag directory feed keep their original addresses so existing readers do not
+break. Topics remain as labels for Search and the catalogs.
 
 ## Shared layout and design tokens
 
@@ -250,15 +257,15 @@ under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 35 pages | 190,110 | 220,000 |
-| Largest HTML page | 32,417 | 40,000 |
-| Stylesheet | 8,439 | 14,000 |
+| HTML across 17 pages | 149,259 | 220,000 |
+| Largest HTML page | 32,265 | 40,000 |
+| Stylesheet | 8,304 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
 | JavaScript across three files | 7,368 | 8,000 |
 | Search index at `/index.json` | 117,464 | 150,000 |
 | Media including icons, without fonts | 609,984 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 1,118,555 | 1,200,000 |
+| Entire public tree | 1,076,464 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache
