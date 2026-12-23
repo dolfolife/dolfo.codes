@@ -3,9 +3,8 @@ import {
   excerpt,
   loadIndex,
   rank,
-  readState,
+  withQuery,
   words,
-  writeState,
 } from "../assets/search.js";
 import { searchRecord } from "../src/render/search_index.ts";
 import { loadCollection } from "../src/content/collection.ts";
@@ -40,53 +39,43 @@ const rows = [
     type: "page",
   }, "Body"),
 ];
-function order(params: string) {
-  return rank(rows, readState(new URLSearchParams(params))).map((hit) =>
-    hit.index
-  ).join();
+function order(q: string) {
+  return rank(rows, q).map((hit) => hit.index).join();
 }
 
 Deno.test("strongest field wins, ties retain input order and all terms are required", () => {
-  ensure(order("q=DOCKER+docker") === "2,3,1,0", "field weights");
-  ensure(order("q=practice+Docker+body") === "2,3,1", "all terms");
+  ensure(order("DOCKER docker") === "2,3,1,0", "field weights");
+  ensure(order("practice Docker body") === "2,3,1", "all terms");
   ensure(
-    order("q=constructor") === "" && order("q=dock") === "" &&
-      order("q=!!!") === "",
+    order("constructor") === "" && order("ocker") === "" &&
+      order("!!!") === "",
     "empty results",
+  );
+  ensure(
+    order("dock") === "2,3,1,0" && order("prac dock") === "2,3,1,0" &&
+      rank([{ terms: { teams: 8 } }, { terms: { team: 8 } }], "team")[0]
+          .index === 1,
+    "word beginnings match, and whole words come first",
   );
   ensure(order("") === "0,1,2,3", "browse all");
   ensure(
-    excerpt(rows[0], words("docker")).startsWith("…") &&
-      excerpt(rows[0], words("docker")).includes("Docker"),
+    excerpt(rows[0], "docker").startsWith("…") &&
+      excerpt(rows[0], "dock").includes("Docker"),
     "context",
   );
   ensure(words("Práctica-de-TDD").has("práctica"), "Unicode words");
 });
 
-Deno.test("shared URL restores combined filters and clear preserves unrelated URL parts", () => {
-  const state = {
-    q: "Docker & practice",
-    topic: "quality",
-    type: "article",
-    language: "es",
-  };
-  const url = writeState(
+Deno.test("the address keeps the query and unrelated parts", () => {
+  const url = withQuery(
     new URL("https://dolfo.codes/search/?from=home#top"),
-    state,
+    "Docker & practice",
   );
-  const restored = readState(url.searchParams);
   ensure(
-    restored.q === state.q && restored.type === state.type &&
-      restored.topic === state.topic && restored.language === state.language &&
-      order(url.search) === "1",
+    new URL(url.href).searchParams.get("q") === "Docker & practice",
     "round trip",
   );
-  ensure(
-    order("topic=quality&type=page") === "3" &&
-      order("type=page&language=es") === "",
-    "filters",
-  );
-  writeState(url, readState(new URLSearchParams()));
+  withQuery(url, "");
   ensure(url.search === "?from=home" && url.hash === "#top", "clear");
 });
 
@@ -115,25 +104,27 @@ Deno.test("only a compatible successful index can replace the static listing", a
   }
 });
 
-Deno.test("WorkChoir search separates the project from its origin article", async () => {
+Deno.test("WorkChoir search finds the project and its origin article", async () => {
   const { files } = await generate(new Date("2026-12-22"));
   const index = JSON.parse(new TextDecoder().decode(files.get("/index.json")));
-  for (
-    const [type, route] of [["project", "/projects/workchoir/"], [
-      "article",
-      "/posts/introducing-workchoir/",
-    ]]
-  ) {
-    const hits = rank(
-      index,
-      readState(new URLSearchParams({ q: "WorkChoir", type })),
-    );
-    ensure(
-      hits.length === 1 &&
-        index[hits[0].index].permalink === "https://dolfo.codes" + route,
-      type,
-    );
-  }
+  const hits = rank(index, "WorkChoir").map((hit) =>
+    index[hit.index].permalink
+  );
+  ensure(
+    hits.includes("https://dolfo.codes/projects/workchoir/") &&
+      hits[0] === "https://dolfo.codes/posts/introducing-workchoir/",
+    "WorkChoir results: " + hits,
+  );
+});
+
+Deno.test("every article and project is found by words from its full text", async () => {
+  const { files } = await generate(new Date("2026-12-22"));
+  const index = JSON.parse(new TextDecoder().decode(files.get("/index.json")));
+  ensure(index.length === 10, "Nine articles and WorkChoir");
+  index.forEach((row: { title: string; content: string }, i: number) => {
+    const last = [...words(row.content)].slice(-12).join(" ");
+    ensure(rank(index, last).some((hit) => hit.index === i), row.title);
+  });
 });
 
 Deno.test("Monara and AI Hub House queries follow their independent page dates", async () => {
@@ -161,10 +152,7 @@ Deno.test("Monara and AI Hub House queries follow their independent page dates",
         !!project.publishedAt && Date.parse(project.publishedAt) <= time &&
         (!project.updatedAt || Date.parse(project.updatedAt) <= time) &&
         (!project.expiresAt || time < Date.parse(project.expiresAt));
-      const hits = rank(
-        index,
-        readState(new URLSearchParams({ q: project.title, type: "project" })),
-      );
+      const hits = rank(index, project.title);
       ensure(
         hits.some(({ index: i }) =>
           index[i].permalink === project.canonical
@@ -175,19 +163,19 @@ Deno.test("Monara and AI Hub House queries follow their independent page dates",
   }
 });
 
-Deno.test("Writing remains outside the replaceable search results and hidden form", async () => {
+Deno.test("the search page is a full list until its script works", async () => {
   const { files } = await generate(new Date("2026-12-22"));
   const html = new TextDecoder().decode(files.get("/search/index.html"));
-  const recovery = html.split("</form>")[1].split("<ol")[0];
   ensure(
-    recovery.includes('role="status"') &&
-      recovery.includes(
-        '<a id="search-writing" href="/posts/">Browse writing</a>',
-      ) && !recovery.includes("hidden"),
-    "Visible through load failure, empty results and reset",
+    html.includes('<form role="search" hidden>') &&
+      html.split("</form>")[1].trim().startsWith(
+        '<p role="status">Showing everything</p>\n<ul class="list" id="results"><li><h2>',
+      ) &&
+      html.split("<li><h2>").length - 1 === 10,
+    "Full list without scripts",
   );
   ensure(
-    order("q=missing") === "" && order("") === "0,1,2,3",
+    order("missing") === "" && order("") === "0,1,2,3",
     "Empty then clear",
   );
 });

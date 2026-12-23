@@ -3,7 +3,7 @@ import { catalogs } from "./knowledge/catalog.ts";
 import { agents, discovery } from "./knowledge/discovery.ts";
 import { loadCollection } from "./content/collection.ts";
 import { selectPreview, selectPublic } from "./content/eligibility.ts";
-import { isSummaryOnlyProject } from "./content/types.ts";
+import { type Entry, isSummaryOnlyProject } from "./content/types.ts";
 import { ensure } from "./content/validate.ts";
 import { markdown } from "./render/markdown.ts";
 import { hubs } from "./render/topics.ts";
@@ -58,6 +58,8 @@ async function render(
   );
   const work = ordered(editorial);
   const practical = editorial.filter(inLab);
+  // Search lists these in this order. Pages such as Dolfo About stay out.
+  const searchable: Entry[] = [...posts, ...work, ...practical];
   const generated = [...generatedRoutes(editorial)];
   const routes = new Set([...generated, ...records.map((e) => e.route)]);
   const base = createLayout(routes);
@@ -123,8 +125,8 @@ async function render(
     home(layout, posts, work, routes.has("/about/")),
   );
   write("/posts/index.html", writing(layout, posts));
-  write("/search/index.html", search(layout, page, editorial));
-  const index = [];
+  write("/search/index.html", search(layout, page, searchable));
+  const index = new Map<Entry, ReturnType<typeof searchRecord>>();
   for (const entry of editorial) {
     let rendered;
     if (isSummaryOnlyProject(entry)) {
@@ -147,9 +149,12 @@ async function render(
     );
     const path = mirrorPath(entry);
     if (path) write(path, await mirror(entry));
-    index.push(searchRecord(entry, rendered.content));
+    index.set(entry, searchRecord(entry, rendered.content));
   }
-  write("/index.json", JSON.stringify(index) + "\n");
+  write(
+    "/index.json",
+    JSON.stringify(searchable.map((e) => index.get(e))) + "\n",
+  );
   for (const asset of assets) {
     write(
       asset,

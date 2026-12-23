@@ -69,7 +69,7 @@ Deno.test("both palettes match the spec and meet contrast targets", () => {
   }
   // Control borders need 3:1, so they use the muted text color checked above.
   ensure(
-    /input,select,button\{[^}]*border:2px solid var\(--muted\)/.test(css),
+    /input,button\{[^}]*border:2px solid var\(--muted\)/.test(css),
     "Control border",
   );
 });
@@ -82,7 +82,7 @@ Deno.test("shared controls retain minimum size, focus and link affordances", () 
     "Focus ring",
   );
   ensure(/a \{[^}]*text-decoration: underline;/.test(rules), "Link underline");
-  for (const control of ["summary", "button", "input", "select"]) {
+  for (const control of ["summary", "button", "input"]) {
     const rule = rules.split("}").find((rule) =>
       rule.split("{")[0].split(",").some((selector) =>
         selector.trim() === control

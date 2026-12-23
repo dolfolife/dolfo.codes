@@ -1,5 +1,5 @@
 import { generate } from "../src/build.ts";
-import { rank, readState } from "../assets/search.js";
+import { rank } from "../assets/search.js";
 import type { searchRecord } from "../src/render/search_index.ts";
 import { ensure, instant } from "../src/content/validate.ts";
 
@@ -9,7 +9,7 @@ ensure(
   "Expected one UTC clock (YYYY-MM-DDTHH:mm:ssZ)",
 );
 const clock = new Date(instant(timestamp));
-const { files, manifest } = await generate(clock);
+const { files } = await generate(clock);
 const bytes = files.get("/index.json")!;
 const rows: ReturnType<typeof searchRecord>[] = JSON.parse(
   new TextDecoder().decode(bytes),
@@ -50,7 +50,6 @@ for (
     "AI Hub House",
   ]
 ) {
-  const state = readState(new URLSearchParams({ q }));
   const baseline = () =>
     legacy.flatMap(({ title, summary, content }, index) =>
       [title, summary, content].join(" ").toLowerCase().includes(
@@ -59,14 +58,16 @@ for (
         ? [{ index }]
         : []
     );
-  const weighted = () => rank(rows, state);
+  const weighted = () => rank(rows, q);
   for (const run of [baseline, weighted]) {
     console.log(
       q,
       run.name,
       median(run),
       "us",
-      run().map(({ index }) => manifest.resources[index].id).join(",") ||
+      run().map(({ index }) => new URL(rows[index].permalink).pathname).join(
+        ",",
+      ) ||
         "(no hits)",
     );
   }

@@ -161,7 +161,7 @@ decorative and exempt.
 
 Pages are up to 1440px wide, with side margins that grow from 1.25rem to
 5rem. Text sits in a column 42rem (672px) wide.
-Entry metadata stacks above titles and search fields stack below 48rem.
+Entry metadata stacks above titles below 48rem.
 The spacing scale runs from xs through xl at 0.25, 0.5, 1, 1.5 and 2.5rem.
 Long words wrap. Wide tables and preformatted code scroll locally.
 
@@ -213,23 +213,22 @@ up to three.
 
 ## Search
 
-Keep the complete linked list usable before JavaScript runs. Reveal the
-labelled search field and native selects only after the index loads and
-matches the static links. On failure, announce that search is unavailable
-and keep the list. Reuse those links in ranked order, with a summary or
-plain text around a matching word. Announce the count or a recovery hint
-through the status region without moving focus while typing.
+One box searches the full text of every article and project. Articles come
+first, newest first, then projects in the owner's order. Lab entries follow
+when there are any. Pages such as Dolfo About are left out.
 
-The address reflects `q`, `type`, `topic` and `language`. For example,
-`/search/?q=Docker&type=article&language=en` restores a filtered view.
-Edits replace the current history entry. Empty fields drop out of the URL.
-Use Tab to reach filters and result links. Enter in the search field moves
-focus to the first match or, with no matches, to Browse writing. The link
-sits outside the form, status and replaceable list. Clear all restores
-the list and focuses the field. The same offline Chromium check restored
-a no-match URL, submitted the form, checked recovery focus, cleared the
-URL and results filters, then simulated an index 503 and confirmed the
-static listing and Writing link remained available.
+Everything is listed until someone types. Without scripts the box stays hidden
+and the page is the full list. The box appears once the index loads and matches
+the list. If that fails, the page says search isn't working and keeps the list.
+
+Results are the same list items in ranked order, with the summary or the text
+around a matching word. The status line says how many there are, or "No
+matches. Try fewer or different words." Screen readers announce it, and focus
+stays in the box. Enter moves to the first result.
+
+The address keeps the search in `q`, such as `/search/?q=Docker`, so it can be
+shared. Older links with `type`, `topic` or `language` still open Search, but
+those filters are gone and have no effect.
 
 ## Review
 
@@ -237,8 +236,8 @@ Run `deno task validate` for offline checks. The independent HTML check
 compares the stylesheet and both browser modules with their sources and
 checks which pages load each module.
 
-During browser review, open a shared search URL, change filters by keyboard,
-check the no-results announcement and clear the form. Repeat with the index
+During browser review, open a shared search URL, search by keyboard,
+check the no-matches announcement and clear the box. Repeat with the index
 request blocked and with JavaScript disabled to verify static navigation.
 
 Further browser review remains pending. At phone and desktop widths, check the
@@ -303,15 +302,15 @@ under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 17 pages | 152,197 | 220,000 |
+| HTML across 17 pages | 150,407 | 220,000 |
 | Largest HTML page | 31,689 | 40,000 |
-| Stylesheet | 12,167 | 14,000 |
+| Stylesheet | 12,161 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
-| JavaScript across three files | 7,895 | 8,000 |
-| Search index at `/index.json` | 113,421 | 150,000 |
+| JavaScript across three files | 6,904 | 8,000 |
+| Search index at `/index.json` | 111,102 | 150,000 |
 | Media including icons, without fonts | 540,580 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 1,010,383 | 1,200,000 |
+| Entire public tree | 1,005,277 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

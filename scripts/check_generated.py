@@ -511,7 +511,10 @@ def check_site(root, manifest):
     if sorted(writes) != sorted(articles):
         yield "article without a known group"
     marks = [r["id"] in FEATURED for route in writes for r in resources if r["route"] == route]
-    listings = {"/posts/": writes, "/search/": routes}
+    # Search holds articles, then projects in the owner's order, then Lab entries.
+    rest = [r for r in resources if r["type"] in ("experiment", "playbook")]
+    searchable = [r for route in articles + projects for r in resources if r["route"] == route] + rest
+    listings = {"/posts/": writes, "/search/": [r["route"] for r in searchable]}
     picks = [r["route"] for name in FEATURED for r in resources if r["id"] == name and r["type"] == "article"]
     listings["/"] = picks + projects[:3] + [r for r in routes if r == "/about/"]
     if projects:
@@ -678,10 +681,10 @@ def check_site(root, manifest):
 
     if "/index.json" in files:
         index = json.loads((root / "index.json").read_text(encoding="utf-8"))
-        if not isinstance(index, list) or len(index) != len(routes):
+        if not isinstance(index, list) or len(index) != len(searchable):
             yield "search count mismatch"
             return
-        for row, article in zip(index, resources):
+        for row, article in zip(index, searchable):
             if (not isinstance(row, dict) or set(row) != {"title", "permalink", "summary", "content",
                                                             "type", "topics", "language", "terms"}
                     or any(row[key] != article[key] for key in ("type", "topics", "language"))
