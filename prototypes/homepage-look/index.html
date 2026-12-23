@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<!-- PROTOTYPE, throwaway. Three homepage directions via ?variant=a|b|c, plus ?theme=light|dark and ?phone=1.
+     Question: which visual direction feels smooth, clean and current? Issue 58. Not production code. -->
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Dolfo · Software engineering manager who still builds</title>
+<style>
+@font-face{font-family:Familjen;src:url(familjen.woff2);font-weight:400 700}
+@font-face{font-family:Rethink;src:url(rethink.woff2);font-weight:400 800}
+@font-face{font-family:Literata;src:url(literata.woff2);font-weight:200 900}
+@property --canvas{syntax:"<color>";inherits:true;initial-value:#fff}
+@property --field{syntax:"<color>";inherits:true;initial-value:#fff}
+@property --text{syntax:"<color>";inherits:true;initial-value:#000}
+@property --muted{syntax:"<color>";inherits:true;initial-value:#555}
+@property --accent{syntax:"<color>";inherits:true;initial-value:#00f}
+@property --line{syntax:"<color>";inherits:true;initial-value:#ccc}
+
+[data-v=a]{--canvas:#ffffff;--field:#eaf3ee;--text:#10291f;--muted:#4a6157;--accent:#0a6b4a;--line:#cbdad2}
+[data-v=a][data-t=dark]{--canvas:#0d1d17;--field:#152a22;--text:#e6f1eb;--muted:#a3b9af;--accent:#7bdcb0;--line:#2c4439}
+[data-v=b]{--canvas:#ffffff;--field:#ffcb47;--text:#1f1b3a;--muted:#5a5675;--accent:#4a35c8;--line:#d9d7e4}
+[data-v=b][data-t=dark]{--canvas:#17142b;--field:#2a2450;--text:#f0eefb;--muted:#b5b0d2;--accent:#ffcb47;--line:#3b3563}
+[data-v=c]{--canvas:#f3f6f9;--field:#e4eaf0;--text:#1b2836;--muted:#516172;--accent:#a3184c;--line:#cdd7e0}
+[data-v=c][data-t=dark]{--canvas:#151d26;--field:#1f2a36;--text:#e5ebf1;--muted:#a5b3c1;--accent:#ff9dbb;--line:#33414f}
+
+*{box-sizing:border-box}
+html{background:var(--canvas);color:var(--text);transition:--canvas .3s,--field .3s,--text .3s,--muted .3s,--accent .3s,--line .3s}
+[data-t=light]{color-scheme:light}[data-t=dark]{color-scheme:dark}
+body{margin:0;overflow-wrap:break-word}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{color:var(--accent);text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:2px}
+.top{display:flex;align-items:center;gap:clamp(.6rem,3vw,2rem)}
+.top a,footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.top a:hover,footer a:hover{text-decoration:underline}
+.brand{margin-right:auto;font-weight:700;font-size:1.25rem}
+footer{display:flex;flex-wrap:wrap;gap:0 1.5rem;color:var(--muted)}
+#theme{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
+#theme:hover{color:var(--accent)}
+#theme svg{width:24px;height:24px;overflow:visible}
+#theme .rays{transform-origin:12px 12px;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#theme .bite{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+#theme .disc{transform-origin:12px 12px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+[data-t=light] .bite{transform:translate(12px,-12px)}
+[data-t=light] .disc{transform:scale(.56)}
+[data-t=dark] .rays{transform:rotate(60deg) scale(.4);opacity:0}
+
+/* A. One name */
+[data-v=a] body{font:400 1.125rem/1.6 Familjen,sans-serif;padding:0 clamp(1.25rem,5vw,5rem);max-width:90rem;margin:auto}
+[data-v=a] .top{padding:1.25rem 0}
+[data-v=a] h1{font-size:clamp(2.75rem,7.4vw,6.75rem);line-height:1;font-weight:600;letter-spacing:-.04em;max-width:11em;margin:clamp(3.5rem,9vw,8rem) 0 clamp(1.75rem,3vw,2.5rem)}
+[data-v=a] .lead{font-size:clamp(1.2rem,1.7vw,1.5rem);line-height:1.45;max-width:36ch;color:var(--muted)}
+[data-v=a] .go{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.75rem;margin-top:2rem}
+[data-v=a] .go a{display:inline-flex;align-items:center;min-height:48px}
+[data-v=a] .go a:first-child{background:var(--accent);color:var(--canvas);padding:0 1.4rem;border-radius:99px;text-decoration:none;font-weight:600}
+[data-v=a] .go a:first-child:hover{background:var(--text)}
+[data-v=a] .name{display:none}
+[data-v=a] section{margin-top:clamp(5rem,10vw,9rem)}
+[data-v=a] h2{font-size:clamp(2.5rem,5.6vw,5rem);line-height:1;font-weight:600;letter-spacing:-.045em;color:var(--accent)}
+[data-v=a] li{padding:0 0 2.5rem}
+[data-v=a] li:last-child{padding-bottom:0}
+[data-v=a] .items{margin-top:2.25rem}
+[data-v=a] h3{font-size:clamp(1.5rem,2.1vw,1.9rem);line-height:1.18;font-weight:600;letter-spacing:-.02em}
+[data-v=a] h3 a{text-decoration-color:var(--line)}
+[data-v=a] .sum{margin-top:.6rem;color:var(--muted);max-width:52ch}
+[data-v=a] .status{color:var(--accent);margin-top:.35rem}
+[data-v=a] .out,[data-v=a] .more{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+[data-v=a] .more{margin-top:2rem}
+[data-v=a] .touch{background:var(--field);border-radius:1.5rem;padding:clamp(1.75rem,5vw,4rem)}
+[data-v=a] .touch h2{color:var(--text)}
+[data-v=a] .touch p{margin-top:1.25rem;font-size:1.25rem}
+[data-v=a] footer{padding:3rem 0 7rem}
+@media(min-width:62rem){
+ [data-v=a] .pair{display:grid;grid-template-columns:max-content 1fr;column-gap:1.25rem;margin-top:9rem}
+ [data-v=a] .name{display:block;position:sticky;top:3rem;align-self:start;font-size:clamp(2.5rem,5.6vw,5rem);line-height:1;font-weight:600;letter-spacing:-.045em}
+ [data-v=a] .pair section{display:grid;grid-template-columns:minmax(17rem,24vw) 1fr;margin:0}
+ [data-v=a] .pair section:first-child>div{padding-bottom:9rem}
+ [data-v=a] .pair h2{position:sticky;top:3rem;align-self:start}
+ [data-v=a] .pair h2 .own{position:absolute;clip-path:inset(50%)}
+ [data-v=a] .items{margin-top:.6rem}
+}
+
+/* B. Two halves */
+[data-v=b] body{font:400 1.0625rem/1.6 Rethink,sans-serif}
+[data-v=b]{--pad:clamp(1.25rem,4.5vw,4.5rem)}
+[data-v=b] .top{padding:1.25rem var(--pad)}
+[data-v=b] h1{font-weight:800;font-size:clamp(2.6rem,5.7vw,5.75rem);line-height:1.02;letter-spacing:-.03em}
+[data-v=b] .lead{font-size:1.25rem;line-height:1.5;max-width:34ch}
+[data-v=b] .go{display:flex;flex-wrap:wrap;gap:0 1.5rem;margin-top:1.25rem}
+[data-v=b] .go a,[data-v=b] .out,[data-v=b] .more{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+[data-v=b] .go a:first-child{color:var(--accent)}
+[data-v=b] h2{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+[data-v=b] h3{font-size:1.45rem;line-height:1.22;font-weight:700;letter-spacing:-.015em}
+[data-v=b] h3 a{text-decoration:none}[data-v=b] h3 a:hover{text-decoration:underline;text-decoration-thickness:2px}
+[data-v=b] .items{margin-top:1.5rem;display:grid;gap:2rem}
+[data-v=b] .sum{margin-top:.5rem;max-width:50ch}
+[data-v=b] .writes .sum{color:var(--muted)}
+[data-v=b] .more{margin-top:1.25rem}
+[data-v=b] .codes h3{font-size:clamp(1.9rem,2.8vw,2.6rem);letter-spacing:-.03em;font-weight:800}
+[data-v=b] .codes a:hover{color:inherit}
+[data-v=b] .status{font-weight:700}
+[data-v=b] .touch{padding:4.5rem var(--pad)}
+[data-v=b] .touch h2{font-size:clamp(2rem,4vw,3.25rem);letter-spacing:-.035em}
+[data-v=b] .touch p{margin-top:1rem;font-size:1.2rem}
+[data-v=b] footer{padding:1rem var(--pad) 7rem}
+[data-v=b] .halves>*{padding-inline:var(--pad)}
+[data-v=b] h1{padding-top:3rem}[data-v=b] .intro{padding-block:1.75rem 3.5rem}
+[data-v=b] .writes{padding-bottom:3.5rem}
+[data-v=b] .codes{background:var(--field);padding-block:3.5rem}
+@media(min-width:56rem){
+ [data-v=b] .page{position:relative}
+ [data-v=b] .top{position:absolute;inset:0 0 auto;z-index:1}
+ [data-v=b] .halves{display:grid;grid-template-columns:8fr 7fr;grid-template-rows:auto auto 1fr}
+ [data-v=b] .halves::before{content:"";grid-area:1/2/4/3;background:var(--field)}
+ [data-v=b] .halves h1{display:contents}
+ [data-v=b] h1 span{display:block;padding:clamp(8rem,13vw,12rem) var(--pad) 2.5rem;z-index:0}
+ [data-v=b] h1 span:first-child{grid-area:1/1}[data-v=b] h1 span:last-child{grid-area:1/2}
+ [data-v=b] .intro{grid-area:2/1;padding-top:0}
+ [data-v=b] .writes{grid-area:3/1;padding-bottom:5rem}
+ [data-v=b] .codes{grid-area:2/2/4/3;background:none;padding-block:0 5rem}
+ [data-v=b] .codes .items{gap:3.25rem}
+}
+
+/* C. Reading first */
+[data-v=c] body{font:400 1.125rem/1.7 Literata,serif;max-width:43.5rem;margin:auto;padding:0 1.25rem}
+[data-v=c] .top{padding:1.25rem 0}
+[data-v=c] h1{font-size:clamp(2.1rem,5vw,3rem);line-height:1.14;font-weight:500;letter-spacing:-.02em;margin:clamp(3rem,8vw,5.5rem) 0 1.25rem}
+[data-v=c] .lead{font-size:1.25rem;line-height:1.6}
+[data-v=c] .go{display:flex;flex-wrap:wrap;gap:0 1.5rem;margin-top:.75rem}
+[data-v=c] .go a,[data-v=c] .out,[data-v=c] .more{display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}
+[data-v=c] section{margin-top:clamp(4rem,9vw,6rem)}
+[data-v=c] h2{font-size:1.125rem;font-weight:700;line-height:1.3;color:var(--accent)}
+[data-v=c] h3{font-size:1.35rem;line-height:1.3;font-weight:600}
+[data-v=c] h3 a{text-decoration:none}[data-v=c] h3 a:hover{text-decoration:underline}
+[data-v=c] .items{margin-top:1.25rem;display:grid;gap:2rem}
+[data-v=c] .writes li:first-child h3{font-size:clamp(1.8rem,4.4vw,2.6rem);line-height:1.15;font-weight:500;letter-spacing:-.02em}
+[data-v=c] .writes li:first-child .sum{font-size:1.25rem;line-height:1.55}
+[data-v=c] .writes li:first-child{padding-bottom:1rem}
+[data-v=c] .sum{margin-top:.4rem;color:var(--muted)}
+[data-v=c] .more{margin-top:1rem}
+[data-v=c] .codes li{background:var(--field);border-radius:.75rem;padding:1.4rem 1.5rem}
+[data-v=c] .codes .items{gap:.75rem}
+[data-v=c] .status{color:var(--muted)}
+[data-v=c] .touch p{margin-top:.75rem}
+[data-v=c] footer{margin-top:5rem;padding:1rem 0 7rem;border-top:1px solid var(--line);font-size:1rem}
+@media(min-width:40rem){[data-v=c] .codes li>div{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}}
+
+@media(prefers-reduced-motion:reduce){*,html{transition:none!important}}
+
+/* Prototype switcher, not part of any design */
+#bar{position:fixed;bottom:1rem;left:50%;translate:-50%;z-index:9;display:flex;align-items:center;background:#000;color:#fff;border:2px solid #fff;border-radius:99px;font:600 14px/1 system-ui;box-shadow:0 4px 20px #0006;white-space:nowrap}
+#bar button{min-width:44px;height:44px;padding:0 14px;border:0;background:none;color:#fff;font:inherit;cursor:pointer}
+#bar output{min-width:9.5em;text-align:center}
+#phone{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#777}
+#phone iframe{width:390px;height:min(844px,calc(100vh - 100px));border:0;border-radius:24px;margin-bottom:60px}
+</style>
+</head>
+<body>
+<script>
+const site = "https://dolfo.codes";
+const articles = [
+  ["Team Modes: Delivery Mode vs. Rescue Mode", "team-modes", "How engineering managers can adapt planning, communication and decision-making when routine delivery turns into incident response."],
+  ["Why I built WorkChoir", "introducing-workchoir", "Engineering owned three of ten stages in an integration. A missing blog post reminded me why I wanted a different way to track work with AI agents."],
+  ["Coaching and Mentoring", "mentoring-coaching-sponsorship", "When should you share advice or ask questions? A framework based on how well each person knows the domain."],
+  ["How I use Docker Sandboxes to build my personal agentic platform", "building-my-personal-agentic-platform-with-docker-sandboxes", "Three Codex attempts gave me social drafts for an article nobody had been assigned to write. Here’s how I’m changing that handoff in Home Lab."],
+];
+const projects = [
+  ["WorkChoir", "Early pre-release", "WorkChoir keeps a record of what people and agents are trying to finish, who gets to decide and what evidence they have so far.", "Repository", "https://github.com/WorkChoir/workchoir"],
+  ["Monara", "Private beta", "Monara helps a group plan a trip together. Everyone sees the same day-by-day plan and can vote on changes.", "Join the waitlist", "https://dev.monara.live/"],
+  ["AI Hub House", "In development", "AI Hub House is a team of AI experts that helps a household run its home and its life."],
+];
+const names = { a: "One name", b: "Two halves", c: "Reading first" };
+const q = new URLSearchParams(location.search);
+let v = names[q.get("variant")] ? q.get("variant") : "a";
+let t = q.get("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+let phone = q.has("phone");
+const embedded = self !== top;
+
+const icon = `<button id="theme" type="button" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="m"><rect x="-12" y="-12" width="48" height="48" fill="#fff"/><circle class="bite" cx="17" cy="7" r="8" fill="#000"/></mask><circle class="disc" cx="12" cy="12" r="9" fill="currentColor" mask="url(#m)"/><g class="rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6 6 6M18 18l1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg></button>`;
+const header = `<header><nav class="top" aria-label="Main"><a class="brand" href="#top">Dolfo</a><a href="#writes" aria-label="Dolfo Writes">Writes</a><a href="#codes" aria-label="Dolfo Codes">Codes</a><a href="${site}/about/" aria-label="Dolfo About">About</a>${icon}</nav></header>`;
+const lead = `<p class="lead">I’m Dolfo, a software engineering manager. I write about leading teams and building with AI, including the parts that don’t go to plan.</p>
+<p class="go"><a href="#writes">Read Dolfo Writes</a><a href="#codes">Explore Dolfo Codes</a><a href="#touch">Get in touch</a></p>`;
+const writing = `<ul class="items">${articles.map(([n, s, d]) => `<li><h3><a href="${site}/posts/${s}/">${n}</a></h3><p class="sum">${d}</p></li>`).join("")}</ul>`;
+const all = `<a class="more" href="${site}/posts/">See all writing</a>`;
+const work = `<ul class="items">${projects.map(([n, s, d, l, u]) => `<li><div><h3><a href="#codes">${n}</a></h3><p class="status">${s}</p></div><p class="sum">${d}</p>${l ? `<a class="out" href="${u}">${l}</a>` : ""}</li>`).join("")}</ul>`;
+const touch = `<section class="touch" id="touch"><h2>Get in touch</h2><p>Email me at <a href="mailto:me@dolfo.codes">me@dolfo.codes</a>, or find me on <a href="https://github.com/dolfolife">GitHub</a> and <a href="https://www.linkedin.com/in/dolfolife">LinkedIn</a>.</p><p>More about me in <a href="${site}/about/">Dolfo About</a>.</p></section>`;
+const footer = `<footer><a href="mailto:me@dolfo.codes">Email</a><a href="https://github.com/dolfolife">GitHub</a><a href="https://www.linkedin.com/in/dolfolife">LinkedIn</a><a href="${site}/posts/index.xml">RSS</a><a href="${site}/search/">Search</a><a href="${site}/agents/">For Agents</a></footer>`;
+
+const pages = {
+  a: () => `${header}<main id="top"><h1>I lead software teams, and I still build.</h1>${lead}
+<div class="pair"><div class="name" aria-hidden="true">Dolfo</div><div>
+<section id="writes"><h2><span class="own">Dolfo </span>Writes</h2><div>${writing}${all}</div></section>
+<section id="codes"><h2><span class="own">Dolfo </span>Codes</h2><div>${work}</div></section></div></div>${touch}</main>${footer}`,
+  b: () => `<div class="page">${header}<main id="top"><div class="halves"><h1><span>I lead software teams, </span><span>and I still build.</span></h1>
+<div class="intro">${lead}</div>
+<section class="writes" id="writes"><h2>Dolfo Writes</h2>${writing}${all}</section>
+<section class="codes" id="codes"><h2>Dolfo Codes</h2>${work}</section></div>${touch}</main>${footer}</div>`,
+  c: () => `${header}<main id="top"><h1>I lead software teams, and I still build.</h1>${lead}
+<section class="writes" id="writes"><h2>Dolfo Writes</h2>${writing}${all}</section>
+<section class="codes" id="codes"><h2>Dolfo Codes</h2>${work}</section>${touch}</main>${footer}`,
+};
+const url = (extra = "") => `?variant=${v}&theme=${t}${extra}`;
+function save() {
+  history.replaceState(null, "", url(phone ? "&phone=1" : "") + location.hash);
+}
+function theme() {
+  document.documentElement.dataset.t = t;
+  document.querySelector("#theme")?.setAttribute("aria-pressed", String(t === "dark"));
+}
+function draw() {
+  document.documentElement.dataset.v = v;
+  document.body.innerHTML = pages[v]() + (embedded ? "" : (phone ? `<div id="phone"><iframe title="Phone width" src="${url()}"></iframe></div>` : "") +
+    `<div id="bar"><button data-go="-1" aria-label="Previous direction">←</button><output>${v.toUpperCase()} (${names[v]})</output><button data-go="1" aria-label="Next direction">→</button><button data-phone>${phone ? "Full width" : "Phone width"}</button></div>`);
+  theme();
+  save();
+}
+function go(n) {
+  const k = Object.keys(names);
+  v = k[(k.indexOf(v) + n + k.length) % k.length];
+  draw();
+  scrollTo(0, 0);
+}
+addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "theme") {
+    t = t === "dark" ? "light" : "dark";
+    theme();
+    save();
+    if (embedded) parent.postMessage(t, location.origin);
+  } else if (b.dataset.go) go(+b.dataset.go);
+  else if ("phone" in b.dataset) {
+    phone = !phone;
+    draw();
+  }
+});
+addEventListener("message", (e) => {
+  if (e.origin === location.origin && /^(light|dark)$/.test(e.data)) {
+    t = e.data;
+    theme();
+    save();
+  }
+});
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "ArrowLeft") go(-1);
+  if (e.key === "ArrowRight") go(1);
+});
+draw();
+</script>
+</body></html>

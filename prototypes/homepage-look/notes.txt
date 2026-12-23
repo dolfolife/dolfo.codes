@@ -1,0 +1,4 @@
+PROTOTYPE, throwaway. Not production code.
+Question: What should the redesign look and feel like? (issue 58)
+Run: deno task prototype:home, then open http://127.0.0.1:8003/
+Fonts: Familjen Grotesk, Rethink Sans and Literata, all SIL Open Font License, latin subsets from Fontsource.
