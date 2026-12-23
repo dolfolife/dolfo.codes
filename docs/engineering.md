@@ -111,3 +111,38 @@ and private manifest produced SHA-256
 `75f812e7f24b6a74ac7e2a0112cfc72931bb885577581a84805aa3c794975557`.
 Changes in eligibility, source or rendering can legitimately change it.
 Investigate differences before recording new [release evidence](release-checklist.md).
+
+## Journey checks and private comparisons
+
+After regeneration, fingerprint comparison and recursive diff,
+`deno task journey:check .build/site-<suffix>` checks the first identical
+tree. Pass the build directory containing the private manifest. The check
+reads the expected public evidence, checks the default homepage fragment,
+guide targets, original canonical and article heading links, and scans paths
+and bytes for known private and review markers. The independent Python HTML
+and link inspection, full route reconciliation and byte gates still apply.
+Marker checks cannot establish editorial approval.
+
+Use the same UTC instant for both sides of a comparison.
+
+```sh
+deno task journey:review 2026-12-23T00:00:00Z --fixture
+deno task journey:review 2026-12-23T00:00:00Z
+```
+
+The first command uses synthetic claims from `tests/fixtures/assistance.ts`
+for engineering checks only. The second requires resolved public evidence
+with an approach tied to the featured original, a verified decision and
+a benefit/cost pair or alternative. An empty registry stops this command
+before any review directory is created. Follow the
+[owner gates](journey-validation.md) before using any material with readers.
+
+Each successful run prints a fresh `.build/journey-review-*/` directory.
+Treat A and B as separate document roots. Neither contains a build manifest.
+Compare with `diff -qr "$root/A" "$root/B"` using the printed directory as
+`root`. Expect status 1 and only `index.html` listed. The generator checks
+both trees against existing payload limits. Tests verify the exact allowed
+homepage transformation and unchanged files. Absolute citations retain
+their canonical destinations. Offline checks map their paths to generated
+files locally. Live correspondence requires separate verification.
+Never copy the review directories to a release or expose the parent directory.

@@ -60,7 +60,12 @@ function citedClaim(
   } · ${citations.join(" · ")}</div>`;
 }
 
-function ApproachIntro(evidence: PublicEvidence, example?: ResolvedArticle) {
+function ApproachIntro(
+  evidence: PublicEvidence,
+  example?: ResolvedArticle,
+  exampleFirst = false,
+) {
+  const heading = exampleFirst ? "h2" : "h1";
   const { profile } = evidence;
   const claims =
     profile?.approachClaims.map((claim) => citedClaim(evidence, claim, true))
@@ -79,9 +84,9 @@ function ApproachIntro(evidence: PublicEvidence, example?: ResolvedArticle) {
       }</p>`
       : ""
   }
-  <h1 id="approach" tabindex="-1">${
+  <${heading} id="approach" tabindex="-1">${
     claims ? "How I approach platform engineering" : "Platform engineering"
-  }</h1>
+  }</${heading}>
   ${claims}
   ${
     !example && !claims
@@ -89,7 +94,11 @@ function ApproachIntro(evidence: PublicEvidence, example?: ResolvedArticle) {
       : ""
   }
   <div class="topics">${
-    example ? '<a class="primary" href="#example">Explore example ↓</a>' : ""
+    example
+      ? `<a class="primary" href="#example">Explore example ${
+        exampleFirst ? "↑" : "↓"
+      }</a>`
+      : ""
   }
   <a href="/posts/">Browse writing</a></div></div>
   ${
@@ -119,15 +128,21 @@ function SourceNote(article: ResolvedArticle, s: Source) {
   <div>Observed ${date(s.observedAt)} · ${sourceLink(s.id)}</div></aside>`;
 }
 
-function EvidenceCard(article: ResolvedArticle, s: Source) {
+function EvidenceCard(
+  article: ResolvedArticle,
+  s: Source,
+  exampleFirst = false,
+) {
+  const label = exampleFirst ? "p" : "h2";
+  const heading = exampleFirst ? "h1" : "h3";
   const title = escape(article.title);
   return `<section class="feature"><div>
-  <h2 class="eyebrow" id="example" tabindex="-1">Featured example</h2>
-  <h3>${
+  <${label} class="eyebrow" id="example" tabindex="-1">Featured example</${label}>
+  <${heading}>${
     article.canonicalUrl
       ? `<a href="${escape(article.canonicalUrl)}">${title}</a>`
       : title
-  }</h3>
+  }</${heading}>
   ${article.publishedAt ? "Published " + date(article.publishedAt) : ""}
   ${article.modifiedAt ? " Updated " + date(article.modifiedAt) : ""}
   ${article.summary ? `<p>${escape(article.summary)}</p>` : ""}
@@ -228,8 +243,13 @@ function references(evidence: PublicEvidence, example?: ResolvedArticle) {
   }</ul>`;
 }
 
-export function approach(evidence: PublicEvidence) {
+export function approach(
+  evidence: PublicEvidence,
+  order: "approach" | "example" = "approach",
+) {
   const [example] = evidence.articles;
+  const first = order === "example" && !!example;
+  const intro = ApproachIntro(evidence, example, first);
   const related =
     example?.relatedEvidenceIds.map((id) => source(evidence, id)) ?? [];
   const used = new Set(related.map((s) => s.entryId));
@@ -243,13 +263,15 @@ export function approach(evidence: PublicEvidence) {
     used,
     html: `<div class="journey"${
       evidence.profile ? ` data-revision="${escape(evidence.revision)}"` : ""
-    }>${ApproachIntro(evidence, example)}
+    }>${first ? "" : intro}
     ${
       example
         ? `<article id="article-${escape(example.id)}" data-author="${
           escape(example.authorId)
         }" data-verification="${example.verification}">
-      ${EvidenceCard(example, source(evidence, example.sourceId))}
+      ${EvidenceCard(example, source(evidence, example.sourceId), first)}${
+          first ? intro : ""
+        }
       ${DecisionSummary(evidence, example)}`
         : ""
     }

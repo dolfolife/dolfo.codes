@@ -337,3 +337,16 @@ With the empty registry at the same reproduction instant above, the in-memory
 generator and budget check measured 179,964 HTML bytes, 6,495 CSS bytes,
 7,476 JavaScript bytes and 953,984 total bytes. The largest page stayed at
 32,049 bytes. The existing CSS budget has five bytes left.
+
+## Review hierarchy
+
+The public default follows the selected desktop and mobile A views.
+`src/render/approach.ts` also supports a private comparison. In B the
+example and its adjacent source precede the introduction. The article
+title becomes H1, the example label becomes a paragraph and the approach
+becomes H2. The example jump points upward. The decision, static disclosure,
+profile, references, header theme control and curated links retain the
+same content. Both use the same stylesheet, labels, source IDs and revision.
+No token changes accompany this comparison. Inspect the long linked H1
+and focus order in both palettes using the
+[dated review matrix](journey-validation.md).
