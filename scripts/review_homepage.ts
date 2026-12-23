@@ -1,6 +1,12 @@
 import { generate } from "../src/build.ts";
 import { homepageBinding, homepageResponse } from "../src/preview.ts";
-import { homepageReviewFiles } from "../src/review/homepage.ts";
+import { selectPublic } from "../src/content/eligibility.ts";
+import { resolveEvidence } from "../src/content/evidence.ts";
+import { evidenceReview } from "../src/review/evidence.ts";
+import {
+  homepageApproval,
+  homepageReviewFiles,
+} from "../src/review/homepage.ts";
 import { loadCollection } from "../src/content/collection.ts";
 import { ensure, instant } from "../src/content/validate.ts";
 import { homepageInventory } from "../src/review/inventory.ts";
@@ -30,5 +36,11 @@ if (preview) {
     observedAt: null,
     missingNames: ["Monara", "AI Hub"],
   });
-  console.log(JSON.stringify({ ...report, visibility }, null, 2));
+  const evidence = evidenceReview(
+    await resolveEvidence(await selectPublic(entries, clock)),
+  );
+  const approval = homepageApproval(report, evidence);
+  console.log(
+    JSON.stringify({ ...report, visibility, evidence, approval }, null, 2),
+  );
 }
