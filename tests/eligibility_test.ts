@@ -1,5 +1,5 @@
 import { generate } from "../src/build.ts";
-import { checkIsolation } from "../scripts/check_journey.ts";
+import { checkIsolation } from "../scripts/check_pages.ts";
 import edits from "../docs/migration-edits.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { loadCollection } from "../src/content/collection.ts";
@@ -212,7 +212,7 @@ Deno.test("draft and review markers stay out of artifacts and manifest", async (
       ["/manifest.json", "ai-retrospective"],
       ["/index.json", "PRIVATE_FIXTURE_BODY"],
       ["/knowledge/index.json", "approvalRef"],
-      ["/journey-review/A/index.html", ""],
+      ["/posts/a-year-of-building-with-ai/index.html", ""],
       ["/index.html", "Test scope &lt;only&gt;"],
     ]
   ) {

@@ -31,7 +31,7 @@ else
   deno task release:check "$clock" "$first" "$second"
 fi
 diff -r "$first" "$second"
-deno task journey:check "$first"
+deno task pages:check "$first"
 deno task performance:check "$first"
 deno run --no-remote --no-npm --no-prompt --allow-read="$first/www/knowledge" scripts/check_knowledge.ts "$first"
 deno run --no-remote --no-npm --no-prompt --allow-read="$first/www" scripts/smoke_discovery.ts "$first"

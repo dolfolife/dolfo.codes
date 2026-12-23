@@ -1,4 +1,4 @@
-import { checkIsolation } from "../scripts/check_journey.ts";
+import { checkIsolation } from "../scripts/check_pages.ts";
 import { generate } from "../src/build.ts";
 import { ensure } from "../src/content/validate.ts";
 import { fingerprint, verifyRelease } from "../scripts/check_release.ts";
@@ -19,7 +19,6 @@ Deno.test("release fingerprint binds paths, private manifest and exact bytes in 
       ["/www/index.html", [2, 4], "Changed bytes"],
       ["/manifest.json", [0], "Changed bytes"],
       ["/www/extra", [], "Unexpected file"],
-      ["/www/journey-review/B/index.html", [], "Unexpected file"],
       ["/www/index.html", null, "Missing file"],
     ] as const
   ) {
