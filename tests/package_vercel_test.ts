@@ -7,6 +7,7 @@ import { exportRelease } from "../scripts/export_release.ts";
 import { packageVercel } from "../scripts/package_vercel.ts";
 import { generate } from "../src/build.ts";
 import { origin, redirects } from "../src/content/routes.ts";
+import { asset } from "../src/render/assets.ts";
 import { ensure } from "../src/content/validate.ts";
 import { preview } from "../src/preview.ts";
 
@@ -87,6 +88,10 @@ Deno.test("v3 package preserves public bytes and preview routing", () =>
           ensure(rule.src, "Missing source");
           if (!new RegExp(rule.src).test(file)) continue;
           for (const [key, value] of Object.entries(rule.headers ?? {})) {
+            ensure(
+              key !== "Cache-Control" || !headers.has(key),
+              "Two cache rules for " + file,
+            );
             headers.set(key, value);
           }
           if (rule.continue) continue;
@@ -122,6 +127,9 @@ Deno.test("v3 package preserves public bytes and preview routing", () =>
         "/posts/page/10/",
         "/missing",
         "/robots.txt",
+        "/assets/site.css",
+        "/assets/site.0000000000000000.css",
+        "/images/missing.png",
         "/404Xhtml",
       ]
     ) {
@@ -170,6 +178,8 @@ Deno.test("reject altered exports and forbidden files even with matching evidenc
         ["/index.html", "changed", "digest mismatch"],
         ["/manifest.json", "private", "Unexpected public path"],
         ["/revision.json", "collision", "Unexpected public path"],
+        ["/assets/site.css", "body{}", "Unexpected public path"],
+        [asset("site.css"), "body{}", "Name does not match contents"],
         ["/robots.txt", "User-agent: *", "Unexpected public path"],
         ["/drafts/index.html", "private", "Unexpected public path"],
         ["/private-project/index.html", "private", "Unexpected public path"],

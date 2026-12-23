@@ -1,3 +1,4 @@
+import { asset } from "./assets.ts";
 import { authors, type Entry } from "../content/types.ts";
 import { escape } from "./html.ts";
 import type { Layout } from "./layout.ts";
@@ -49,7 +50,7 @@ ${
     }
 ${
       hasCode || sections(headings).length
-        ? '<script type="module" src="/assets/reading.js"></script>'
+        ? `<script type="module" src="${asset("reading.js")}"></script>`
         : ""
     }`,
     e.language,

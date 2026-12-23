@@ -10,7 +10,7 @@ For reproduction, pass an explicit UTC instant such as `deno task build 2026-12-
 
 ## Verifying the shared header
 
-`src/render/layout.ts` loads `/assets/theme.js` synchronously before the
+`src/render/layout.ts` loads `assets/theme.js` synchronously before the
 stylesheet so a valid `pref-theme` value of `light` or `dark` applies
 before body rendering. This adds a blocking local request. The script
 binds the button at DOM readiness. Missing or invalid values follow

@@ -1,3 +1,4 @@
+import { asset } from "../src/render/assets.ts";
 import { featured } from "../src/content/types.ts";
 import { escape } from "../src/render/html.ts";
 import { loadCollection } from "../src/content/collection.ts";
@@ -43,14 +44,14 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     );
   }
   for (
-    const [path, type] of [["/assets/theme.js", "text/javascript"], [
-      "/assets/search.js",
+    const [path, type] of [[asset("theme.js"), "text/javascript"], [
+      asset("search.js"),
       "text/javascript",
     ], [
-      "/assets/site.css",
+      asset("site.css"),
       "text/css",
     ], [
-      "/assets/reading.js",
+      asset("reading.js"),
       "text/javascript",
     ]]
   ) {
@@ -61,23 +62,23 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
       path,
     );
   }
-  ensure(manifest.artifacts.includes("/assets/theme.js"), "theme manifest");
+  ensure(manifest.artifacts.includes(asset("theme.js")), "theme manifest");
   for (const [path, bytes] of files) {
     if (!path.endsWith(".html")) continue;
     const html = new TextDecoder().decode(bytes);
     const scripts = [...html.matchAll(/<script[^>]* src="([^"]+)"/g)].map((m) =>
       m[1]
     );
-    const expectedScripts = ["/assets/theme.js"];
+    const expectedScripts = [asset("theme.js")];
     if (path === "/search/index.html") {
-      expectedScripts.push("/assets/search.js");
+      expectedScripts.push(asset("search.js"));
     } else if (html.includes("<pre") || html.includes('class="rail"')) {
-      expectedScripts.push("/assets/reading.js");
+      expectedScripts.push(asset("reading.js"));
     }
     ensure(
       scripts.join() === expectedScripts.join() &&
         html.split('<link rel="stylesheet"')[0].includes(
-          '<script src="/assets/theme.js"></script>',
+          `<script src="${asset("theme.js")}"></script>`,
         ),
       path + " early theme",
     );
@@ -195,7 +196,7 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     ensure(
       response.ok &&
         response.headers.get("content-type") === "application/json" &&
-        response.headers.get("cache-control") === "no-store",
+        response.headers.get("cache-control") === "no-cache",
       path,
     );
     const doc = await response.json();
@@ -355,7 +356,7 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
   const search = await get("/search/").text();
   ensure(
     search.includes(
-      '<script type="module" src="/assets/search.js"></script>',
+      `<script type="module" src="${asset("search.js")}"></script>`,
     ) &&
       search.includes('<form role="search" hidden>') &&
       search.includes('role="status"') &&

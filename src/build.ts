@@ -5,6 +5,7 @@ import { loadCollection } from "./content/collection.ts";
 import { selectPreview, selectPublic } from "./content/eligibility.ts";
 import { type Entry, isSummaryOnlyProject } from "./content/types.ts";
 import { ensure } from "./content/validate.ts";
+import { asset as addressOf, assetBytes, names } from "./render/assets.ts";
 import { markdown } from "./render/markdown.ts";
 import { hubs } from "./render/topics.ts";
 import { home, resource, writing } from "./render/pages.ts";
@@ -99,14 +100,8 @@ async function render(
     sitemap(publicRoutes, publicEditorial),
   );
   for (const [path, value] of legacy) write(path, value);
-  const presentation = [
-    "/assets/site.css",
-    "/assets/reading.js",
-    "/assets/search.js",
-    "/assets/theme.js",
-    ...fonts,
-  ];
-  for (const path of presentation) {
+  for (const name of names) write(addressOf(name), assetBytes(name));
+  for (const path of fonts) {
     ensure(Deno.lstatSync(path.slice(1)).isFile, "Invalid presentation asset");
     write(path, Deno.readFileSync(path.slice(1)));
   }
@@ -189,7 +184,8 @@ async function render(
       generated,
       utilities: [page.route],
       artifacts: [
-        ...presentation,
+        ...names.map(addressOf),
+        ...fonts,
         ...[...legacy.keys()].filter((path) => !path.endsWith("/index.html")),
         ...mirrors,
         "/index.json",

@@ -1,4 +1,5 @@
 import type { Entry } from "../content/types.ts";
+import { asset } from "./assets.ts";
 import { escape } from "./html.ts";
 import type { Layout } from "./layout.ts";
 
@@ -17,7 +18,7 @@ export function search(layout: Layout, entry: Entry, entries: Entry[]) {
         }</p>${e.summary ? `<p>${escape(e.summary)}</p>` : ""}</li>`
       ).join("")
     }</ul>
-<script type="module" src="/assets/search.js"></script>`,
+<script type="module" src="${asset("search.js")}"></script>`,
     entry.language,
   );
 }

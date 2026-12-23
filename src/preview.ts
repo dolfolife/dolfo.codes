@@ -1,9 +1,5 @@
 import { draftPreview, generate } from "./build.ts";
-import {
-  contentType,
-  redirects,
-  responseHeaders as headers,
-} from "./content/routes.ts";
+import { contentType, redirects, responseHeaders } from "./content/routes.ts";
 
 export function preview(files: Map<string, Uint8Array>, request: Request) {
   const { pathname: path, search } = new URL(request.url);
@@ -11,13 +7,13 @@ export function preview(files: Map<string, Uint8Array>, request: Request) {
   if (target && files.has(target + "index.html")) {
     return new Response(null, {
       status: 308,
-      headers: { ...headers, Location: target + search },
+      headers: { ...responseHeaders(), Location: target + search },
     });
   }
   if (!path.endsWith("/") && files.has(path + "/index.html")) {
     return new Response(null, {
       status: 308,
-      headers: { ...headers, Location: path + "/" + search },
+      headers: { ...responseHeaders(), Location: path + "/" + search },
     });
   }
   const file = path.endsWith("/") ? path + "index.html" : path;
@@ -25,12 +21,15 @@ export function preview(files: Map<string, Uint8Array>, request: Request) {
   if (!bytes || path === "/404.html") {
     return new Response(files.get("/404.html")?.slice() ?? "Not found", {
       status: 404,
-      headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },
+      headers: {
+        ...responseHeaders(),
+        "Content-Type": "text/html; charset=utf-8",
+      },
     });
   }
   return new Response(bytes.slice(), {
     headers: {
-      ...headers,
+      ...responseHeaders(file),
       "Content-Type": contentType(file),
     },
   });
@@ -66,9 +65,14 @@ export function draftResponse(
       request.headers.get("sec-fetch-site"),
     )
   ) {
-    return new Response(null, { status: 403, headers });
+    return new Response(null, {
+      status: 403,
+      headers: { ...responseHeaders(), "Cache-Control": "no-store" },
+    });
   }
   const response = preview(files, request);
+  // Drafts are private, so browsers must not keep any part of them.
+  response.headers.set("Cache-Control", "no-store");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   response.headers.set("Referrer-Policy", "no-referrer");
   response.headers.set("Cross-Origin-Resource-Policy", "same-origin");

@@ -137,6 +137,31 @@ stop cutover until the owner establishes a compatible recovery baseline.
    verification fails, withhold sign-off and escalate. Keep the prior
    record until sign-off and a tested replacement are available.
 
+## What browsers keep
+
+The packaged release and the local preview share these rules, set in
+`src/content/routes.ts`.
+
+| Files | `Cache-Control` | What it means |
+| --- | --- | --- |
+| Stylesheet and scripts | `public, max-age=31536000, immutable` | Kept for a year |
+| Fonts and images | `public, max-age=86400` | Kept for a day, then checked |
+| Pages, feeds, catalogs, search index, redirects and missing files | `no-cache` | Checked on every visit |
+
+The stylesheet and scripts are named after their contents, such as
+`/assets/site.0123456789abcdef.css`. Any change gives the file a new name, and
+pages always ask for the current one. A new page can't load an old stylesheet
+or script, including after a rollback. The old names return 404.
+
+Fonts and images keep their names. After replacing one, some visitors see the
+old version for up to a day. Give the new file a new name if that matters.
+
+Packaging stops if a stylesheet or script doesn't match its name. Private
+draft previews use `no-store`, so browsers keep nothing from them.
+
+The hosting checks compare these headers exactly. A rollback package built
+before these rules existed fails them, so record a newer one.
+
 ## Verify the reviewed candidate
 
 Offline validation uses mocked HTTP responses in `deno task content:test`.
@@ -160,8 +185,9 @@ authorized access before retrying.
 
 The command checks both local fingerprints, the revision marker and exact
 response bytes for the homepage, projects index, WorkChoir, search page,
-script and index, sitemap and main, posts, tags and categories feeds. It checks
-content types, no-store, nosniff, one-hop 308 destinations and custom 404 bytes
+index, sitemap and main, posts, tags and categories feeds, plus every
+stylesheet, script, font and image. It checks content types, [browser
+storage](#what-browsers-keep), nosniff, one-hop 308 destinations and custom 404 bytes
 on missing, withheld and representative private paths. Redirects are inspected
 without following them. A nonzero exit blocks sign-off. Retain the origin, UTC
 time, deployment ID, SHA and sanitized result. These probes sample the hosted

@@ -6,6 +6,7 @@ import {
 import { fingerprint } from "../scripts/check_release.ts";
 import { generate } from "../src/build.ts";
 import { origin } from "../src/content/routes.ts";
+import { asset } from "../src/render/assets.ts";
 import { ensure } from "../src/content/validate.ts";
 import { preview } from "../src/preview.ts";
 
@@ -139,11 +140,16 @@ Deno.test("hosting checks use only injected HTTP responses", async (t) => {
       r.headers.set("Content-Type", "text/html");
       return r;
     }, "expected Content-Type application/json"],
+    [asset("site.css"), (r) => {
+      r.headers.set("Cache-Control", "no-cache");
+      return r;
+    }, "expected Cache-Control public, max-age=31536000, immutable"],
+    ["/assets/site.css", () => new Response("old"), "expected HTTP 404"],
     ["/sitemap.xml", (r) => new Response("<urlset/>", r), "body differs"],
     ["/posts/index.xml", (r) => {
       r.headers.set("Cache-Control", "public");
       return r;
-    }, "expected Cache-Control no-store"],
+    }, "expected Cache-Control no-cache"],
     ["/posts/page/1/", redirect("/posts/page/1/"), "expected one-hop"],
     [
       "/posts/page/1",

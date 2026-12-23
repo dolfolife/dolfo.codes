@@ -1,8 +1,12 @@
 import assets from "../data/assets.json" with { type: "json" };
 import inventory from "../docs/migration-map.json" with { type: "json" };
 import {
+  cacheControl,
+  checkAlways,
   contentType,
   fonts,
+  hashedAsset,
+  hashedName,
   redirects as redirectsFor,
   responseHeaders,
 } from "../src/content/routes.ts";
@@ -37,16 +41,19 @@ const publicPaths = new Set([
   "/knowledge/topics.json",
   "/knowledge/projects.json",
   "/knowledge/markdown.json",
-  "/assets/site.css",
-  "/assets/reading.js",
-  "/assets/search.js",
-  "/assets/theme.js",
   ...fonts,
 ]);
 
 function checkPublic(path: string, bytes: Uint8Array) {
+  const hashed = hashedAsset.exec(path);
+  if (hashed) {
+    ensure(
+      path === hashedName(hashed[1] + "." + hashed[2], bytes),
+      "Name does not match contents " + path,
+    );
+  }
   ensure(
-    publicPaths.has(path) ||
+    publicPaths.has(path) || hashed ||
       /^\/tags\/(?:[a-z0-9-]+\/)?index\.xml$/.test(path) ||
       published.some((source) =>
         source.id && path === "/knowledge/content/" + source.id + ".md"
@@ -71,6 +78,14 @@ function config(files: Map<string, Uint8Array>) {
   const directories = paths.filter((path) => path.endsWith("/index.html")).map(
     (path) => path.slice(0, -"index.html".length),
   );
+  const kept = Map.groupBy(
+    paths.filter((path) => cacheControl(path) !== checkAlways),
+    cacheControl,
+  );
+  const others = "^(?!(?:" +
+    [...kept.values()].flat().map(RegExp.escape).join("|") + ")$).*$";
+  ensure(others.length <= 4096, "Too many files for one Vercel route");
+  const { "Cache-Control": _, ...common } = responseHeaders();
   const error = {
     status: 404,
     dest: "/404.html",
@@ -79,7 +94,19 @@ function config(files: Map<string, Uint8Array>) {
   return {
     version: 3,
     routes: [
-      { src: "^/.*$", headers: responseHeaders, continue: true },
+      { src: "^/.*$", headers: common, continue: true },
+      // Each path matches exactly one of these rules. Vercel doesn't document
+      // which rule wins when two set the same header.
+      ...[...kept].map(([value, files]) => ({
+        src: "^(?:" + files.map(RegExp.escape).join("|") + ")$",
+        headers: { "Cache-Control": value },
+        continue: true,
+      })),
+      {
+        src: others,
+        headers: { "Cache-Control": checkAlways },
+        continue: true,
+      },
       ...redirects,
       ...directories.filter((dir) => dir !== "/").map((dir) => ({
         src: "^" + RegExp.escape(dir.slice(0, -1)) + "$",
@@ -126,7 +153,9 @@ export async function packageVercel(
     files.set(path.slice(4), bytes);
   }
   ensure(await fingerprint(files) === publicSha256, "Public digest mismatch");
-  for (const [path, bytes] of files) checkPublic(path, bytes);
+  for (const [path, bytes] of files) {
+    checkPublic(path, bytes);
+  }
   reconcile(files);
   files.set(marker, encoder.encode(JSON.stringify({ revision }) + "\n"));
 

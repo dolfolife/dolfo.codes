@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { type Metadata, topics } from "./types.ts";
 export const origin = "https://dolfo.codes";
 export function identifier(value: unknown): asserts value is string {
@@ -116,10 +117,32 @@ export const fonts = [
   "/assets/fonts/literata.woff2",
 ];
 
-export const responseHeaders = {
-  "Cache-Control": "no-store",
-  "X-Content-Type-Options": "nosniff",
-};
+// Browsers keep stylesheets and scripts for a year, because any change gives
+// them a new name. Fonts and images keep their names, so browsers check them
+// again after a day. Everything else is checked on every visit, including
+// redirects and missing files.
+export const checkAlways = "no-cache";
+export const hashedAsset =
+  /^\/assets\/(site|reading|search|theme)\.[0-9a-f]{16}\.(css|js)$/;
+// Naming a file after its contents means a new page can never load an old one.
+export function hashedName(file: string, bytes: Uint8Array) {
+  const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 16);
+  return "/assets/" + file.replace(".", "." + hash + ".");
+}
+
+export function cacheControl(file: string) {
+  if (hashedAsset.test(file)) return "public, max-age=31536000, immutable";
+  return /\.(woff2|svg|png|jpg|ico)$/.test(file)
+    ? "public, max-age=86400"
+    : checkAlways;
+}
+
+export function responseHeaders(file?: string) {
+  return {
+    "Cache-Control": file ? cacheControl(file) : checkAlways,
+    "X-Content-Type-Options": "nosniff",
+  };
+}
 
 const types: Record<string, string> = {
   mmd: "text/plain; charset=utf-8",

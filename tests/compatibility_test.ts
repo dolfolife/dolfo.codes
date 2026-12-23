@@ -6,6 +6,7 @@ import { generate } from "../src/build.ts";
 import { loadCollection } from "../src/content/collection.ts";
 import { ensure, instant } from "../src/content/validate.ts";
 import {
+  cacheControl,
   origin,
   redirects as redirectsFor,
   tagGroups,
@@ -122,7 +123,7 @@ Deno.test("historical redirects, statuses, headers and withheld routes", async (
   for (const path of files.keys()) {
     const res = get(path);
     ensure(
-      res.headers.get("cache-control") === "no-store" &&
+      res.headers.get("cache-control") === cacheControl(path) &&
         res.headers.get("x-content-type-options") === "nosniff",
       path,
     );

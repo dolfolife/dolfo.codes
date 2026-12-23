@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from check_generated import Page, valid_project_links, valid_resource_body, valid_lifecycle
+from check_generated import THEME, READING, SEARCH, STYLES
 from check_generated import check_site, keep_reading, ORIGIN, ARTIFACTS, FONTS, FOOTER, THEME_BUTTON, DISCOVERY, CATALOGS, structured
 
 
@@ -20,8 +21,9 @@ class GeneratedSiteTests(unittest.TestCase):
                          "artifacts": ARTIFACTS + ["/404.html", "/sitemap.xml", "/index.xml", "/posts/index.xml", "/tags/index.xml", "/categories/index.xml"],
                          "assets": ["/image.svg"]}
         (self.root / "assets/fonts").mkdir(parents=True)
-        for asset in ("assets/theme.js", "assets/site.css", "assets/reading.js", "assets/search.js", *(f[1:] for f in FONTS)):
-            (self.root / asset).write_bytes((Path(__file__).parent.parent / asset).read_bytes())
+        for path, source in ((THEME, "theme.js"), (STYLES, "site.css"), (READING, "reading.js"), (SEARCH, "search.js"),
+                             *((f, f.removeprefix("/assets/")) for f in FONTS)):
+            (self.root / path[1:]).write_bytes((Path(__file__).parent.parent / "assets" / source).read_bytes())
         entry = self.manifest["resources"][0]
         self.catalog = self.root / "knowledge/index.json"
         self.catalog.parent.mkdir()
@@ -67,8 +69,8 @@ class GeneratedSiteTests(unittest.TestCase):
                 '<html lang="en"><link rel="index" type="application/json" href="/knowledge/index.json">'
                 '<link rel="alternate" type="application/rss+xml" title="Dolfo Writes" href="/index.xml">'
                 '<a href="/agents/">For Agents</a>'
-                '<script src="/assets/theme.js"></script>'
-                f'<link rel="canonical" href="{ORIGIN}{url}"><link rel="stylesheet" href="/assets/site.css">'
+                f'<script src="{THEME}"></script>'
+                f'<link rel="canonical" href="{ORIGIN}{url}"><link rel="stylesheet" href="{STYLES}">'
                 f'<a href="#site:main">Skip</a><nav aria-label="Main">{link("/", "Dolfo")}'
                 + link("/posts/", "Writes", ' aria-label="Dolfo Writes"') + f'{THEME_BUTTON}</nav><footer>{footer}</footer>'
                 f'<main id="site:main">{extra}'
@@ -85,7 +87,7 @@ class GeneratedSiteTests(unittest.TestCase):
         (self.root / "404.html").write_text((self.root / "agents/index.html").read_text().replace(
             f'<link rel="canonical" href="{ORIGIN}/agents/">', '').replace(' aria-current="page"', ''))
         self.search = self.root / "search/index.html"
-        self.search.write_text(self.search.read_text() + '<script type="module" src="/assets/search.js"></script>')
+        self.search.write_text(self.search.read_text() + f'<script type="module" src="{SEARCH}"></script>')
         self.page = path
         self.image = self.root / "image.svg"
         self.image.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
@@ -261,7 +263,7 @@ class GeneratedSiteTests(unittest.TestCase):
         errors = self.errors()
         for error in ("duplicate ID", "unexpected script"):
             self.assertIn(error, errors)
-        reading = '<script type="module" src="/assets/reading.js"></script>'
+        reading = f'<script type="module" src="{READING}"></script>'
         body = "".join(f'<h2 id="{x}">{x}</h2>' for x in "abc") + '<h3 id="d">d</h3>'
         toc = '<nav aria-label="On this page">' + "".join(f'<a href="#{x}">{x}</a>' for x in "abc") + "</nav>"
         for lists, valid in ((toc * 2, True), (toc, False), ("", False),
@@ -290,8 +292,8 @@ class GeneratedSiteTests(unittest.TestCase):
         self.assertIn("invalid resource route", self.errors())
 
     def test_shared_header(self):
-        theme = '<script src="/assets/theme.js"></script>'
-        reading = '<script type="module" src="/assets/reading.js"></script>'
+        theme = f'<script src="{THEME}"></script>'
+        reading = f'<script type="module" src="{READING}"></script>'
         for path in (self.root / "404.html", self.root / "index.html", self.search, self.page):
             original = path.read_text()
             for replacement in ("", theme * 2, theme + reading, theme.replace("src", "defer src")):
@@ -304,11 +306,21 @@ class GeneratedSiteTests(unittest.TestCase):
         self.assertIn("unexpected script", self.errors())
         self.page.write_text(self.page.read_text() + reading)
         self.assertEqual(self.errors(), "")
-        self.manifest["artifacts"].remove("/assets/theme.js")
+        self.manifest["artifacts"].remove(THEME)
         self.assertIn("invalid generated routes or artifacts", self.errors())
 
+    def test_old_styles(self):
+        for path in (STYLES, THEME):
+            file = self.root / path[1:]
+            current = file.read_bytes()
+            file.write_bytes(current + b" ")
+            self.assertIn("unexpected or missing asset", self.errors())
+            file.write_bytes(current)
+        self.page.write_text(self.page.read_text().replace(STYLES, "/assets/site.css"))
+        self.assertIn("invalid navigation or stylesheet", self.errors())
+
     def test_search(self):
-        self.search.write_text(self.search.read_text().replace("/assets/search.js", "/assets/reading.js"))
+        self.search.write_text(self.search.read_text().replace(SEARCH, READING))
         self.assertIn("unexpected script", self.errors())
         row = json.loads(self.index.read_text())[0]
         for key, value in (("language", "es"), ("topics", []), ("type", "page"), ("terms", {"text": 8})):

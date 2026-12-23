@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 from email.utils import format_datetime
 import html
+import hashlib
 import json
 import re
 import sys
@@ -29,7 +30,17 @@ DISCOVERY = [*CATALOGS, "/llms.txt"]
 FONTS = ["/assets/fonts/" + name for name in (
     "familjen-italic.woff2", "familjen-license.txt", "familjen.woff2",
     "literata-italic.woff2", "literata-license.txt", "literata.woff2")]
-ARTIFACTS = ["/assets/theme.js", "/assets/reading.js", "/assets/search.js", "/assets/site.css", *FONTS, "/index.json", *DISCOVERY]
+SOURCE = Path(__file__).parent.parent
+
+
+def hashed(name):
+    """The address of a stylesheet or script, named after its contents."""
+    stem, kind = name.split(".")
+    return f"/assets/{stem}.{hashlib.sha256((SOURCE / 'assets' / name).read_bytes()).hexdigest()[:16]}.{kind}"
+
+
+THEME, READING, SEARCH, STYLES = map(hashed, ("theme.js", "reading.js", "search.js", "site.css"))
+ARTIFACTS = [THEME, READING, SEARCH, STYLES, *FONTS, "/index.json", *DISCOVERY]
 DATA = Path(__file__).parent.parent / "data"
 AUTHORS = json.loads((DATA / "authors.json").read_text())
 GROUPS = json.loads((DATA / "groups.json").read_text())
@@ -536,9 +547,10 @@ def check_site(root, manifest):
     primary = [("/", None), *((r, name) for r, name in (
         ("/posts/", "Dolfo Writes"), ("/projects/", "Dolfo Codes"), ("/about/", "Dolfo About")) if r in expected)]
     marked = {r for r, _ in primary} | {"/search/", "/agents/"}
-    for path in ("assets/theme.js", "assets/reading.js", "assets/search.js", "assets/site.css", *(f[1:] for f in FONTS)):
-        file = root / path
-        if not file.is_file() or file.read_bytes() != (Path(__file__).parent.parent / path).read_bytes():
+    for path in (THEME, READING, SEARCH, STYLES, *FONTS):
+        file = root / path[1:]
+        source = re.sub(r"\.[0-9a-f]{16}\.", ".", path[1:])
+        if not file.is_file() or file.read_bytes() != (SOURCE / source).read_bytes():
             yield f"unexpected or missing asset {path}"
     assets = set(manifest["assets"])
     files = {"/" + p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
@@ -575,7 +587,7 @@ def check_site(root, manifest):
                 or page.theme_buttons != 1
                 or page.current != ([(section, state)] if section in marked else [])
                 or ("link", "#site:main") not in page.references or page.h1_count != 1
-                or page.styles != ["/assets/site.css"]):
+                or page.styles != [STYLES]):
             yield f"{route}: invalid navigation or stylesheet"
         if (page.indexes != [
                 dict(rel="index", type="application/json", href=CATALOGS[0]),
@@ -592,11 +604,11 @@ def check_site(root, manifest):
             yield f"{route}: unapproved or missing project link"
         if route not in routes and page.metadata:
             yield f"{route}: unexpected JSON-LD"
-        allowed = [[{"src": "/assets/theme.js"}, ""]]
+        allowed = [[{"src": THEME}, ""]]
         if route == "/search/":
-            allowed.append([{"type": "module", "src": "/assets/search.js"}, ""])
+            allowed.append([{"type": "module", "src": SEARCH}, ""])
         elif route in routes and (page.code or (route in articles and page.toc)):
-            allowed.append([{"type": "module", "src": "/assets/reading.js"}, ""])
+            allowed.append([{"type": "module", "src": READING}, ""])
         if page.scripts != allowed:
             yield f"{route}: unexpected script or missing required script"
         if route in routes:
