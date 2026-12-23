@@ -1,6 +1,6 @@
 # Website architecture
 
-[ADR 1](adr/0001-typed-static-website.md) selects a repository-owned static site. Deno and Pandoc are now the development path. Both deployment workflows remain frozen.
+[ADR 1](adr/0001-typed-static-website.md) selects a repository-owned static site. Deno and Pandoc build it. Releases go through the [manual Vercel workflows](vercel.md) with owner approval.
 
 ## Public build
 
@@ -32,49 +32,30 @@ The ordered `/index.json` array retains `title`, `summary`, plain `content` and 
 
 The generator and browser share a tokenizer in `assets/search.js`. It lowercases and extracts runs of Unicode letters and numbers. Every distinct query word must match a word or the beginning of one, so results appear while someone is still typing. Each contributes its strongest field weight once (title 8, summary 4, body 1), doubled for a whole word. This prevents repetition in long articles from outweighing a title match. Equal totals keep the list's order. This approach adds download bytes in exchange for predictable ranking without another service.
 
-### Offline comparison on 2026-12-22
+### Search measurements
 
-These timings predate matching word beginnings, which took 0.28 to 0.85 ms per query on 2026-12-23. The following baseline predates the WorkChoir project page. Deno 2.9.8 on aarch64-apple-darwin generated 11 records at `2026-12-22T00:00:00Z`. The uncompressed UTF-8 array grew from 71,506 bytes for the four legacy fields to 116,960 bytes. The baseline lowercases and scans joined fields in collection order. Both runs use the same in-memory records. Times are median microseconds per query over nine batches of 500 after 100 warmups. They exclude loading, parsing, excerpt generation and browser rendering.
+`deno task search:measure` compares this ranking with a plain text match over
+the same records. On 2026-12-23, Deno 2.9.8 on aarch64-apple-darwin built 10
+records. The index is 111,102 bytes, against 67,790 without the word lists.
+Times are median microseconds per query over nine batches of 500, after 100
+warmups. They leave out loading, excerpts and drawing the page.
 
-| Query | Substring µs | Weighted µs | Hits in both | First result, baseline → weighted |
+| Query | Plain match µs | Ranked µs | Results | First result |
 | --- | ---: | ---: | ---: | --- |
-| leadership | 49.65 | 0.53 | 5 | delivery-modes → delivery-modes |
-| TDD | 60.69 | 0.35 | 2 | delivery-modes → tdd |
-| Docker | 52.00 | 0.39 | 2 | workchoir-origin → docker-sandboxes |
-| WorkChoir | 55.51 | 0.33 | 1 | workchoir-origin → workchoir-origin |
+| leadership | 46.82 | 279.57 | 5 | Team Modes |
+| TDD | 60.91 | 285.21 | 2 | Test-Driven Development |
+| Docker | 53.66 | 281.98 | 2 | Docker Sandboxes |
+| WorkChoir | 59.87 | 280.81 | 2 | Why I built WorkChoir |
+| Monara, AI Hub House | 47.22, 55.20 | 280.24, 850.20 | 0 | None, both are private drafts |
 
-The dedicated TDD and Docker articles moved to first place. Leadership retained all five hits in the same order. WorkChoir returned its origin article. This small sample gives no estimate of broader relevance or device latency.
-
-### Search measurements by publication date
-
-The benchmark generates the public index at the requested instant and uses
-the matching manifest to identify results. The legacy payload is a projection
-of those same rows. A later clock can include newly eligible resources while
-private drafts stay excluded.
-
-With WorkChoir published and both other products undated, Deno 2.9.8 on
-aarch64-apple-darwin produced the following results. Each timing is the
-median weighted query time in microseconds using the method above.
-
-| UTC clock | Records | Legacy bytes | Index bytes | WorkChoir | Monara | AI Hub House |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2026-12-22T00:00:00Z | 12 | 72,129 | 118,281 | 0.39 | 0.29 | 0.37 |
-| 2027-01-01T00:00:00Z | 12 | 72,129 | 118,281 | 0.39 | 0.28 | 0.38 |
-
-At both clocks, both methods returned `workchoir` followed by
-`workchoir-origin` for WorkChoir. Monara and AI Hub House had zero hits.
-The later clock is a test input only.
+Ranking puts the TDD and Docker articles first, where the plain match lists
+another article. This small sample gives no estimate of speed on a phone.
 
 ## Migration inventory
 
 `scripts/inventory.ts` reads the content and static trees and imports the frozen baseline and local registries. It uses the same `parseSource`, `routeFor` and `checkCollection` as generation. Legacy headers are limited to known sources. Version 1 JSON records derive their routes from type and slug independently of file location. Duplicate metadata keys, conflicting publication states, missing relationships and ID or route collisions fail before map replacement.
 
 The [map](migration.md) includes private records and potential routes for all five types. It runs without a clock. Only the build applies time and asset eligibility. A route proposal provides no evidence of publication or rendering support.
-
-## Remaining migration work
-
-1. Test keyboard navigation, contrast, responsive reading, headings and reduced motion against WCAG 2.2 AA.
-2. Derive feeds and sitemap from the public selection and validate XML. Keep Markdown redistribution and crawler policy gated on approval. See [AI readiness](ai-readiness.md).
 
 ## Offline release integrity
 

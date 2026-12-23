@@ -29,7 +29,7 @@ the opposite system preference and reload. Check the first frame and tab
 through the header and footer. Activate the toggle with Enter and Space,
 then follow Writes and return through the home link. Repeat with invalid storage,
 denied access and scripts disabled. Compare layout and focus with the
-[header review](design-system.md#header-review-on-2026-12-23).
+[browser review](design-system.md#browser-review-on-2026-12-23).
 
 ## Measuring search
 
@@ -43,8 +43,8 @@ deno task search:measure 2027-01-01T00:00:00Z
 Omitting the argument retains the first clock. Supply a UTC timestamp ending
 in `Z`, with seconds and optionally one to three fractional digits. Invalid
 calendar dates, offsets, date-only inputs and extra arguments fail before
-generation. Compare record counts, uncompressed bytes and ordered result IDs
-alongside the [local query timings](architecture.md#search-measurements-by-publication-date).
+generation. Compare record counts, uncompressed bytes and ordered result addresses
+alongside the [local query timings](architecture.md#search-measurements).
 Use the actual publication instant when measuring a newly approved page.
 
 A valid clock still requires a consistent collection. On 2026-12-18 UTC

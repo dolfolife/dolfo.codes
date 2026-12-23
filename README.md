@@ -1,6 +1,6 @@
 # dolfo.codes
 
-Dolfo’s personal website is generated offline from Markdown by strict TypeScript and Pandoc. The same sources drive reading pages, Projects, Lab, Search and the public knowledge catalogs.
+Dolfo’s personal website is generated offline from Markdown by strict TypeScript and Pandoc. The same sources drive Dolfo Writes, Dolfo Codes, Dolfo About, Search and the public knowledge catalogs.
 
 ## Local development
 
@@ -32,7 +32,7 @@ Edit Markdown under `content/`. Follow the [content model](docs/content-model.md
 
 ## Offline migration inventory
 
-The [typed website migration](docs/architecture.md) starts with a release freeze and a repository inventory. From the repository root with preinstalled Deno 2.9.8 run
+The inventory compares today's content and addresses with the original site. From the repository root with preinstalled Deno 2.9.8 run
 
 ```sh
 deno task inventory:check
