@@ -227,25 +227,46 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
   );
   ensure(
     about.includes('aria-label="Dolfo About" aria-current="page"') &&
-      about.includes(docker.route) &&
-      about.includes("<h2>Selected writing</h2>") &&
-      !/Published|Updated|datePublished|dateModified|min read/.test(about) &&
-      about.includes('href="/projects/"') === hasProjects &&
+      about.includes("<title>Dolfo About</title>") &&
+      about.includes(
+        '<meta name="description" content="How I lead, what I build, where I’ve worked and how to get in touch.">',
+      ) &&
+      about.includes('<h1 class="name">Dolfo <b>About</b></h1>') &&
+      !/Published|Updated|datePublished|dateModified|min read|By Dolfo|On this page/
+        .test(about) &&
       get("/projects/").status === (hasProjects ? 200 : 404),
-    "About and conditional projects",
+    "About page",
   );
   const profile = about.split("<main")[1].split("</main>")[0];
+  const text = profile.slice(profile.indexOf(">") + 1).replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ").replace(/ ([.,])/g, "$1").trim();
   ensure(
-    profile.includes(
-      '<p class="lead">I’m Rodolfo (Dolfo) Sanchez, a Software Engineering Manager.</p>',
-    ) &&
-      profile.includes('<a href="https://github.com/dolfolife">GitHub</a>') &&
-      profile.includes(
-        '<a href="https://www.linkedin.com/in/dolfolife">LinkedIn</a>',
-      ) &&
-      profile.includes("<p>Email me at me@dolfo.codes.</p>") &&
-      !profile.includes("mailto:"),
-    "Approved About identity and contact",
+    text ===
+      "Dolfo About I’m Rodolfo Sanchez. Call me Dolfo. I’m a software engineering manager, and I still build. " +
+        "How I lead I want a team to know what it’s aiming for and to feel safe saying when something is wrong. Sometimes a teammate needs advice, and sometimes a question helps more. When things break, I look for what to fix, not who to blame. " +
+        "What I build I like to know why something should exist before I work out how. These days I’m building with AI: an open source tool for tracking work between people and agents, a trip planner for groups, and a team of AI experts for the home. They’re all in Dolfo Codes. " +
+        "Before this I led platform engineering teams at VMware and Pivotal, and I was an engineer at Pivotal before I managed there. I also helped maintain Knative, an open source project for running serverless and event-driven applications on Kubernetes. " +
+        "Away from the keyboard, I bake bread, run, and look at the ocean whenever I can. " +
+        "Get in touch Email me at me@dolfo.codes, or find me on GitHub and LinkedIn. If we’re going to work together, my user manual explains how I work best. " +
+        "Read Dolfo Writes Explore Dolfo Codes",
+    "Approved About copy: " + text,
+  );
+  ensure(
+    [...profile.matchAll(/<a [^>]*?href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((
+          m,
+        ) => m[2] + " " + m[1]
+        ).join() === [
+          "Dolfo Codes /projects/",
+          "me@dolfo.codes mailto:me@dolfo.codes",
+          "GitHub https://github.com/dolfolife",
+          "LinkedIn https://www.linkedin.com/in/dolfolife",
+          "my user manual https://github.com/dolfolife/dolfolife/tree/main/user-manual",
+          "Read Dolfo Writes /posts/",
+          "Explore Dolfo Codes /projects/",
+        ].join() &&
+      profile.split('<section class="contact">').length === 2 &&
+      !profile.includes('class="primary"'),
+    "Approved About links",
   );
   for (const article of expected) {
     const html = await get(article.route).text();

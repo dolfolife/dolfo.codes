@@ -46,17 +46,22 @@ The description of Dolfo Codes names only the projects on the page, so a
 private draft is never mentioned. It becomes the approved sentence once all
 three projects are public.
 
-About lists all eligible projects using the same
-summary rows as Home, followed by selected writing. It omits
-the project section when empty. The undated About page keeps the full name,
-role and selectable email in Markdown. Profile links come from the author
-registry, preserving the Dolfo byline on historical articles. Curated IDs
-in `src/render/pages.ts` resolve only against eligible records.
+### Dolfo About
+
+`content/about.md` holds the text. Whatever comes before its first heading
+opens the page in large type. Each heading then sits beside its text, as on
+project pages. `src/render/about.ts` adds the contact panel and the two closing
+links, so an email link never has to be allowed in Markdown. The homepage uses
+the same contact sentence.
+
+The page has no project or article lists, date or byline. Its `summary` is the
+description for search engines and is not shown on the page. The full name
+appears here and on no other page, and the generated-site check enforces that.
 
 Lab has no page today because it has no entries. Publishing an experiment or
 playbook brings `/lab/` back. Until then it redirects.
 
-Project rows on Home and About show the status alongside the date. Experiments
+Project rows on Home show the status alongside the date. Experiments
 can end with a separate limitations section.
 
 ### Old addresses
@@ -293,15 +298,15 @@ under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 17 pages | 151,578 | 220,000 |
+| HTML across 17 pages | 151,501 | 220,000 |
 | Largest HTML page | 31,689 | 40,000 |
-| Stylesheet | 11,422 | 14,000 |
+| Stylesheet | 11,558 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
 | JavaScript across three files | 7,895 | 8,000 |
-| Search index at `/index.json` | 112,065 | 150,000 |
+| Search index at `/index.json` | 113,421 | 150,000 |
 | Media including icons, without fonts | 540,580 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 1,007,655 | 1,200,000 |
+| Entire public tree | 1,009,078 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

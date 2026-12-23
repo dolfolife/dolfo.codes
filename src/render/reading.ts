@@ -33,6 +33,16 @@ export function rail(headings: Heading[]) {
     : "";
 }
 
+// Puts each main heading beside its own text on wide screens.
+export function rows(html: string) {
+  return html.split(/(?=<h2[ >])/).filter((part) => part.trim()).map((part) => {
+    const end = part.startsWith("<h2") ? part.indexOf("</h2>") + 5 : 0;
+    return `<section class="row">${part.slice(0, end)}<div class="prose">${
+      part.slice(end)
+    }</div></section>`;
+  }).join("");
+}
+
 export function cover({ cover }: Entry) {
   return cover
     ? `<figure><img src="${escape(cover.image)}" alt="${escape(cover.alt)}">${

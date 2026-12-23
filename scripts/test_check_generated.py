@@ -140,6 +140,11 @@ class GeneratedSiteTests(unittest.TestCase):
             self.page.write_text(raw + markup)
             self.assertIn("unsafe markup", self.errors())
 
+    def test_full_name(self):
+        raw = self.page.read_text()
+        self.page.write_text(raw.replace("Text", "Rodolfo"))
+        self.assertIn("full name outside Dolfo About", self.errors())
+
     def test_groups_and_featured(self):
         writes = self.root / "posts/index.html"
         original = writes.read_text()

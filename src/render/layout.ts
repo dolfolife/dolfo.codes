@@ -39,6 +39,13 @@ export function profileLinks(author: Entry["author"]) {
   });
 }
 
+// The same sentence on the homepage and Dolfo About.
+export function contactLine() {
+  return `Email me at <a href="mailto:me@dolfo.codes">me@dolfo.codes</a>, or find me on ${
+    profileLinks("dolfo").join(" and ")
+  }.`;
+}
+
 export type Layout = ReturnType<typeof createLayout>;
 export function createLayout(routes: ReadonlySet<string>) {
   const sections = [
@@ -65,8 +72,9 @@ export function createLayout(routes: ReadonlySet<string>) {
     ).join("");
     const head = heads.get(route);
     const description = head?.description ?? summary ??
-      (entry?.type === "article" || entry?.type === "project"
-        ? entry.summary
+      (entry?.type === "article" || entry?.type === "project" ||
+          route === "/about/"
+        ? entry?.summary
         : undefined);
     const markdown = entry && mirrorPath(entry);
     return `<!doctype html>

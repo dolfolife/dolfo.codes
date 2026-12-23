@@ -1,9 +1,10 @@
 import { authors, type Entry, groups } from "../content/types.ts";
+import { about } from "./about.ts";
 import { article } from "./article.ts";
 import { escape } from "./html.ts";
 import { project } from "./projects.ts";
 import { limitations } from "./lab.ts";
-import { introduction, type Layout, profileLinks } from "./layout.ts";
+import { contactLine, introduction, type Layout } from "./layout.ts";
 import { contents, cover, references, related } from "./reading.ts";
 import { articles, date, list } from "./topics.ts";
 import type { markdown } from "./markdown.ts";
@@ -16,7 +17,7 @@ export function home(
   posts: Entry[],
   projects: Entry[],
   lab: Entry[],
-  about: boolean,
+  hasAbout: boolean,
 ) {
   const selected = projects.length
     ? projects.slice(0, 3)
@@ -50,11 +51,9 @@ ${
         : ""
     }
 <div class="contact"><h2 id="contact" tabindex="-1">Get in touch</h2>
-<p>Email me at <a href="mailto:me@dolfo.codes">me@dolfo.codes</a>, or find me on ${
-      profileLinks("dolfo").join(" and ")
-    }.</p>
+<p>${contactLine()}</p>
 ${
-      about
+      hasAbout
         ? '<p>More about me in <a href="/about/">Dolfo About</a>.</p>'
         : ""
     }</div>`,
@@ -77,18 +76,6 @@ export function writing(layout: Layout, posts: Entry[]) {
     }${section("No group yet", grouped())}</div>`,
   );
 }
-function aboutSections(e: Entry, entries: Entry[]) {
-  const projects = entries.filter((item) => item.type === "project");
-  const writing = picks(entries.filter((p) => p.type === "article"), [
-    "mentoring",
-    "delivery-modes",
-    "docker-sandboxes",
-  ]);
-  return `<p class="artifacts">${profileLinks(e.author).join(" ")}</p>
- ${projects.length ? `<h2>Projects</h2>${list(projects)}` : ""}
- ${writing.length ? `<h2>Selected writing</h2>${list(writing)}` : ""}`;
-}
-
 export function resource(
   layout: Layout,
   e: Entry,
@@ -97,6 +84,14 @@ export function resource(
 ) {
   if (e.type === "article") return article(layout, e, rendered, entries);
   if (e.type === "project") return project(layout, e, rendered, entries);
+  if (e.route === "/about/") {
+    return about(
+      layout,
+      e,
+      rendered,
+      entries.some((p) => p.type === "project"),
+    );
+  }
   const { html, headings, content, hasCode } = rendered;
   const minutes = Math.ceil(content.trim().split(/\s+/).length / 220);
   const more = related(e, entries);
@@ -129,7 +124,6 @@ export function resource(
  ${contents(headings)}
  ${html ? `<section class="prose">${html}</section>` : ""}
  ${limitations(e)}
- ${e.route === "/about/" ? aboutSections(e, entries) : ""}
  ${references(e)}
  </article>
  ${more.length ? `<aside><h2>Related work</h2>${list(more, true)}</aside>` : ""}

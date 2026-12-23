@@ -171,7 +171,7 @@ Deno.test("article, project revision and Lab review stay in memory and leave pub
       (await get("/knowledge/topics.json").text()).includes(draft.id),
       "Topic",
     );
-    for (const path of ["/", "/about/"]) {
+    for (const path of ["/", "/projects/"]) {
       const listing = await get(path).text();
       ensure(
         listing.includes("Private project description.") ===
@@ -350,7 +350,6 @@ Deno.test("each simulated private product preview isolates copy, links and media
     for (
       const path of [
         "/",
-        "/about/",
         "/projects/",
         "/index.json",
         "/knowledge/index.json",

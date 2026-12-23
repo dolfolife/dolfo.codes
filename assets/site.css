@@ -30,14 +30,14 @@ a:active,summary:active{text-decoration-style:double}
 
 .skip:focus{margin-top:var(--sm)}
 .skip:not(:focus){position:absolute;clip-path:inset(100%)}
-body>header nav,footer,.topics,.artifacts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sm) var(--lg)}
+body>header nav,footer,.topics{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sm) var(--lg)}
 body>header{padding:1.25rem 0}
 body>header nav{gap:0 clamp(.5rem,3vw,2rem)}
 footer{gap:0 var(--lg);margin-top:clamp(4rem,9vw,8rem);padding-bottom:3rem;color:var(--muted)}
 .brand{margin-right:auto;font-size:1.25rem;font-weight:700}
 :is(body>header,footer) a:not(:hover,:active,[aria-current]),.brand:not(:hover,:active){text-decoration:none}
-:is(body>header,footer,.topics,.artifacts) a,.skip:focus{display:inline-flex;align-items:center}
-:is(body>header,footer,.topics,.artifacts) a,.skip,summary,button,input,select{min-height: 44px;min-width: 44px;max-width:100%}
+:is(body>header,footer,.topics) a,.skip:focus{display:inline-flex;align-items:center}
+:is(body>header,footer,.topics) a,.skip,summary,button,input,select{min-height: 44px;min-width: 44px;max-width:100%}
 #theme{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:50%;background:none;color:inherit}
 #theme:hover{color:var(--accent)}
 #theme:not([aria-pressed]){visibility:hidden}
@@ -62,7 +62,7 @@ footer{gap:0 var(--lg);margin-top:clamp(4rem,9vw,8rem);padding-bottom:3rem;color
 
 .name{font-size:var(--name);line-height:1;letter-spacing:-.045em;margin:clamp(3rem,7vw,6rem) 0 clamp(2.5rem,5vw,4.5rem)}
 .name b{font-weight:600;color:var(--accent)}
-main:has(.groups,.row,.project){max-width:none}
+main:has(.groups,.row,.project,.about){max-width:none}
 .groups{display:grid;gap:clamp(4rem,9vw,8rem) 4rem}
 .groups h2{font-size:clamp(1.75rem,3vw,2.6rem);letter-spacing:-.03em;margin:0 0 2rem}
 .list{list-style:none;display:grid;gap:var(--xl);margin:0;padding:0}
@@ -99,7 +99,7 @@ summary::after{content:"+" / "";margin-left:auto;font-size:1.4rem}
 .project .lead{max-width:40ch}
 .status{margin:var(--md) 0;font-weight:600;color:var(--accent)}
 .row{display:grid;gap:1.25rem;margin-top:clamp(4rem,9vw,8rem)}
-.project .row{margin-top:clamp(2.5rem,5vw,4.5rem)}
+:is(.project,.about) .row{margin-top:clamp(2.5rem,5vw,4.5rem)}
 .row h2{font-size:clamp(1.75rem,3vw,2.6rem);letter-spacing:-.03em;margin:0}
 .row h2 a:not(:hover,:active){text-decoration-color:var(--line)}
 .row>div:last-child{max-width:38em;font-size:clamp(1.125rem,1.4vw,1.3rem)}
@@ -107,6 +107,8 @@ summary::after{content:"+" / "";margin-left:auto;font-size:1.4rem}
 .row>.prose>*{max-width:none}
 .project .primary{margin-top:var(--sm)}
 .row .status{margin:var(--sm) 0 0}
+.opening{max-width:32ch;font-size:clamp(1.5rem,2.8vw,2.4rem);line-height:1.25}
+.go{display:flex;flex-wrap:wrap;gap:var(--sm) 1.75rem;margin-top:2rem}
 .action{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .more{display:grid;gap:1.25rem;margin-top:clamp(4rem,9vw,8rem);border-top:1px solid var(--line);padding-top:2rem}
 .more h2{font-size:clamp(1.75rem,3vw,2.6rem);letter-spacing:-.03em;margin:0}
