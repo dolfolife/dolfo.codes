@@ -9,8 +9,8 @@ There is no dashboard build command. Even `deno task build` writes to a
 fresh directory on each run and skips the release packaging step.
 
 The repository contains no prebuilt site, so a Vercel Git deployment of a
-branch has nothing to serve. Disable Vercel Git deployments and publish only
-through the workflows. After the [settings audit](#read-only-settings-audit),
+branch has nothing to serve. `vercel.json` disables Vercel Git deployments.
+Keep it in place and publish only prebuilt releases. After the [settings audit](#read-only-settings-audit),
 use these values.
 
 | Vercel setting | Target for prebuilt releases |
