@@ -1,6 +1,29 @@
 # AI-readiness assessment
 
-## Offline discovery evidence · 2026-12-22
+## Offline evidence traversal · 2026-12-23
+
+The [HTML evidence guide](knowledge-interface.md#following-evidence-in-html)
+describes the path from `/agents/` to the homepage and canonical articles.
+`data/evidence.json` has no approved profile or claims. The current public build
+offers Writing and catalog discovery. The WorkChoir origin article is the only
+approved Markdown mirror. Docker Sandboxes remains HTML only.
+
+- For AC2, `scripts/smoke_discovery.ts` uses in-memory requests to check the
+  approach, Writing, available claims, decision links and canonical HTML.
+  `tests/discovery_test.ts` supplies a synthetic reviewed example through the
+  public resolver. It exercises heading and excerpt citations without running
+  browser scripts.
+- For AC3 and AC8, `scripts/check_generated.py` compares rendered elements,
+  fragment targets, visible citations, dates and unknown states with the
+  resolved record in the private build manifest and published resource fields.
+  The fixture also tests altered text, hidden content and mismatched sources.
+  Approval references and source fingerprints stay outside the public projection.
+
+Run `deno task validate` offline. Fixture results do not validate real editorial
+copy, reader comprehension, browser history, screen-reader behavior, live access,
+indexing or assistant answers. Those checks remain separate.
+
+## Earlier offline discovery evidence · 2026-12-22
 
 The [knowledge interface](knowledge-interface.md) exposes three v1 catalogs, a For Agents guide and experimental `/llms.txt`. The local build has ten articles, one undated About page, seven populated topics and zero public projects. Structured metadata uses the author registry’s ID and display name. External profiles remain unverified and are omitted.
 

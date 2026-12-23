@@ -1,3 +1,4 @@
+import { escape } from "../src/render/html.ts";
 import { preview } from "../src/preview.ts";
 import { origin } from "../src/content/routes.ts";
 import { ensure } from "../src/content/validate.ts";
@@ -89,7 +90,8 @@ export async function smoke(
     );
     const node = JSON.parse(graph[1])["@graph"][0];
     ensure(
-      node.url === item.canonical && node.identifier === item.id &&
+      node.name === item.title && node.url === item.canonical &&
+        node.identifier === item.id &&
         node.author.identifier === item.author.id &&
         node.author.name === item.author.name &&
         node.datePublished === item.publishedAt &&
@@ -97,6 +99,98 @@ export async function smoke(
       "Citation mismatch",
     );
     return page;
+  }
+  // Follow the same main-content links as a reader, ignoring shared navigation.
+  const main = (page: string) => {
+    const body = page.match(
+      /<main id="site:main" tabindex="-1">([\s\S]*?)<\/main>/,
+    )?.[1];
+    ensure(body, "Missing main content");
+    return body;
+  };
+  const directoryLinks = main(guide);
+  const home = main(await html("/#approach"));
+  ensure(
+    directoryLinks.includes('href="/#approach"') &&
+      home.includes('<h1 id="approach" tabindex="-1">') &&
+      home.includes('href="/posts/"'),
+    "Missing approach or Writing",
+  );
+  await html("/posts/");
+  const claims = Array.from(
+    home.matchAll(/<div id="claim-([^"]+)"([^>]*)>([\s\S]*?)<\/div>/g),
+  );
+  const links = Array.from(
+    directoryLinks.matchAll(/href="\/#claim-([^"]+)"/g),
+    (m) => m[1],
+  );
+  ensure(
+    JSON.stringify(links) === JSON.stringify(claims.map((m) => m[1])),
+    "Guide claim mismatch",
+  );
+  const revision = home.match(/data-revision="([^"]+)"/)?.[1];
+  if (revision) {
+    const label = "Evidence revision <code>" + revision + "</code>";
+    ensure(
+      home.includes(label) && directoryLinks.includes(label),
+      "Mixed evidence revision",
+    );
+  }
+  const example = home.match(
+    /<article id="article-([^"]+)" data-author="([^"]+)" data-verification="([^"]+)">([\s\S]*?)<\/article>/,
+  );
+  if (example) {
+    const [, id, author, state, body] = example;
+    const row = resources.find((r) => r.id === id);
+    ensure(
+      row?.type === "article" && row.author.id === author &&
+        body.includes(escape(row.title)) &&
+        directoryLinks.includes('href="/#decision"') &&
+        home.includes('href="#example"') && body.includes('href="#decision"') &&
+        body.includes('id="decision"') && body.includes('href="#approach"'),
+      "Broken example journey",
+    );
+    if (state === "article-verified") {
+      ensure(
+        body.includes('href="' + row.canonical + '">Read the original article'),
+        "Missing original",
+      );
+      await citation(row);
+    }
+  }
+  for (const [, id, attrs, body] of claims) {
+    ensure(
+      revision && attrs.includes('data-status="verified-from-source"') &&
+        !/<(?:template\b|[^>]*\s(?:hidden|style=|aria-hidden="true"))/.test(
+          "<div " + attrs + ">" + body,
+        ),
+      "Hidden or unverified claim " + id,
+    );
+    const citations = Array.from(
+      body.matchAll(/<a data-source="([^"]+)" href="([^"]+)">([^<]+)<\/a>/g),
+    );
+    ensure(citations.length, "Uncited claim " + id);
+    for (const [, source, href, title] of citations) {
+      const [canonical, fragment] = href.split("#");
+      const row = resources.find((r) => r.canonical === canonical);
+      ensure(
+        row?.type === "article" && title === escape(row.title) &&
+          home.includes(
+            'id="source-' + source +
+              '" tabindex="-1" data-kind="original-article" data-verification="article-text-checked" data-entry="' +
+              row.id + '"',
+          ),
+        "Wrong claim source " + id,
+      );
+      const prose = (await citation(row)).match(
+        /<section class="prose">([\s\S]*?)<\/section>/,
+      )?.[1];
+      ensure(
+        prose && (!fragment || (prose.includes('id="' + fragment + '"') &&
+          body.includes(" · #" + fragment))),
+        "Missing claim destination " + id,
+      );
+    }
   }
   const articlePage = await citation(article);
   for (const id of article.projects) {

@@ -75,9 +75,16 @@ def valid_resource_body(entry, page):
             and not page.reading_time)
 
 
+def concealed(tag, attrs):
+    return (tag in ("template", "noscript") or "inert" in attrs or "style" in attrs
+            or "hidden" in attrs or (attrs.get("aria-hidden") or "").lower() == "true")
+
+
 class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
+        self.main = ET.Element("main")
+        self.stack = []
         self.ids = set()
         self.headings = []
         self.toc = []
@@ -110,13 +117,21 @@ class Page(HTMLParser):
         self.reading_time = False
         self.paragraph = None
         self.errors = []
-        self.feed(path.read_text(encoding="utf-8"))
+        self.feed(path if isinstance(path, str) else path.read_text(encoding="utf-8"))
         self.close()
 
     def handle_starttag(self, tag, attrs):
         if len(attrs) != len(dict(attrs)):
             self.errors.append("duplicate attribute")
         attrs = dict(attrs)
+        if tag == "main":
+            self.stack = [self.main]
+        elif self.stack:
+            child = ET.SubElement(self.stack[-1], tag, attrs)
+            if tag not in ("br", "img", "hr", "input", "source", "wbr", "col", "track"):
+                self.stack.append(child)
+        if tag in ("html", "body", "main") and concealed(tag, attrs):
+            self.errors.append("hidden content")
         if tag == "section" and "article" in self.landmarks:
             self.has_section = True
         if tag == "p" and "article" in self.landmarks:
@@ -182,6 +197,12 @@ class Page(HTMLParser):
             return
         if self.external_target is not None:
             self.link_text += data
+        if self.stack:
+            parent = self.stack[-1]
+            if len(parent):
+                parent[-1].tail = (parent[-1].tail or "") + data
+            else:
+                parent.text = (parent.text or "") + data
         self.text.append(data)
         if self.paragraph == "meta" and " min read" in data:
             self.reading_time = True
@@ -193,6 +214,8 @@ class Page(HTMLParser):
             self.title += data
 
     def handle_endtag(self, tag):
+        if self.stack and self.stack[-1].tag == tag:
+            self.stack.pop()
         if tag == "a" and self.external_target is not None:
             self.external_links.append((self.external_target, self.link_text))
             self.external_target = None
@@ -384,6 +407,188 @@ def check_xml(root, expected, resources, feeds):
                 yield f"{path}: inconsistent RSS item"
 
 
+def check_evidence(pages, evidence, resources):
+    """Check the rendered document independently of the TypeScript templates."""
+    home, guide = pages["/"].main, pages["/agents/"].main
+    journey = home.find("./div[@class='journey']")
+    if journey is None or "/#approach" not in pages["/agents/"].main_links:
+        yield "missing approach journey"
+        return
+
+    fields = {"data-revision", "data-attribution", "data-status", "data-source",
+              "data-author", "data-verification", "data-outcome", "data-entry", "data-kind"}
+    for root in (home, guide):
+        level = 0
+        for node in root.iter():
+            if node.tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+                if int(node.tag[1]) > level + 1:
+                    yield "skipped evidence heading"
+                level = int(node.tag[1])
+            if (node.tag == "div" and node.get("class") == "handoff"
+                    and not any("id" in n.attrib or n.tag == "a" for n in node.iter())):
+                continue
+            if any(k.startswith("data-") and k not in fields for k in node.attrib):
+                yield "unexpected evidence attribute"
+            if concealed(node.tag, node.attrib):
+                yield "hidden evidence"
+
+    def text(node):
+        return " ".join("".join(node.itertext()).split()) if node is not None else ""
+
+    def dates(node):
+        return [(t.get("datetime"), text(t)) for t in node.iter("time")]
+
+    def expected_dates(*values):
+        return [(v, v[:10]) for v in values if v]
+
+    def links(node):
+        return [a.get("href") for a in node.iter("a")]
+
+    def indexed(prefix):
+        return {n.get("id")[len(prefix):]: n for n in home.iter()
+                if n.get("id", "").startswith(prefix)}
+
+    profile = evidence["profile"]
+    example = next(iter(evidence["articles"]), None)
+    claims = indexed("claim-")
+    sources = indexed("source-")
+    profiles = indexed("profile-")
+    articles = indexed("article-")
+    if not profile:
+        if (claims or sources or profiles or articles or journey.get("data-revision")
+                or any((h or "").startswith(("/#claim-", "/#profile-", "/#decision", "/#example"))
+                       for h in links(guide))):
+            yield "unexpected evidence"
+        return
+
+    revision = evidence["revision"]
+    identity = profiles.get(profile["id"])
+    if (identity is None or len(profiles) != 1 or journey.get("data-revision") != revision
+            or "/#profile-" + profile["id"] not in links(guide)
+            or any("Evidence revision " + revision not in text(n) for n in (identity, guide))
+            or any(value and value not in text(identity)
+                   for value in (profile["displayName"], profile["role"], profile["bio"]))
+            or dates(identity) != expected_dates(profile["reviewedAt"])
+            or links(identity) != ["#source-" + key for key in profile["evidenceIds"]]):
+        yield "inconsistent evidence profile or revision"
+
+    records = {r["id"]: r for r in resources}
+    by_id = {s["id"]: s for s in evidence["sources"]}
+    expected = list(profile["approachClaims"])
+    used = set(profile["evidenceIds"])
+    if set(articles) != ({example["id"]} if example else set()):
+        yield "wrong featured article"
+        return
+    if example:
+        article = articles[example["id"]]
+        row = records.get(example["id"])
+        card = article.find("./section[@class='feature']")
+        decision = article.find(".//dl[@class='decision']")
+        if (card is None or decision is None or row is None
+                or card.find("aside") is None or card.find("div") is None):
+            yield "missing example or decision"
+            return
+        used.update([example["sourceId"], *example["relatedEvidenceIds"]])
+        original = example["canonicalUrl"]
+        note = card.find("aside")
+        primary = by_id[example["sourceId"]]
+        target = "/posts/" if example["verification"] == "unavailable" else primary["url"]
+        if (note.get("data-source") != primary["id"] or text(note.find("p")) != primary["supportScope"]
+                or dates(note) != expected_dates(primary["observedAt"])
+                or links(note) != [target, "#source-" + primary["id"]]):
+            yield "wrong example source"
+        related = article.findall("./ul/li/a")
+        if ([(a.get("data-source"), a.get("href"), text(a)) for a in related]
+                != [(k, by_id[k]["url"], by_id[k]["title"]) for k in example["relatedEvidenceIds"]]):
+            yield "wrong related evidence"
+        if (article.get("data-author") != profile["id"] or row["author"] != example["authorId"]
+                or example["authorId"] != profile["id"] or row["type"] != "article"
+                or article.get("data-verification") != example["verification"]
+                or example["revision"] != revision or profile["revision"] != revision
+                or not {"/#example", "/#decision"}.issubset(links(guide))
+                or example["title"] != row["title"] or text(card.find(".//h3")) != row["title"]
+                or example["topics"] != row["topics"]
+                or example["publishedAt"] != row.get("publishedAt")
+                or example["modifiedAt"] != row.get("updatedAt")
+                or dates(card.find("div")) != expected_dates(row.get("publishedAt"), row.get("updatedAt"))
+                or (example["summary"] and (example["summary"] != row.get("summary")
+                                            or example["summary"] not in text(card)))
+                or (original and (original != ORIGIN + row["route"] or original not in links(article)))
+                or (not original and ORIGIN + row["route"] in links(article))
+                or decision.get("data-outcome") != example["outcome"]["status"]):
+            yield "inconsistent featured article"
+        rows = [("Situation", [example["situation"]]), ("Choice", [example["decision"]]),
+                ("Alternatives", example["alternatives"]), ("Benefit", [example["benefit"]]),
+                ("Cost", [example["cost"]]), ("Outcome", [example["outcome"]["claim"]])]
+        if len(decision) != len(rows):
+            yield "missing decision fields"
+        for field, (label, values) in zip(decision, rows):
+            items = [c for c in values if c]
+            expected.extend(items)
+            value = field.find("dd")
+            missing = ("Not reported in the original article" if label == "Outcome"
+                       and example["outcome"]["status"] == "not-reported" else "Unknown")
+            if (value is None or text(field.find("dt")) != label
+                    or [n.get("id") for n in value] != ["claim-" + c["id"] for c in items]
+                    or (not items and text(value) != missing)):
+                yield "wrong decision field " + label
+
+    ids = [c["id"] for c in expected]
+    if (list(claims) != ids or [h for h in links(guide) if (h or "").startswith("/#claim-")]
+            != ["/#claim-" + key for key in ids]):
+        yield "wrong evidence anchors"
+        return
+    for claim in expected:
+        node = claims[claim["id"]]
+        used.update(claim["sourceIds"])
+        locator = claim["supportLocator"]
+        fragment = locator if locator.startswith("#") else ""
+        label = "Author’s account" if claim["attribution"] == "author-assertion" else "Editorial interpretation"
+        citations = node.findall("a[@data-source]")
+        paragraph = node.find("p")
+        display_locator = fragment or "“" + locator + "”"
+        if (node.get("data-attribution") != claim["attribution"] or paragraph is None
+                or (paragraph.tail or "").strip() != label + " ·"
+                or [(text(a), a.get("href")) for a in node.findall("a") if not a.get("data-source")]
+                != [(key, "#source-" + key) for key in claim["sourceIds"]]
+                or [(t.tail or "").strip().removesuffix(" ·") for t in node.findall("time")]
+                != ["· " + display_locator] * len(claim["sourceIds"])
+                or node.get("data-status") != claim["status"] or claim["revision"] != revision
+                or paragraph.text != claim["text"] or len(paragraph)
+                or [a.get("data-source") for a in citations] != claim["sourceIds"]
+                or dates(node) != expected_dates(*(by_id[k]["observedAt"] for k in claim["sourceIds"]))):
+            yield "inconsistent claim " + claim["id"]
+        for link in citations:
+            source = by_id.get(link.get("data-source"))
+            if (not source or source["verification"] != "article-text-checked"
+                    or link.get("href") != source["url"] + fragment or text(link) != source["title"]):
+                yield "mismatched citation"
+                continue
+            page = pages.get(urlsplit(source["url"]).path)
+            prose = page.main.find(".//section[@class='prose']") if page else None
+            if (prose is None or any(concealed(n.tag, n.attrib) and (text(n) or n.get("id"))
+                                     for n in prose.iter())
+                    or (fragment and fragment[1:] not in page.headings)
+                    or (not fragment and locator not in text(prose))):
+                yield "missing original passage"
+
+    if set(sources) != used:
+        yield "wrong source list"
+        return
+    for key, node in sources.items():
+        s = by_id[key]
+        row = records.get(s["entryId"])
+        if (s["revision"] != revision or text(node.find("code")) != key
+                or node.get("data-entry") != s["entryId"] or node.get("data-kind") != s["kind"]
+                or node.get("data-verification") != s["verification"]
+                or s["supportScope"] not in text(node) or s["title"] not in text(node)
+                or dates(node) != expected_dates(s["observedAt"])
+                or links(node) != ([] if s["verification"] == "unavailable" else [s["url"]])
+                or (s["kind"] == "original-article" and (not row or s["url"] != ORIGIN + row["route"]
+                                                         or s["title"] != row["title"]))):
+            yield "inconsistent evidence source " + key
+
+
 def check_site(root, manifest):
     resources = manifest["resources"]
     routes = [a["route"] for a in resources]
@@ -488,6 +693,8 @@ def check_site(root, manifest):
     pages = {r: Page(root / r[1:] / "index.html") for r in expected if r + "index.html" in files}
     if "/404.html" in files:
         pages["/404.html"] = Page(root / "404.html")
+    if "/" in pages and "/agents/" in pages:
+        yield from check_evidence(pages, manifest["evidence"], resources)
     for route, page in pages.items():
         section = "/#approach" if route == "/" else "/" + route.split("/")[1] + "/"
         state = "page" if route == "/" or section == route else "location"

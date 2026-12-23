@@ -1,3 +1,5 @@
+import { evidenceFingerprint } from "../src/content/evidence.ts";
+import type { EvidenceRegistry } from "../src/content/types.ts";
 import { generate } from "../src/build.ts";
 import { preview } from "../src/preview.ts";
 import { loadCollection, parseLiveSource } from "../src/content/collection.ts";
@@ -204,5 +206,142 @@ Deno.test("real discovery requires the sole origin mirror and reciprocal WorkCho
       continue;
     }
     throw Error("Accepted inconsistent discovery at " + key);
+  }
+});
+
+Deno.test("guide and homepage resolve the same visible evidence against canonical HTML", async () => {
+  const post = fixture("example", {
+    title: "Test & review",
+    summary: "A test summary.",
+    markdownApproved: false,
+    updatedAt: "2026-02-01",
+  }, "## Findings\n\nWe chose a queue.");
+  const revision = "test-r1";
+  const common = {
+    revision,
+    observedAt: "2026-12-19",
+    supportScope: "Fixture only.",
+  };
+  const claim = {
+    revision,
+    id: "choice",
+    text: "We chose a queue.",
+    attribution: "author-assertion",
+    supportLocator: "#findings",
+    sourceIds: ["original"],
+    status: "verified-from-source",
+  } as const;
+  const registry: EvidenceRegistry = {
+    version: "0.2.0",
+    revision,
+    approvalRef: "internal-review-only",
+    profile: {
+      revision,
+      id: "dolfo",
+      displayName: "Example",
+      role: "Writer",
+      bio: null,
+      reviewedAt: "2026-12-20",
+      evidenceIds: ["home", "original"],
+      approachClaims: [{
+        ...claim,
+        id: "reading",
+        text: "A bounded interpretation.",
+        attribution: "editorial-interpretation",
+        supportLocator: "chose a queue",
+        sourceIds: ["original"],
+      }],
+    },
+    sources: [
+      {
+        ...common,
+        id: "home",
+        entryId: null,
+        fingerprint: null,
+        title: "Home",
+        url: "https://dolfo.codes/",
+        kind: "homepage",
+        verification: "snapshot-only",
+      },
+      {
+        ...common,
+        id: "original",
+        entryId: post.id,
+        fingerprint: await evidenceFingerprint(post, true),
+        title: post.title,
+        url: post.canonical,
+        kind: "original-article",
+        verification: "article-text-checked",
+      },
+    ],
+    articles: [{
+      revision,
+      id: post.id,
+      sourceId: "original",
+      verification: "article-verified",
+      situation: null,
+      decision: { ...claim, sourceIds: ["original"] },
+      alternatives: [],
+      benefit: null,
+      cost: null,
+      outcome: { status: "not-reported", claim: null },
+      relatedEvidenceIds: [],
+    }],
+  };
+  const { files, manifest } = await generate(
+    clock,
+    [...base, post],
+    undefined,
+    registry,
+  );
+  await smoke(files, "ai", post.id);
+  const read = (path: string) =>
+    new TextDecoder().decode(files.get(path + "index.html"));
+  const pages = {
+    "/": read("/"),
+    "/agents/": read("/agents/"),
+    [post.route]: read(post.route),
+  };
+  ensure(
+    !JSON.stringify({ manifest, pages }).includes("internal-review-only") &&
+      !JSON.stringify({ manifest, pages }).includes(
+        registry.sources[1].fingerprint!,
+      ),
+    "Private review data",
+  );
+  // Exercise the independent HTML parser against the actual in-memory build.
+  const child = new Deno.Command("python3", {
+    args: ["-B", "scripts/test_check_generated.py", "--evidence"],
+    stdin: "piped",
+    stderr: "piped",
+  }).spawn();
+  const writer = child.stdin.getWriter();
+  await writer.write(
+    new TextEncoder().encode(JSON.stringify({ manifest, pages })),
+  );
+  await writer.close();
+  const result = await child.output();
+  ensure(result.success, new TextDecoder().decode(result.stderr));
+  for (
+    const [path, before, after] of [
+      ["/agents/", "/#claim-choice", "/#claim-reading"],
+      ["/agents/", revision, "stale"],
+      ["/", 'data-source="original"', 'data-source="home"'],
+      ["/", 'id="claim-choice"', 'id="claim-choice" hidden'],
+      ["/", post.canonical + "#findings", post.canonical + "#missing"],
+      [post.route, 'id="findings"', 'id="other"'],
+    ]
+  ) {
+    const changed = new Map(files);
+    changed.set(
+      path + "index.html",
+      new TextEncoder().encode(read(path).replace(before, after)),
+    );
+    try {
+      await smoke(changed, "ai", post.id);
+    } catch {
+      continue;
+    }
+    throw Error("Accepted inconsistent citation " + before);
   }
 });
