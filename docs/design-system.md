@@ -32,20 +32,63 @@ at `/topics/` follows registry order and omits empty groups. Each
 pages last. Articles without topics remain
 reachable from the archive and Search.
 
-## Shared layout
+## Shared layout and design tokens
 
-Use the system sans serif for navigation, lists and section headings. Georgia
-sets the page title, introduction and long-form prose. The outer frame is
-60rem wide and the reading column stops at 46rem. At 52rem and below the
-brand gets its own line. At 36rem dates move above titles. Keep images within the
-column and allow wide tables and code to scroll locally with keyboard focus.
+The site uses the Approach first v0.2.0 light contract in
+`assets/site.css`. The proposed v0.3.0 extension adds dark values for the
+owner's two-theme requirement and error colors for both themes (AC6).
+These additions await owner review. Keep token revisions versioned and record
+the reason, affected criteria and measurements for any exceptions.
 
-Use the paper, ink, muted, link, rule, wash and accent variables in
-`assets/site.css`. The system color preference selects the palette. Links
-keep underlines in prose. The primary navigation underlines the current page
-or parent section. A skip link targets the main landmark, and the focus
-outline remains visible in both palettes. Only link color transitions, and
-only when the reader has no reduced-motion preference.
+Light is the default. The dark media query follows system changes without
+JavaScript. Native controls use the system color scheme. The header switch
+and saved preference belong to the subsequent header change.
+
+### Color and contrast (AC6)
+
+Each ratio pair gives contrast against canvas first and surface second.
+`tests/design_test.ts` linearizes sRGB channels, computes relative luminance
+and compares unrounded ratios. Every text role including syntax and focus
+colors must reach 4.5:1, including on large text. Borders require 3:1.
+
+| Role | Light | Ratios | Dark | Ratios |
+| --- | --- | --- | --- | --- |
+| Canvas | #FFFFFF | — | #101721 | — |
+| Surface | #F3F4F6 | — | #1E293B | — |
+| Text | #17202A | 16.45 / 14.95 | #F3F4F6 | 16.36 / 13.29 |
+| Muted | #374151 | 10.31 / 9.37 | #CBD5E1 | 12.12 / 9.85 |
+| Link | #174EA6 | 7.85 / 7.13 | #93C5FD | 9.98 / 8.11 |
+| Focus | #7C2D12 | 9.37 / 8.51 | #FDBA74 | 10.67 / 8.67 |
+| Border | #6B7280 | 4.83 / 4.39 | #94A3B8 | 7.02 / 5.71 |
+| Error | #991B1B | 8.31 / 7.55 | #FCA5A5 | 9.48 / 7.71 |
+
+- Underline links. Thicken the line on hover and current locations. Double
+  it on active links. Use a 3px focus outline with a 3px gap.
+- Buttons use canvas lettering over link, focus on hover and text on press.
+  The canvas ratios above also apply in reverse. Disabled controls use
+  muted lettering, surface fill and a dashed boundary. Invalid fields and
+  alerts use the error role and a thicker border. Keep errors in words.
+  Existing search and copy status messages retain normal text.
+- Code uses surface with link for keywords, focus for strings and muted for
+  comments. For future illustrations use surface, border and link strokes,
+  canvas labels on solid link fills and text labels on surface. Check
+  adjacent colors again when the illustration exists.
+
+### Layout and interaction (AC5, AC9)
+
+Use system UI with a sans-serif fallback, 1rem body text, 1.6 line height
+and 1.2 for headings. The content frame caps at 72rem with 1rem gutters,
+increasing to 2.5rem at 48rem. Current pages center a 65ch reading column.
+Entry metadata stacks above titles and search fields stack below 48rem.
+The spacing scale runs from xs through xl at 0.25, 0.5, 1, 1.5 and 2.5rem.
+Long words wrap. Wide tables and preformatted code scroll locally.
+
+Navigation, topic and artifact controls, disclosure summaries and form
+controls target at least 44px per side. Inline reading links follow the text
+line height. No motion is required or applied in either preference.
+
+Keep the skip link targeting main. Keep images within the column and retain
+keyboard focus on scrollable code and tables.
 
 ## Article components
 
@@ -91,16 +134,38 @@ During browser review, open a shared search URL, change filters by keyboard,
 check the no-results announcement and clear the form. Repeat with the index
 request blocked and with JavaScript disabled to verify static navigation.
 
-Browser review remains pending. At phone and desktop widths, check the
+Further browser review remains pending. At phone and desktop widths, check the
 Docker Sandboxes title, the Team Modes contents list, the mentoring table
 and WorkChoir code. Tab through the skip link and disclosure, follow a
 heading fragment, and compare copied text with the visible code. Repeat
 with clipboard permission denied, reduced motion and both system palettes.
 
+### Local review on 2026-12-23
+
+Headless Chromium 160 rendered generated Writing, Team Modes, Introducing
+WorkChoir and Search HTML with the stylesheet inlined and external loads
+blocked. The probe exposed the hidden search form directly and added a
+250-character code sample. It did not run page scripts.
+
+- Across 48 combinations of page, system theme, 320/390/1280 CSS px and
+  100%/200% root text size, no page exceeded its viewport. Heading and
+  entry link bounds fit. Links retained underlines. Sampled header, footer,
+  topic, summary and form targets measured at least 44 × 44 CSS px.
+  Overflowing code and tables scrolled within their containers.
+- With reduced motion emulated, sampled styles had zero transition duration.
+  In both themes Chromium showed the expected button colors and 3px focus
+  ring and offset, thicker hover and double active link underlines, error
+  input and dashed disabled select. Hover and press used forced browser
+  states. Invalid and disabled attributes were set for inspection.
+- Root scaling approximates enlarged text. Native 200% text zoom, 400%
+  browser zoom, a full keyboard and screen-reader walkthrough, media loading
+  and other browsers remain unverified. Assistance and its layout stability
+  are outside this change. These checks do not establish accessibility compliance.
+
 ## Static payload budgets
 
 The [reproduction build](engineering.md#reproducing-release-checks) at
-2026-12-22T00:00:00Z produced the following uncompressed byte counts.
+2026-12-23T08:10:02Z produced the following uncompressed byte counts.
 Limits allow roughly 25% growth, rounded up for incremental changes.
 Individual limits catch a single large page or asset even when the
 collection stays under budget.
@@ -109,12 +174,12 @@ collection stays under budget.
 | --- | ---: | ---: |
 | HTML across 36 pages | 168,852 | 220,000 |
 | Largest HTML page | 31,777 | 40,000 |
-| CSS | 5,110 | 6,500 |
+| CSS | 5,673 | 6,500 |
 | JavaScript across both modules | 6,277 | 8,000 |
 | Search index at `/index.json` | 118,281 | 150,000 |
 | Media including icons | 609,984 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 940,288 | 1,200,000 |
+| Entire public tree | 940,851 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

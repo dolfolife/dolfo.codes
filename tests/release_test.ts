@@ -1,3 +1,4 @@
+import { generate } from "../src/build.ts";
 import { ensure } from "../src/content/validate.ts";
 import { fingerprint, verifyRelease } from "../scripts/check_release.ts";
 import { checkBudgets, measure } from "../scripts/check_performance.ts";
@@ -63,4 +64,14 @@ Deno.test("raw byte budgets separate search from catalogs and catch oversized pa
     throw error;
   }
   throw Error("Accepted oversized page");
+});
+
+Deno.test("public build ships the shared stylesheet within release budgets", async () => {
+  const { files } = await generate(new Date("2026-12-23T00:00:00Z"));
+  const sizes = measure(files);
+  ensure(
+    sizes.css === Deno.statSync("assets/site.css").size,
+    "Unexpected CSS payload",
+  );
+  checkBudgets(sizes);
 });
