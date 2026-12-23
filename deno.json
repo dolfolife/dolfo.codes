@@ -5,20 +5,20 @@
   "lock": false,
   "nodeModulesDir": "none",
   "tasks": {
-    "search:measure": "deno run --no-remote --no-npm --no-prompt --allow-read=content,static,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js --allow-run=pandoc scripts/measure_search.ts",
-    "content:test": "deno test --no-remote --no-npm --no-prompt --allow-read=content,static,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js,tests/fixtures,.build/export-tests --allow-write=.build/export-tests --allow-run=pandoc,python3 tests",
+    "search:measure": "deno run --no-remote --no-npm --no-prompt --allow-read=content,static,assets/fonts,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js --allow-run=pandoc scripts/measure_search.ts",
+    "content:test": "deno test --no-remote --no-npm --no-prompt --allow-read=content,static,assets/fonts,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js,tests/fixtures,.build/export-tests --allow-write=.build/export-tests --allow-run=pandoc,python3 tests",
     "inventory": "deno run --no-remote --no-npm --no-prompt --allow-read=content,static,docs/migration-baseline.json --allow-write=docs/migration-map.json scripts/inventory.ts",
     "inventory:test": "deno test --no-remote --no-npm --no-prompt --allow-read=content,static,docs/migration-baseline.json,docs/migration-map.json,.github/workflows,scripts/validate-isolated.sh scripts/inventory_test.ts",
     "inventory:check": "deno check --no-remote --no-npm scripts/inventory_test.ts && deno lint scripts/inventory.ts scripts/inventory_test.ts && deno task inventory:test",
-    "release:check": "deno run --no-remote --no-npm --no-prompt --allow-read=.build,content,static,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js --allow-run=pandoc scripts/check_release.ts",
+    "release:check": "deno run --no-remote --no-npm --no-prompt --allow-read=.build,content,static,assets/fonts,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js --allow-run=pandoc scripts/check_release.ts",
     "performance:check": "deno run --no-remote --no-npm --no-prompt --allow-read=.build scripts/check_performance.ts",
     "pages:check": "deno run --no-remote --no-npm --no-prompt --allow-read=.build scripts/check_pages.ts",
     "release:package": "deno run --no-remote --no-npm --no-prompt --allow-read=.build --allow-write=.build scripts/package_vercel.ts",
     "deployment:verify": "deno run --no-remote --no-npm --no-prompt --allow-read=.build/candidate --allow-net=dolfo.codes:443,*.vercel.app:443 scripts/verify_deployment.ts",
     "release:export": "sh scripts/validate-site.sh --export",
     "validate": "sh scripts/validate-site.sh",
-    "build": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts && deno run --no-remote --no-npm --no-prompt --allow-run=pandoc --allow-read=content,static,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js,.build --allow-write=.build src/build.ts",
-    "preview": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts && deno run --no-remote --no-npm --no-prompt --allow-run=pandoc --allow-read=content,static,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js --allow-net=127.0.0.1:8000 src/preview.ts --public",
-    "preview:draft": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts && deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 --allow-read=content,static,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js --allow-net=127.0.0.1:8001 src/preview.ts --draft"
+    "build": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts && deno run --no-remote --no-npm --no-prompt --allow-run=pandoc --allow-read=content,static,assets/fonts,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js,.build --allow-write=.build src/build.ts",
+    "preview": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts && deno run --no-remote --no-npm --no-prompt --allow-run=pandoc --allow-read=content,static,assets/fonts,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js --allow-net=127.0.0.1:8000 src/preview.ts --public",
+    "preview:draft": "deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 scripts/check_tools.ts && deno run --no-remote --no-npm --no-prompt --allow-run=pandoc,python3 --allow-read=content,static,assets/fonts,assets/site.css,assets/reading.js,assets/search.js,assets/theme.js --allow-net=127.0.0.1:8001 src/preview.ts --draft"
   }
 }

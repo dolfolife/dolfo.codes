@@ -91,6 +91,15 @@ export function tagGroups<T extends Metadata>(entries: readonly T[]) {
   return new Map([...groups].sort(([a], [b]) => a < b ? -1 : 1));
 }
 
+export const fonts = [
+  "/assets/fonts/familjen-italic.woff2",
+  "/assets/fonts/familjen-license.txt",
+  "/assets/fonts/familjen.woff2",
+  "/assets/fonts/literata-italic.woff2",
+  "/assets/fonts/literata-license.txt",
+  "/assets/fonts/literata.woff2",
+];
+
 export const responseHeaders = {
   "Cache-Control": "no-store",
   "X-Content-Type-Options": "nosniff",
@@ -109,6 +118,7 @@ const types: Record<string, string> = {
   png: "image/png",
   jpg: "image/jpeg",
   ico: "image/x-icon",
+  woff2: "font/woff2",
 };
 export function contentType(file: string) {
   return file === "/sitemap.xml"

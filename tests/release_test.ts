@@ -47,6 +47,7 @@ Deno.test("raw byte budgets separate search from catalogs and catch oversized pa
       "/index.json",
       "/knowledge/index.json",
       "/image.svg",
+      "/text.woff2",
     ].map((path) => [path, new Uint8Array(10)]),
   );
   const sizes = measure(files);
@@ -54,17 +55,26 @@ Deno.test("raw byte budgets separate search from catalogs and catch oversized pa
   ensure(
     sizes.html === 20 && sizes.largestPage === 10 && sizes.javascript === 20 &&
       sizes.css === 10 && sizes.media === 10 && sizes.search === 10 &&
-      sizes.total === 80,
+      sizes.fonts === 10 && sizes.total === 90,
     "Wrong byte counts",
   );
-  files.set("/index.html", new Uint8Array(40001));
-  try {
-    checkBudgets(measure(files));
-  } catch (error) {
-    if (String(error).includes("largestPage exceeds")) return;
-    throw error;
+  for (
+    const [path, size, budget] of [
+      ["/index.html", 40001, "largestPage"],
+      ["/text.woff2", 160001, "fonts"],
+      ["/site.css", 14001, "css"],
+    ] as const
+  ) {
+    const copy = new Map(files);
+    copy.set(path, new Uint8Array(size));
+    let error = "";
+    try {
+      checkBudgets(measure(copy));
+    } catch (caught) {
+      error = String(caught);
+    }
+    ensure(error.includes(budget + " exceeds"), "Accepted oversized " + path);
   }
-  throw Error("Accepted oversized page");
 });
 
 Deno.test("public build ships the shared stylesheet within release budgets", async () => {
