@@ -246,27 +246,50 @@ Deno.test("typed routes, private records and collection failures", async () => {
   await rejects(json(), json({ slug: "other" }, "content/other.md"));
 });
 
-Deno.test("production remains frozen", () => {
-  assert(
-    Deno.readTextFileSync(".github/workflows/deploy-production.yaml") ===
-      `name: deploy-production
-
-on:
-  workflow_dispatch:
-
-permissions: {}
-
-jobs:
-  release-freeze:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Block production release during migration
-        run: |
-          echo "::error::production releases are frozen. See docs/migration.md."
-          exit 1
-`,
-    "production freeze changed",
+Deno.test("manual production promotion follows recovery and staging checks", () => {
+  const yaml = Deno.readTextFileSync(
+    ".github/workflows/deploy-production.yaml",
   );
+  assert(
+    /^"on":\n {2}workflow_dispatch:\n {4}inputs:/m.test(yaml) &&
+      !/^ {2}(?:push|pull_request|schedule|workflow_run):|self-hosted|: write|continue-on-error|always\(\).*promote/m
+        .test(yaml) &&
+      yaml.match(/vercel promote/g)?.length === 1,
+    "unexpected production authority",
+  );
+  let offset = 0;
+  for (
+    const step of [
+      "group: vercel-production",
+      "cancel-in-progress: false",
+      "environment: production",
+      'test "$GITHUB_REF" = "refs/heads/$BRANCH"',
+      "/runs/$GITHUB_RUN_ID/approvals",
+      "/runs/$PREVIEW/artifacts",
+      "scripts/verify_candidate.ts",
+      '--production "$PREVIEW"',
+      "sha256sum rollback.zip",
+      "set -euo pipefail",
+      'test "$latest" = "$PREVIEW"',
+      'test "$(assigned)" = "$PREVIOUS"',
+      '.readyState=="READY"',
+      'inspect "$good"',
+      'test "$target" = "$good"',
+      'probe "$url"',
+      'if [[ "$OPERATION" == release ]]',
+      "vercel deploy --prebuilt --prod --skip-domain",
+      'test "$url" = "$staged"',
+      'probe "$url" "$REVISION" --staged "$root"\n          fi\n          fresh',
+      'vercel promote "$target"',
+      'test "$(assigned)" = "$target"',
+      'probe https://dolfo.codes "$REVISION" --public',
+      "actions/upload-artifact@",
+    ]
+  ) {
+    offset = yaml.indexOf(step, offset);
+    assert(offset >= 0, "missing or misplaced " + step);
+    offset += step.length;
+  }
 });
 
 Deno.test("preview requires manual approval and verified prebuilt output", () => {

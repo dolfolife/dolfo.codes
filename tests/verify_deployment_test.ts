@@ -1,6 +1,7 @@
 import {
   candidateFiles,
   verifyDeployment,
+  verifyProtectedPreview,
 } from "../scripts/verify_deployment.ts";
 import { fingerprint } from "../scripts/check_release.ts";
 import { generate } from "../src/build.ts";
@@ -90,7 +91,19 @@ Deno.test("hosting checks use only injected HTTP responses", async (t) => {
     });
   }
   await run(origin);
-  await run("https://site-abc.vercel.app");
+  const staged = "https://site-abc.vercel.app";
+  await run(staged);
+  for (const status of [200, 401, 503]) {
+    const probe = () =>
+      verifyProtectedPreview(staged, revision, files, "test", (url, init) => {
+        if (status !== 200 && !init.headers) {
+          return Promise.resolve(new Response(null, { status }));
+        }
+        return Promise.resolve(preview(hosted, new Request(url)));
+      }, true);
+    if (status === 503) await fails(probe, "protection not confirmed");
+    else await probe();
+  }
   for (
     const url of [
       "https://dolfo.codes.example",
@@ -150,7 +163,14 @@ Deno.test("hosting checks use only injected HTTP responses", async (t) => {
   for (const [path, change, diagnostic] of faults) {
     await t.step(
       path,
-      () => fails(() => run(origin, path, change), path + ": " + diagnostic),
+      async () => {
+        for (const target of [origin, staged]) {
+          await fails(
+            () => run(target, path, change),
+            path + ": " + diagnostic,
+          );
+        }
+      },
     );
   }
   await fails(

@@ -29,7 +29,7 @@ Offline validation leaves deployment approval and external checks open.
       from every public path, search record, feed and catalog.
 - [ ] Record study authorization and adoption separately. Require distinct
       decisions for AI/privacy, code acceptance, opening a PR and publishing.
-      Preserve the deployment freeze until separately authorized.
+      Require separate environment approvals for preview and production.
 
 ## Hosting evidence
 
@@ -40,6 +40,15 @@ Offline validation leaves deployment approval and external checks open.
       protected deployment URL. Treat blocked access as incomplete evidence.
 - [ ] Keep production gated on an explicit owner decision about crawler policy.
       Expect a custom 404 for `/robots.txt` while it remains omitted.
+- [ ] Follow the [production procedure](vercel.md#promote-or-restore). Confirm
+      the current alias matches the recorded recovery ID and its archive
+      remains available. Review the latest successful preview run, SHA,
+      archive digest and production dispatch together.
+- [ ] Retain the staged production ID and hosting checks. Confirm the domain
+      stayed on the previous deployment through staging.
 - [ ] After separate production approval and promotion, verify `https://dolfo.codes`
       against the same candidate. Record UTC time and domain assignment.
       On mismatch, withhold sign-off and follow the [escalation procedure](vercel.md#diagnose-and-escalate).
+- [ ] During an authorized drill, approve rollback separately. Verify the
+      restored ID, public revision, routes, headers and exclusions. Retain
+      both runs and UTC results before updating the recovery record.

@@ -188,6 +188,7 @@ export async function verifyProtectedPreview(
   files: ReadonlyMap<string, Uint8Array>,
   secret: string | undefined,
   request: (url: string, init: RequestInit) => Promise<Response> = fetch,
+  allowPublic = false,
 ) {
   ensure(
     secret && /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(url),
@@ -199,6 +200,9 @@ export async function verifyProtectedPreview(
     signal: AbortSignal.timeout(15000),
   });
   await challenge.body?.cancel();
+  if (allowPublic && challenge.status === 200) {
+    return verifyDeployment(url, revision, files, request);
+  }
   ensure(
     [401, 403].includes(challenge.status),
     "Preview protection not confirmed",
@@ -216,20 +220,24 @@ export async function verifyProtectedPreview(
 }
 
 if (import.meta.main) {
-  const [url, revision] = Deno.args;
+  const [url, revision, mode, root = ".build/candidate"] = Deno.args;
   try {
     ensure(
       Deno.args.length === 2 ||
-        (Deno.args.length === 3 && Deno.args[2] === "--protected-preview"),
+        (Deno.args.length === 3 && mode === "--protected-preview") ||
+        (Deno.args.length === 4 && ["--staged", "--public"].includes(mode) &&
+          [".build/candidate", ".build/rollback"].includes(root)),
       "Usage: deno task deployment:verify <origin> <full-sha>",
     );
-    const files = await candidateFiles(".build/candidate", revision);
-    const count = Deno.args.length === 3
+    const files = await candidateFiles(root, revision);
+    const count = mode === "--protected-preview" || mode === "--staged"
       ? await verifyProtectedPreview(
         url,
         revision,
         files,
         Deno.env.get("VERCEL_AUTOMATION_BYPASS_SECRET"),
+        fetch,
+        mode === "--staged",
       )
       : await verifyDeployment(url, revision, files);
     console.log(
