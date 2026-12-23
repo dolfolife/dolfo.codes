@@ -54,6 +54,16 @@ export function articles(entries: Entry[], mark = true) {
     ).join("")
   }</ul>`;
 }
+// Titles and summaries, without dates.
+export function titles(entries: Entry[]) {
+  return `<ul class="list">${
+    entries.map((e) =>
+      `<li><h3><a href="${escape(e.route)}">${escape(e.title)}</a></h3>${
+        e.summary ? `<p>${escape(e.summary)}</p>` : ""
+      }</li>`
+    ).join("")
+  }</ul>`;
+}
 export function list(entries: Entry[], compact = false) {
   return `<ol class="entries">${
     entries.map((e) =>

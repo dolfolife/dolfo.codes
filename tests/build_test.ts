@@ -163,7 +163,19 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     ]
   ) ensure(homepage.includes(markup), "Homepage " + markup);
   const docker = expected.find((e) => e.id === "docker-sandboxes")!;
-  ensure(homepage.includes(docker.route), "Homepage writing");
+  ensure(
+    words.includes(
+      " Dolfo Dolfo Writes" +
+        featured.map((id) => {
+          const pick = expected.find((e) => e.id === id)!;
+          return pick.title + pick.summary;
+        }).join("") + "All of Dolfo Writes Dolfo CodesWorkChoir",
+    ) &&
+      homepage.includes('<div class="name" aria-hidden="true">Dolfo</div>') &&
+      homepage.split('class="primary"').length === 2 &&
+      !/<time|Featured|From the Lab|Recent writing/.test(homepage),
+    "Homepage sections: " + words,
+  );
   const discovery = get("/llms.txt");
   ensure(
     discovery.headers.get("content-type") === "text/plain; charset=utf-8",
@@ -221,9 +233,8 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
   const hasProjects = resources.some((e) => e.type === "project");
   const about = await get("/about/").text();
   ensure(
-    !homepage.includes("From the Lab") &&
-      manifest.resources.filter((e) => e.title === docker.title).length === 1,
-    "One Docker article and no empty Lab",
+    manifest.resources.filter((e) => e.title === docker.title).length === 1,
+    "One Docker article",
   );
   ensure(
     about.includes('aria-label="Dolfo About" aria-current="page"') &&

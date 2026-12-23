@@ -3,19 +3,25 @@
 ## Home
 
 `home` in `src/render/pages.ts` renders the approved introduction with three
-links, the project, writing and Lab lists, and a tinted contact section.
-**Read Dolfo Writes** is the only filled button. **Get in touch** moves focus
-to the contact heading at `#contact`. The browser title and search
+links, the featured articles, up to three projects and a tinted contact
+section. **Read Dolfo Writes** is the only filled button. **Get in touch**
+moves focus to the contact heading at `#contact`. The browser title and search
 description live in `src/render/layout.ts`, and the description reuses the
 introduction. Tests in `tests/build_test.ts` hold the copy word for word.
 Old links to `/#approach` still open Home.
 
-## Finding a piece
+Featured articles come from `data/featured.json`, in order. Projects come from
+the same ordered list as Dolfo Codes, with the same status and link. With no
+public project, the Codes section and its links are left out. Lab entries do
+not appear here. Search lists them.
 
-Home shows up to three recent public projects. Until one qualifies, the
-WorkChoir origin article can appear under Building in public. Recent writing
-excludes them. From the Lab appears only when an experiment or playbook is
-published.
+From 62rem, "Dolfo" stays in place while Writes changes to Codes. This is
+`position: sticky`, with no script. The fixed word is hidden from screen
+readers, and each section heading holds its full name, "Dolfo Writes" or
+"Dolfo Codes". On smaller screens the full headings show and the fixed word
+does not.
+
+## Finding a piece
 
 Dolfo Writes at `/posts/` lists every article in two groups, newest first,
 with its title, date, summary and "Featured" where it applies. From 992px the
@@ -61,8 +67,7 @@ appears here and on no other page, and the generated-site check enforces that.
 Lab has no page today because it has no entries. Publishing an experiment or
 playbook brings `/lab/` back. Until then it redirects.
 
-Project rows on Home show the status alongside the date. Experiments
-can end with a separate limitations section.
+Experiments can end with a separate limitations section.
 
 ### Old addresses
 
@@ -298,15 +303,15 @@ under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 17 pages | 151,501 | 220,000 |
+| HTML across 17 pages | 152,197 | 220,000 |
 | Largest HTML page | 31,689 | 40,000 |
-| Stylesheet | 11,558 | 14,000 |
+| Stylesheet | 12,167 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
 | JavaScript across three files | 7,895 | 8,000 |
 | Search index at `/index.json` | 113,421 | 150,000 |
 | Media including icons, without fonts | 540,580 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 1,009,078 | 1,200,000 |
+| Entire public tree | 1,010,383 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache
