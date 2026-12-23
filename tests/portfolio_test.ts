@@ -295,11 +295,11 @@ Deno.test("Home selects three projects and About lists every eligible project al
     ensure(files.has("/projects/index.html") === (count > 0), "Projects route");
     const home = html("/");
     ensure(
-      home.indexOf("Browse writing") > 0 &&
-        home.indexOf("Browse writing") <
+      home.indexOf("Read Dolfo Writes") > 0 &&
+        home.indexOf("Read Dolfo Writes") <
           home.indexOf(count ? "Selected projects" : "Building in public") &&
         home.includes("<h2>Recent writing</h2>"),
-      "Discovery follows the approach",
+      "Lists follow the introduction",
     );
     const about = html("/about/");
     ensure(

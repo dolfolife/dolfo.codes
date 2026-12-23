@@ -14,31 +14,6 @@ The static build exposes read-only discovery. HTML at each absolute `canonical` 
 
 These paths describe local builds. Live availability and host headers remain unverified. Preview returns UTF-8 HTML and text, `application/json` for JSON, and `Cache-Control: no-store`. The directory conveys no crawler policy, access rights or indexing guarantee.
 
-## Following evidence in HTML
-
-The footer links to `/agents/`. Its main content links back to `/#approach` and
-Writing. With approved evidence, follow the guide’s fragment links in an ordinary
-HTML reader. No sign-in, script, assistant or additional endpoint is required.
-
-| Homepage target | How to follow it |
-| --- | --- |
-| `#profile-<id>` | Match the profile ID to catalog `author.id`. Follow the profile source links. Read the review date when supplied. |
-| `#example` and `#decision` | Find the enclosing `article-<id>` and match its ID and `data-author` to a catalog article and its author. The decision list pairs each label with its claims or a visible gap. |
-| `#claim-<id>` | Read the claim paragraph and adjacent attribution. Each citation’s `data-source` identifies a source. Follow the canonical link to its heading or locate the quoted excerpt in the article. |
-| `#source-<id>` | Check scope, observation date, kind and verification. When present, `data-entry` identifies the catalog resource. An index link establishes only the listed information. An unavailable original has no citation link. |
-
-The visible revision in the guide and profile applies to the whole homepage
-journey (`data-revision`). Compare it before combining readings. Keep publication,
-update, observation and review dates separate. Read the exact values from
-`time[datetime]`. A verified citation establishes correspondence with the source.
-It does not prove a result. Preserve the distinction between an author’s account
-and an editorial interpretation, and between an unknown outcome and one the
-original did not report.
-
-Only the featured example and the profile contribute claim links. When evidence
-is absent, use Writing and the catalogs without inferring an approach. These
-HTML relationships leave the closed v1 records and mirror approvals unchanged.
-
 ## Reading the catalogs
 
 Each catalog has numeric `version` 1 and one array. The [JSON Schema](../schemas/knowledge-v1.schema.json) defines the three closed shapes. Changes to the shape or field meanings require a new version and documented migration. Readers should reject unsupported versions and use canonical HTML if a catalog is unavailable. Content and array positions can change between builds. Join on stable IDs.

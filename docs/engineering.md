@@ -27,7 +27,7 @@ code blocks require the reading module. JSON-LD is checked separately.
 For browser review, use an isolated profile. Set each saved value against
 the opposite system preference and reload. Check the first frame and tab
 through both navigation landmarks. Activate the toggle with Enter and Space,
-then follow Writing and return via Approach. Repeat with invalid storage,
+then follow Writing and return through the home link. Repeat with invalid storage,
 denied access and scripts disabled. Compare layout and focus with the
 [header review](design-system.md#header-review-on-2026-12-23).
 

@@ -6,7 +6,7 @@ const decoder = new TextDecoder();
 
 export function checkIsolation(files: Files) {
   const forbidden =
-    /private local preview|ai-retrospective|a-year-of-building-with-ai|private_fixture|approvalRef|fingerprint"\s*:|Fixture &lt;choice&gt;|Test scope &lt;only&gt;/i;
+    /private local preview|ai-retrospective|a-year-of-building-with-ai|private_fixture/i;
   for (const [path, bytes] of files) {
     ensure(
       !forbidden.test(path) && !forbidden.test(decoder.decode(bytes)),

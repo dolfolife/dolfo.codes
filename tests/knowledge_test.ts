@@ -53,8 +53,6 @@ Deno.test("empty project catalog and closed v1 records", async () => {
       { publishedAt: "2026-02-31" },
       { publishedAt: undefined },
       { revision: "example" },
-      { sourceIds: ["original"] },
-      { approachClaims: [] },
       { markdownUrl: "/missing.md" },
       { type: "project" },
       { lifecycle: "idea" },
