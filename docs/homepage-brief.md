@@ -45,3 +45,31 @@ are **Why I built WorkChoir** (December 19) and **How I use Docker Sandboxes to
 build my personal agentic platform** (December 18). Eight eligible articles
 predate the window. **A Year of Building With AI: How My Approach to Software Is
 Changing** is an undated private draft.
+
+## Dolfo Codes proposals for owner review
+
+The ordered `projects` list keeps the source `summary` and publication checks
+alongside each `proposedSummary` and lifecycle label. Only `actions` lists
+proposed visitor links. A `reviewUrl` is for the reviewer alone. Inclusion here
+does not change publication eligibility.
+
+### Open source
+
+**WorkChoir** (early pre-release) — Open-source coordination for people and
+agents, tracking ownership, decisions and evidence.
+[Repository](https://github.com/WorkChoir/workchoir) and
+[Documentation](https://workchoir.github.io/workchoir/).
+
+### Products
+
+**Monara** (beta) — A beta travel companion that adapts trip plans to weather,
+closures and delays while leaving decisions to travelers.
+[Join the waitlist](https://dev.monara.live/) is the sole external action.
+
+**AI Hub House** (in development) — A team of AI experts helping households
+manage their homes and lives. Availability is unverified. Keep
+`https://www.aihub.house/` for review only and offer no visitor action.
+
+New projects appear last under `Unclassified`. The command also warns on
+standard error for each affected ID. Confirm the group, copy and destinations
+with the owner before adding a proposal.
