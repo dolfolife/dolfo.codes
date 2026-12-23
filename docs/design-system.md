@@ -311,3 +311,29 @@ other formats. These sizes describe disk output. Browser transfer, cache
 behavior and user experience require separate measurements. Investigate
 growth by category and review new evidence before changing limits in
 `scripts/check_performance.ts`.
+
+## Evidence question (AC4, AC6–AC9)
+
+After decision citations and before related writing, a collapsed native
+`details` uses “Ask about this evidence” as its summary and region label.
+The static answer or gap and Writing link remain available without scripts.
+The summary uses the existing 44px target and 3px focus outline and offset.
+No animation or delayed assistance content is added.
+
+Calculated from the light and dark CSS tokens against the canvas, respectively,
+link contrast is 7.85:1 and 9.98:1, hover and focus 9.37:1 and 10.67:1,
+body text 16.45:1 and 16.36:1, and borders 4.83:1 and 7.02:1.
+The offline controller uses text labels for each state. Only the short
+status is live and polite. The separate answer never receives automatic focus.
+
+For browser review, use Tab, Enter and Space on the summary in both themes.
+Check visible focus, wrapping and access to each citation and Writing.
+In an offline harness use native buttons for Ask/Cancel/Retry, Clear and
+Close. Confirm Escape and Close return focus to the summary, Tab can leave,
+and cancellation or late responses leave static content intact. Browser
+keyboard, screen reader, reduced motion and layout shift checks remain open.
+
+With the empty registry at the same reproduction instant above, the in-memory
+generator and budget check measured 179,964 HTML bytes, 6,495 CSS bytes,
+7,476 JavaScript bytes and 953,984 total bytes. The largest page stayed at
+32,049 bytes. The existing CSS budget has five bytes left.

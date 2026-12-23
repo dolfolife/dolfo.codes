@@ -10,6 +10,7 @@
 body {margin:auto;box-sizing:content-box;padding:0 var(--md);max-width:72rem;font:1rem/1.6 system-ui,sans-serif;color:var(--text);background:var(--canvas);overflow-wrap: anywhere;}
 main {max-width: 65ch;margin:var(--xl) auto}
 a {color:var(--link);text-decoration: underline;text-underline-offset:.2em}
+summary[id]{color:var(--link)}
 a:hover,summary:hover{color:var(--focus);text-decoration:underline 3px}
 a:active,summary:active{text-decoration-style:double}
 :focus-visible {outline: 3px solid var(--focus);outline-offset: 3px;}

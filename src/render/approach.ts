@@ -3,6 +3,7 @@ import type {
   PublicEvidence,
   ResolvedArticle,
 } from "../content/types.ts";
+import { EvidenceQuestion } from "./evidence_question.ts";
 import { escape } from "./html.ts";
 import { date } from "./topics.ts";
 
@@ -252,6 +253,7 @@ export function approach(evidence: PublicEvidence) {
       ${DecisionSummary(evidence, example)}`
         : ""
     }
+    ${EvidenceQuestion(evidence)}
     ${links ? `<h2>Related writing</h2><ul>${links}</ul>` : ""}
     ${example ? "</article>" : ""}
     ${ProfileSummary(evidence)}${references(evidence, example)}</div>`,
