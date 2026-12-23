@@ -44,9 +44,6 @@ Deno.test("historical redirects, statuses, headers and withheld routes", async (
     const path of [
       "/404.html",
       "/missing",
-      "/journey-review/",
-      "/example-first/",
-      "/B/",
       "/robots.txt",
       "/tags/delegation/",
     ]

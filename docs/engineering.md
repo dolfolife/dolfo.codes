@@ -135,40 +135,13 @@ file hashes. It differs from the full build digest above. Discard failed
 runs and ignore any earlier exports. No publication step runs.
 
 
-## Journey checks and private comparisons
+## Privacy and homepage checks
 
-After regeneration, fingerprint comparison and recursive diff,
-`deno task journey:check .build/site-<suffix>` checks the first identical
-tree. Pass the build directory containing the private manifest. The check
-reads the expected public evidence, checks the default homepage fragment,
-guide targets, original canonical and article heading links, and scans paths
-and bytes for known private and review markers. The independent Python HTML
-and link inspection, full route reconciliation and byte gates still apply.
-Marker checks cannot establish editorial approval.
-
-Use the same UTC instant for both sides of a comparison.
-
-```sh
-deno task journey:review 2026-12-23T00:00:00Z --fixture
-deno task journey:review 2026-12-23T00:00:00Z
-```
-
-The first command uses synthetic claims from `tests/fixtures/assistance.ts`
-for engineering checks only. The second requires resolved public evidence
-with an approach tied to the featured original, a verified decision and
-a benefit/cost pair or alternative. An empty registry stops this command
-before any review directory is created. Follow the
-[owner gates](journey-validation.md) before using any material with readers.
-
-Each successful run prints a fresh `.build/journey-review-*/` directory.
-Treat A and B as separate document roots. Neither contains a build manifest.
-Compare with `diff -qr "$root/A" "$root/B"` using the printed directory as
-`root`. Expect status 1 and only `index.html` listed. The generator checks
-both trees against existing payload limits. Tests verify the exact allowed
-homepage transformation and unchanged files. Absolute citations retain
-their canonical destinations. Offline checks map their paths to generated
-files locally. Live correspondence requires separate verification.
-Never copy the review directories to a release or expose the parent directory.
+After the build comparisons, `deno task pages:check .build/site-<suffix>`
+scans paths, files and the private manifest for known private markers. It
+also checks the homepage's heading order and rejects duplicate link targets.
+Pass the build directory that contains the manifest. A marker scan cannot
+detect every private file.
 
 ## Building an immutable release candidate
 

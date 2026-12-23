@@ -1,5 +1,3 @@
-import { homepageReviewFiles } from "../src/review/homepage.ts";
-import { homepageInventory } from "../src/review/inventory.ts";
 import { loadCollection } from "../src/content/collection.ts";
 import { selectPublic } from "../src/content/eligibility.ts";
 import { generate } from "../src/build.ts";
@@ -110,7 +108,7 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
       homepage.includes('href="/posts/">Browse writing') &&
       homepage.includes('href="/lab/">Explore the Lab') &&
       homepage.includes(docker.route) &&
-      !/a-year-of-building-with-ai|A Year of Building With AI|private design study|recommendation|prototype|engineering leader|Featured example|Decision record|How I approach platform engineering/i
+      !/a-year-of-building-with-ai|A Year of Building With AI|recommendation|prototype|engineering leader|Featured example|Decision record|How I approach platform engineering/i
         .test(homepage),
     "Empty public registry keeps discovery and withholds unapproved content",
   );
@@ -284,41 +282,11 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
   ensure(get("/posts").status === 308, "directory redirect");
 });
 
-Deno.test("private homepage replaces only the local index and leaves public artifacts clean", async () => {
-  const entries = loadCollection();
-  const clock = new Date("2026-12-23");
-  const { files, manifest } = await generate(clock, entries);
-  const original = files.get("/index.html");
-  const report = await homepageInventory(entries, clock);
-  const review = homepageReviewFiles(files, report, entries);
-  const html = new TextDecoder().decode(review.get("/index.html"));
-  ensure(
-    html.includes("Private homepage proposal") && html.includes("Monara") &&
-      html.includes("AI Hub House") && files.get("/index.html") === original &&
-      review.size === files.size,
-    "Separate review homepage",
-  );
-  for (const [, route] of html.matchAll(/href="(\/[^"]*)"/g)) {
-    ensure(
-      review.has(route.endsWith("/") ? route + "index.html" : route),
-      route,
-    );
-  }
-  for (
-    const path of [
-      "/index.xml",
-      "/posts/index.xml",
-      "/index.json",
-      "/search/index.html",
-    ]
-  ) {
-    ensure(files.has(path), path);
-  }
-  const privateCopy =
-    /Private homepage proposal|I’m Dolfo, a software engineering manager|Monara|AI Hub House|aihub\.house|ai-hub-house/i;
+Deno.test("private projects stay out of every public artifact", async () => {
+  const { files, manifest } = await generate(new Date("2026-12-23"));
+  const privateCopy = /Monara|AI Hub House|aihub\.house|ai-hub-house/i;
   ensure(!privateCopy.test(JSON.stringify(manifest)), "Public manifest");
   for (const [path, bytes] of files) {
-    if (path !== "/index.html") ensure(review.get(path) === bytes, path);
     if (/\.(html|xml|json|txt|md|js|css|svg)$/.test(path)) {
       ensure(!privateCopy.test(path + new TextDecoder().decode(bytes)), path);
     }

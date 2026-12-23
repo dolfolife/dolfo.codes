@@ -55,24 +55,7 @@ export function draftResponse(
   files: Map<string, Uint8Array>,
   request: Request,
 ) {
-  return privateResponse(files, request, "127.0.0.1:8001");
-}
-
-export const homepageBinding = { hostname: "127.0.0.1", port: 8002 } as const;
-
-export function homepageResponse(
-  files: Map<string, Uint8Array>,
-  request: Request,
-) {
-  const { hostname, port } = homepageBinding;
-  return privateResponse(files, request, hostname + ":" + port);
-}
-
-function privateResponse(
-  files: Map<string, Uint8Array>,
-  request: Request,
-  host: string,
-) {
+  const host = "127.0.0.1:8001";
   const url = new URL(request.url);
   const origin = request.headers.get("origin");
   if (

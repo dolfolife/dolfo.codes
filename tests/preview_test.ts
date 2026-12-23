@@ -1,12 +1,6 @@
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { draftPreview, generate } from "../src/build.ts";
-import {
-  draftResponse,
-  homepageBinding,
-  homepageResponse,
-  preview,
-  previewOptions,
-} from "../src/preview.ts";
+import { draftResponse, preview, previewOptions } from "../src/preview.ts";
 import { loadCollection, parseLiveSource } from "../src/content/collection.ts";
 import { inspectSvg } from "../src/content/assets.ts";
 import { ensure } from "../src/content/validate.ts";
@@ -388,28 +382,23 @@ Deno.test("each simulated private product preview isolates copy, links and media
   }
 });
 
-Deno.test("homepage review is restricted to its own loopback origin", async () => {
-  const local = "http://127.0.0.1:8002";
-  ensure(
-    homepageBinding.hostname === "127.0.0.1" && homepageBinding.port === 8002,
-    "Review binding",
-  );
+Deno.test("draft preview is restricted to its own loopback origin", async () => {
   const files = new Map([["/index.html", new TextEncoder().encode("private")]]);
   for (
     const request of [
-      new Request(base),
+      new Request("http://127.0.0.1:8000"),
       new Request("http://example.org/"),
-      new Request(local, { headers: { host: "example.org" } }),
-      new Request(local, { headers: { origin: base } }),
-      new Request(local, { headers: { "sec-fetch-site": "same-site" } }),
-      new Request(local, { headers: { "sec-fetch-site": "cross-site" } }),
+      new Request(base, { headers: { host: "example.org" } }),
+      new Request(base, { headers: { origin: "http://127.0.0.1:8000" } }),
+      new Request(base, { headers: { "sec-fetch-site": "same-site" } }),
+      new Request(base, { headers: { "sec-fetch-site": "cross-site" } }),
     ]
   ) {
-    const response = homepageResponse(files, request);
+    const response = draftResponse(files, request);
     ensure(response.status === 403 && !await response.text(), "Foreign access");
   }
   for (const path of ["/", "/missing"]) {
-    const response = homepageResponse(files, new Request(local + path));
+    const response = draftResponse(files, new Request(base + path));
     const h = response.headers;
     ensure(
       response.status === (path === "/" ? 200 : 404) &&

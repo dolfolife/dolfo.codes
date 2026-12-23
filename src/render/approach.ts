@@ -63,9 +63,7 @@ function citedClaim(
 function ApproachIntro(
   evidence: PublicEvidence,
   example?: ResolvedArticle,
-  exampleFirst = false,
 ) {
-  const heading = exampleFirst ? "h2" : "h1";
   const { profile } = evidence;
   const claims =
     profile?.approachClaims.map((claim) => citedClaim(evidence, claim, true))
@@ -84,9 +82,9 @@ function ApproachIntro(
       }</p>`
       : ""
   }
-  <${heading} id="approach" tabindex="-1">${
+  <h1 id="approach" tabindex="-1">${
     claims ? "How I approach platform engineering" : "Platform engineering"
-  }</${heading}>
+  }</h1>
   ${claims}
   ${
     !example && !claims
@@ -94,11 +92,7 @@ function ApproachIntro(
       : ""
   }
   <div class="topics">${
-    example
-      ? `<a class="primary" href="#example">Explore example ${
-        exampleFirst ? "↑" : "↓"
-      }</a>`
-      : ""
+    example ? '<a class="primary" href="#example">Explore example ↓</a>' : ""
   }
   <a href="/posts/">Browse writing</a></div></div>
   ${
@@ -131,18 +125,15 @@ function SourceNote(article: ResolvedArticle, s: Source) {
 function EvidenceCard(
   article: ResolvedArticle,
   s: Source,
-  exampleFirst = false,
 ) {
-  const label = exampleFirst ? "p" : "h2";
-  const heading = exampleFirst ? "h1" : "h3";
   const title = escape(article.title);
   return `<section class="feature"><div>
-  <${label} class="eyebrow" id="example" tabindex="-1">Featured example</${label}>
-  <${heading}>${
+  <h2 class="eyebrow" id="example" tabindex="-1">Featured example</h2>
+  <h3>${
     article.canonicalUrl
       ? `<a href="${escape(article.canonicalUrl)}">${title}</a>`
       : title
-  }</${heading}>
+  }</h3>
   ${article.publishedAt ? "Published " + date(article.publishedAt) : ""}
   ${article.modifiedAt ? " Updated " + date(article.modifiedAt) : ""}
   ${article.summary ? `<p>${escape(article.summary)}</p>` : ""}
@@ -243,13 +234,9 @@ function references(evidence: PublicEvidence, example?: ResolvedArticle) {
   }</ul>`;
 }
 
-export function approach(
-  evidence: PublicEvidence,
-  order: "approach" | "example" = "approach",
-) {
+export function approach(evidence: PublicEvidence) {
   const [example] = evidence.articles;
-  const first = order === "example" && !!example;
-  const intro = ApproachIntro(evidence, example, first);
+  const intro = ApproachIntro(evidence, example);
   const related =
     example?.relatedEvidenceIds.map((id) => source(evidence, id)) ?? [];
   const used = new Set(related.map((s) => s.entryId));
@@ -263,15 +250,13 @@ export function approach(
     used,
     html: `<div class="journey"${
       evidence.profile ? ` data-revision="${escape(evidence.revision)}"` : ""
-    }>${first ? "" : intro}
+    }>${intro}
     ${
       example
         ? `<article id="article-${escape(example.id)}" data-author="${
           escape(example.authorId)
         }" data-verification="${example.verification}">
-      ${EvidenceCard(example, source(evidence, example.sourceId), first)}${
-          first ? intro : ""
-        }
+      ${EvidenceCard(example, source(evidence, example.sourceId))}
       ${DecisionSummary(evidence, example)}`
         : ""
     }
