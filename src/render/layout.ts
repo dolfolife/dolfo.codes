@@ -2,6 +2,7 @@ import { mirrorPath } from "../knowledge/markdown.ts";
 import { metadata } from "./metadata.ts";
 import { authors, type Entry } from "../content/types.ts";
 import { external, origin } from "../content/routes.ts";
+import { asset } from "./assets.ts";
 import { escape } from "./html.ts";
 
 export const introduction =
@@ -93,8 +94,8 @@ export function createLayout(routes: ReadonlySet<string>) {
         ? '<meta name="robots" content="noindex">'
         : `<link rel="canonical" href="${origin + escape(route)}">`
     }
-<script src="/assets/theme.js"></script>
-<link rel="stylesheet" href="/assets/site.css">
+<script src="${asset("theme.js")}"></script>
+<link rel="stylesheet" href="${asset("site.css")}">
 <link rel="index" type="application/json" href="/knowledge/index.json">
 <link rel="alternate" type="application/rss+xml" title="Dolfo Writes" href="/index.xml">${
       markdown

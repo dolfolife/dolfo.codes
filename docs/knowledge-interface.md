@@ -12,7 +12,7 @@ The static build exposes read-only discovery. HTML at each absolute `canonical` 
 | `/knowledge/content/<id>.md` | Optional Markdown | Approved text with attribution |
 | `/llms.txt` | Plain text | Curated experimental directory of catalogs and available sections |
 
-These paths describe local builds. Live availability and host headers remain unverified. Preview returns UTF-8 HTML and text, `application/json` for JSON, and `Cache-Control: no-store`. The directory conveys no crawler policy, access rights or indexing guarantee.
+These paths describe local builds. Live availability and host headers remain unverified. Preview returns UTF-8 HTML and text, `application/json` for JSON, and `Cache-Control: no-cache`. The directory conveys no crawler policy, access rights or indexing guarantee.
 
 ## Reading the catalogs
 
@@ -81,6 +81,6 @@ Keep quotations distinct from interpretation. Preserve the difference between pe
   errors, machine formats and private material are excluded.
 
 Local preview uses `application/rss+xml` for feeds and `application/xml`
-for the sitemap, both UTF-8. All preview responses use `Cache-Control: no-store`
+for the sitemap, both UTF-8. These responses use `Cache-Control: no-cache`
 and `X-Content-Type-Options: nosniff`. Production headers and crawler
 directives remain unverified. See the [migration checks](migration.md).

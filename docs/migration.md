@@ -150,8 +150,8 @@ to `/posts/` with 308, with or without its trailing slash. Directory
 redirects also use 308. Locations omit a query so the host can forward the
 original query. Directory URLs resolve to their own index documents.
 Direct requests for `/404.html` and filesystem misses use that document
-with status 404. Responses use `Cache-Control: no-store`, `nosniff` and
-the preview MIME types. Review the package allowlist when adding output
+with status 404. Responses use `nosniff`, the preview MIME types
+and the [browser storage rules](vercel.md#what-browsers-keep). Review the package allowlist when adding output
 formats. Crawler policy approval remains a production gate.
 
 ### Hosting evidence still required

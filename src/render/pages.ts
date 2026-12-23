@@ -1,3 +1,4 @@
+import { asset } from "./assets.ts";
 import { authors, type Entry, featured, groups } from "../content/types.ts";
 import { about } from "./about.ts";
 import { article } from "./article.ts";
@@ -113,7 +114,11 @@ export function resource(
  ${references(e)}
  </article>
  ${more.length ? `<aside><h2>Related work</h2>${list(more, true)}</aside>` : ""}
- ${hasCode ? '<script type="module" src="/assets/reading.js"></script>' : ""}`,
+ ${
+      hasCode
+        ? `<script type="module" src="${asset("reading.js")}"></script>`
+        : ""
+    }`,
     e.language,
     e,
   );

@@ -1,3 +1,4 @@
+import { asset } from "./assets.ts";
 import { type Entry, lifecycleLabel, projectOrder } from "../content/types.ts";
 import type { Layout } from "./layout.ts";
 import { escape } from "./html.ts";
@@ -111,7 +112,11 @@ ${
         }</h2>${articles(more, false)}</aside>`
         : ""
     }
-${hasCode ? '<script type="module" src="/assets/reading.js"></script>' : ""}`,
+${
+      hasCode
+        ? `<script type="module" src="${asset("reading.js")}"></script>`
+        : ""
+    }`,
     e.language,
     e,
   );

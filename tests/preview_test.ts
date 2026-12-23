@@ -4,6 +4,7 @@ import { draftResponse, preview, previewOptions } from "../src/preview.ts";
 import { loadCollection, parseLiveSource } from "../src/content/collection.ts";
 import { inspectSvg } from "../src/content/assets.ts";
 import { ensure } from "../src/content/validate.ts";
+import { asset } from "../src/render/assets.ts";
 import { loadIndex } from "../assets/search.js";
 
 const clock = new Date("2026-12-22T00:00:00Z");
@@ -132,9 +133,10 @@ Deno.test("article, project revision and Lab review stay in memory and leave pub
       "Draft response",
     );
     const html = await page.text();
-    const theme = get("/assets/theme.js");
+    const theme = get(asset("theme.js"));
     ensure(
-      html.includes('<script src="/assets/theme.js"></script>') &&
+      html.includes(`<script src="${asset("theme.js")}"></script>`) &&
+        theme.headers.get("cache-control") === "no-store" &&
         theme.headers.get("content-type")?.startsWith("text/javascript") &&
         await theme.text() === Deno.readTextFileSync("assets/theme.js"),
       "draft theme",

@@ -1,4 +1,6 @@
 import {
+  cacheControl,
+  checkAlways,
   contentType,
   origin,
   redirects,
@@ -12,6 +14,7 @@ import { validateRevision } from "./export_release.ts";
 const project = "/projects/workchoir/";
 const missing = [
   "/404.html",
+  "/assets/site.css",
   "/verification-missing/",
   "/robots.txt",
   "/manifest.json",
@@ -118,7 +121,11 @@ export async function verifyDeployment(
         response.status === status,
         path + ": expected HTTP " + status + ", got " + response.status,
       );
-      for (const [name, value] of Object.entries(responseHeaders)) {
+      for (
+        const [name, value] of Object.entries(
+          responseHeaders(location || status === 404 ? undefined : file),
+        )
+      ) {
         ensure(
           response.headers.get(name) === value,
           path + ": expected " + name + " " + value,
@@ -161,7 +168,7 @@ export async function verifyDeployment(
       "/projects/",
       project,
       "/search/",
-      "/assets/search.js",
+      ...[...files.keys()].filter((path) => cacheControl(path) !== checkAlways),
       "/index.json",
       "/sitemap.xml",
       "/index.xml",
