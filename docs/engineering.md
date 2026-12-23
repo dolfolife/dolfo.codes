@@ -8,6 +8,29 @@ Deno tasks disable remote imports, npm and permission prompts. Tool verification
 
 For reproduction, pass an explicit UTC instant such as `deno task build 2026-12-22T00:00:00Z`. Compare the printed directories with `diff -r`. Current-time builds use publication and expiry rules. The fixed-clock regression test pins the ten-article migration baseline. Review changes in eligibility and inventory before changing expectations.
 
+## Verifying the shared header
+
+`src/render/layout.ts` loads `/assets/theme.js` synchronously before the
+stylesheet so a valid `pref-theme` value of `light` or `dark` applies
+before body rendering. This adds a blocking local request. The script
+binds the button at DOM readiness. Missing or invalid values follow
+system changes until activation. If storage throws, the page still
+honors the selection in memory. Clear the key and reload to test system
+mode again.
+
+Run `sh scripts/validate-site.sh` to check the script, palette parity,
+navigation, fragments, draft and public asset serving, manifest and exact
+generated asset bytes. Every HTML page including 404 requires the theme
+script once. Search additionally requires its module and resources with
+code blocks require the reading module. JSON-LD is checked separately.
+
+For browser review, use an isolated profile. Set each saved value against
+the opposite system preference and reload. Check the first frame and tab
+through both navigation landmarks. Activate the toggle with Enter and Space,
+then follow Writing and return via Approach. Repeat with invalid storage,
+denied access and scripts disabled. Compare layout and focus with the
+[header review](design-system.md#header-review-on-2026-12-23).
+
 ## Measuring search
 
 Run the benchmark with the build instant to reproduce its eligible corpus.

@@ -1,5 +1,6 @@
+:root[data-theme="light"],
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --canvas: #ffffff;
   --surface: #f3f4f6;
   --text: #17202a;
@@ -16,6 +17,7 @@
 }
 @media (prefers-color-scheme:dark) {
   :root {
+    color-scheme: dark;
     --canvas: #101721;
     --surface: #1e293b;
     --text: #f3f4f6;
@@ -25,6 +27,34 @@
     --border: #94a3b8;
     --error: #fca5a5;
   }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #101721;
+  --surface: #1e293b;
+  --text: #f3f4f6;
+  --muted: #cbd5e1;
+  --link: #93c5fd;
+  --focus: #fdba74;
+  --border: #94a3b8;
+  --error: #fca5a5;
+}
+.brand span {
+  background: var(--link);
+  color: var(--canvas);
+  border-radius: 50%;
+  text-align: center;
+  flex: none;
+  width: 1.7em;
+  line-height: 1.7;
+  margin-right: var(--sm);
+}
+#theme:not([aria-pressed]) {
+  visibility: hidden;
+}
+#theme span {
+  display: inline-block;
+  width: 2em;
 }
 * {
   box-sizing: border-box;
@@ -77,16 +107,20 @@ footer,
   gap: var(--sm) var(--lg);
   font-size: 1rem;
 }
-body > header nav,
+body > header,
 footer {
-  padding: var(--lg) 0;
+  padding: var(--md) 0;
   border-bottom: 1px solid var(--border);
+}
+header nav + nav {
+  justify-content: end;
+  margin-top: var(--sm);
 }
 footer {
   border-bottom: none;
   border-top: 1px solid var(--border);
 }
-body > header a:first-child,
+.brand,
 footer a:first-child {
   margin-right: auto;
   font-size: 1.25rem;

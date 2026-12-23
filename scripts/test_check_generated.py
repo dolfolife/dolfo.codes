@@ -20,7 +20,7 @@ class GeneratedSiteTests(unittest.TestCase):
                          "artifacts": ARTIFACTS + ["/404.html", "/sitemap.xml", "/index.xml", "/posts/index.xml", "/tags/index.xml", "/categories/index.xml"],
                          "assets": ["/image.svg"]}
         (self.root / "assets").mkdir()
-        for asset in ("assets/site.css", "assets/reading.js", "assets/search.js"):
+        for asset in ("assets/theme.js", "assets/site.css", "assets/reading.js", "assets/search.js"):
             (self.root / asset).write_bytes((Path(__file__).parent.parent / asset).read_bytes())
         entry = self.manifest["resources"][0]
         self.catalog = self.root / "knowledge/index.json"
@@ -51,12 +51,13 @@ class GeneratedSiteTests(unittest.TestCase):
         for url in urls:
             path = self.root / url[1:] / "index.html"
             path.parent.mkdir(parents=True, exist_ok=True)
-            section = "/" if url == "/" else "/" + url.split("/")[1] + "/"
-            state = "page" if section == url else "location"
-            nav = "".join(
-                f'<a href="{href}"' + (f' aria-current="{state}"' if href == section else "") + f'>{href}</a>'
-                for href in ("/", "/posts/", "/topics/", "/search/")
-            )
+            section = "/#approach" if url == "/" else "/" + url.split("/")[1] + "/"
+            state = "page" if url == "/" or section == url else "location"
+            def nav(*links):
+                return "".join(
+                    f'<a href="{href}"' + (f' aria-current="{state}"' if href == section else "") + f'>{href}</a>'
+                    for href in links
+                )
             extra = ""
             if url == route:
                 extra = f'<script type="application/ld+json">{json.dumps(structured(entry))}</script>'
@@ -66,10 +67,12 @@ class GeneratedSiteTests(unittest.TestCase):
                 '<html lang="en"><link rel="index" type="application/json" href="/knowledge/index.json">'
                 '<link rel="alternate" type="application/rss+xml" title="Writing" href="/index.xml">'
                 '<a href="/agents/">For Agents</a>'
+                '<script src="/assets/theme.js"></script>'
                 f'<link rel="canonical" href="{ORIGIN}{url}"><link rel="stylesheet" href="/assets/site.css">'
-                f'<a href="#site:main">Skip</a><nav aria-label="Primary">{nav}</nav>'
+                f'<a href="#site:main">Skip</a><nav aria-label="Primary">{nav("/", "/#approach", "/posts/")}</nav>'
+                f'<nav aria-label="Secondary">{nav("/topics/", "/search/")}</nav>'
                 f'<main id="site:main">{extra}<nav aria-label="Topics"><a href="/topics/quality/">Quality</a></nav>'
-                '<span id="top"></span><p>By Dolfo</p>'
+                '<span id="approach"></span><span id="top"></span><p>By Dolfo</p>'
                 '<article><time datetime="2026-01-01"></time><h1>Post</h1><section>Text</section></article>'
                 '<a href="/#top">Home</a><a href="/posts/example/">Post</a>'
                 '<img alt="Diagram" src="/image.svg"></main>'
@@ -207,6 +210,24 @@ class GeneratedSiteTests(unittest.TestCase):
         self.assertIn("invalid generated routes", self.errors())
         self.manifest["resources"][0]["type"] = "experiment"
         self.assertIn("invalid resource route", self.errors())
+
+    def test_shared_header(self):
+        theme = '<script src="/assets/theme.js"></script>'
+        reading = '<script type="module" src="/assets/reading.js"></script>'
+        for path in (self.root / "404.html", self.root / "index.html", self.search, self.page):
+            original = path.read_text()
+            for replacement in ("", theme * 2, theme + reading, theme.replace("src", "defer src")):
+                path.write_text(original.replace(theme, replacement))
+                self.assertIn("unexpected script", self.errors())
+            path.write_text(original.replace('href="/#approach"', 'href="/"'))
+            self.assertIn("invalid navigation", self.errors())
+            path.write_text(original)
+        self.page.write_text(self.page.read_text().replace("Text", "<pre>Text</pre>"))
+        self.assertIn("unexpected script", self.errors())
+        self.page.write_text(self.page.read_text() + reading)
+        self.assertEqual(self.errors(), "")
+        self.manifest["artifacts"].remove("/assets/theme.js")
+        self.assertIn("invalid generated routes or artifacts", self.errors())
 
     def test_search(self):
         self.search.write_text(self.search.read_text().replace("/assets/search.js", "/assets/reading.js"))

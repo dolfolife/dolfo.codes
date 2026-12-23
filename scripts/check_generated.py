@@ -15,7 +15,7 @@ ORIGIN = "https://dolfo.codes"
 
 CATALOGS = ["/knowledge/index.json", "/knowledge/topics.json", "/knowledge/projects.json"]
 DISCOVERY = [*CATALOGS, "/llms.txt"]
-ARTIFACTS = ["/assets/reading.js", "/assets/search.js", "/assets/site.css", "/index.json", *DISCOVERY]
+ARTIFACTS = ["/assets/theme.js", "/assets/reading.js", "/assets/search.js", "/assets/site.css", "/index.json", *DISCOVERY]
 DATA = Path(__file__).parent.parent / "data"
 AUTHORS = json.loads((DATA / "authors.json").read_text())
 TOPICS = json.loads((DATA / "topics.json").read_text())
@@ -83,6 +83,7 @@ class Page(HTMLParser):
         self.toc = []
         self.nav = None
         self.primary = []
+        self.secondary = []
         self.current = []
         self.styles = []
         self.scripts = []
@@ -130,8 +131,9 @@ class Page(HTMLParser):
             self.h1_count += 1
         if tag == "nav":
             self.nav = attrs.get("aria-label")
-        if tag == "a" and self.nav == "Primary":
-            self.primary.append(attrs.get("href"))
+        if tag == "a" and self.nav in ("Primary", "Secondary"):
+            links = self.primary if self.nav == "Primary" else self.secondary
+            links.append(attrs.get("href"))
             if "aria-current" in attrs:
                 self.current.append((attrs.get("href"), attrs["aria-current"]))
         if tag == "a" and self.nav == "On this page":
@@ -451,9 +453,10 @@ def check_site(root, manifest):
             or set(routes) & {"/search/", "/projects/", "/lab/", "/lab/playbooks/", *generated}
             or sorted(manifest["artifacts"]) != sorted(artifacts)):
         yield "invalid generated routes or artifacts"
-    primary = [r for r in ("/", "/posts/", "/projects/", "/lab/", "/topics/", "/about/", "/search/")
+    primary = ["/", "/#approach", "/posts/"]
+    secondary = [r for r in ("/projects/", "/lab/", "/topics/", "/about/", "/search/")
                if r in expected]
-    for path in ("assets/reading.js", "assets/search.js", "assets/site.css"):
+    for path in ("assets/theme.js", "assets/reading.js", "assets/search.js", "assets/site.css"):
         file = root / path
         if not file.is_file() or file.read_bytes() != (Path(__file__).parent.parent / path).read_bytes():
             yield f"unexpected or missing asset {path}"
@@ -486,10 +489,10 @@ def check_site(root, manifest):
     if "/404.html" in files:
         pages["/404.html"] = Page(root / "404.html")
     for route, page in pages.items():
-        section = "/" if route == "/" else "/" + route.split("/")[1] + "/"
-        state = "page" if section == route else "location"
-        if (page.primary != primary
-                or page.current != ([(section, state)] if section in primary else [])
+        section = "/#approach" if route == "/" else "/" + route.split("/")[1] + "/"
+        state = "page" if route == "/" or section == route else "location"
+        if (page.primary != primary or page.secondary != secondary
+                or page.current != ([(section, state)] if section in primary + secondary else [])
                 or ("link", "#site:main") not in page.references or page.h1_count != 1
                 or page.styles != ["/assets/site.css"]):
             yield f"{route}: invalid navigation or stylesheet"
@@ -508,13 +511,13 @@ def check_site(root, manifest):
             yield f"{route}: unapproved or missing project link"
         if route not in routes and page.metadata:
             yield f"{route}: unexpected JSON-LD"
+        allowed = [[{"src": "/assets/theme.js"}, ""]]
         if route == "/search/":
-            if page.scripts != [[{"type": "module", "src": "/assets/search.js"}, ""]]:
-                yield f"{route}: unexpected script"
-        else:
-            allowed = [[{"type": "module", "src": "/assets/reading.js"}, ""]]
-            if page.scripts != (allowed if route in routes and page.code else []):
-                yield f"{route}: unexpected script or missing copy module"
+            allowed.append([{"type": "module", "src": "/assets/search.js"}, ""])
+        elif route in routes and page.code:
+            allowed.append([{"type": "module", "src": "/assets/reading.js"}, ""])
+        if page.scripts != allowed:
+            yield f"{route}: unexpected script or missing required script"
         if route in routes:
             targets = ["#" + (h or "") for h in page.headings]
             if not all(page.headings) or page.toc != (targets if len(targets) >= 2 else []):

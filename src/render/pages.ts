@@ -29,7 +29,7 @@ export function home(
     "/",
     "Home",
     `<p class="eyebrow">Dolfo / Engineering notes</p>
- <h1>Building software and leading teams</h1>
+ <h1 id="approach" tabindex="-1">Building software and leading teams</h1>
  <p class="lead">I’m Dolfo. I write about the way teams deliver software, from coaching engineers to coordinating work with AI agents.</p>
  ${
       selected.length
