@@ -124,3 +124,11 @@ manage their homes and lives. Availability is unverified. Keep
 New projects appear last under `Unclassified`. The command also warns on
 standard error for each affected ID. Confirm the group, copy and destinations
 with the owner before adding a proposal.
+
+## Missing projects
+
+Production visibility remains unresolved. The owner reported “Monara” and “AI
+Hub” missing from the project section. Confirm the page, observation time and
+names in the [Developer review handoff](homepage-visibility-review.md). The
+private report’s `visibility` section separates that report from local
+eligibility. The Developer comparison requires separate owner approval.

@@ -4,6 +4,7 @@ import { homepageReviewFiles } from "../src/review/homepage.ts";
 import { loadCollection } from "../src/content/collection.ts";
 import { ensure, instant } from "../src/content/validate.ts";
 import { homepageInventory } from "../src/review/inventory.ts";
+import { visibilityReview } from "../src/review/visibility.ts";
 
 const preview = Deno.args[0] === "--preview";
 ensure(
@@ -24,5 +25,10 @@ if (preview) {
   const files = homepageReviewFiles(published.files, report, entries, styles);
   Deno.serve(homepageBinding, (request) => homepageResponse(files, request));
 } else {
-  console.log(JSON.stringify(report, null, 2));
+  const visibility = visibilityReview(report, {
+    viewedPage: null,
+    observedAt: null,
+    missingNames: ["Monara", "AI Hub"],
+  });
+  console.log(JSON.stringify({ ...report, visibility }, null, 2));
 }
