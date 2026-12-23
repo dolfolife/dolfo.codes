@@ -1,54 +1,76 @@
 import { external } from "../content/routes.ts";
 import { mirrorPath } from "../knowledge/markdown.ts";
-import { authors, type Entry, type PublicEvidence } from "../content/types.ts";
+import { authors, type Entry } from "../content/types.ts";
 import { escape } from "./html.ts";
 import { projectDetails } from "./projects.ts";
 import { limitations } from "./lab.ts";
-import type { Layout } from "./layout.ts";
+import { introduction, type Layout } from "./layout.ts";
 import { contents, related } from "./reading.ts";
 import { date, hubs, list, topicLinks } from "./topics.ts";
 import type { markdown } from "./markdown.ts";
-import { approach } from "./approach.ts";
 
 function picks(posts: Entry[], ids: string[]) {
   return ids.flatMap((id) => posts.filter((e) => e.id === id));
+}
+function profileLinks(author: Entry["author"]) {
+  return authors[author].profiles.map((url) => {
+    external(url);
+    const host = new URL(url).hostname;
+    const label = host === "github.com"
+      ? "GitHub"
+      : host === "www.linkedin.com"
+      ? "LinkedIn"
+      : host;
+    return `<a href="${escape(url)}">${escape(label)}</a>`;
+  });
 }
 export function home(
   layout: Layout,
   posts: Entry[],
   projects: Entry[],
   lab: Entry[],
-  evidence: PublicEvidence,
+  about: boolean,
 ) {
-  const { html, used } = approach(evidence);
-  const remaining = posts.filter((e) => !used.has(e.id));
   const selected = projects.length
     ? projects.slice(0, 3)
-    : picks(remaining, ["workchoir-origin"]);
-  const practical = lab.filter((e) => !used.has(e.id)).slice(0, 2);
-  const recent = remaining.filter((e) =>
+    : picks(posts, ["workchoir-origin"]);
+  const practical = lab.slice(0, 2);
+  const recent = posts.filter((e) =>
     !selected.includes(e) && !practical.includes(e)
   ).slice(0, 3);
   return layout(
     "/",
     "Home",
-    `${html}
- ${
+    `<div class="intro"><h1>I lead software teams, and I still build.</h1>
+<p class="lead">${escape(introduction)}</p>
+<div class="topics"><a class="primary" href="/posts/">Read Dolfo Writes</a>
+${projects.length ? '<a href="/projects/">Explore Dolfo Codes</a>' : ""}
+<a href="#contact">Get in touch</a></div></div>
+${
       selected.length
         ? `<h2>${
           projects.length ? "Selected projects" : "Building in public"
         }</h2>${list(selected)}`
         : ""
     }
- ${recent.length ? `<h2>Recent writing</h2>${list(recent, true)}` : ""}
- <a href="/posts/">Explore writing →</a>
- ${
+${recent.length ? `<h2>Recent writing</h2>${list(recent, true)}` : ""}
+<a href="/posts/">Explore writing →</a>
+${
       lab.length
         ? `<h2>From the Lab</h2>${
-          practical.length ? list(practical) : ""
+          list(practical)
         }<a href="/lab/">Explore the Lab →</a>`
         : ""
-    }`,
+    }
+<div class="contact"><h2 id="contact" tabindex="-1">Get in touch</h2>
+<p>Email me at <a href="mailto:me@dolfo.codes">me@dolfo.codes</a>, or find me on ${
+      profileLinks("dolfo").join(" and ")
+    }.</p>
+${
+      about
+        ? '<p>More about me in <a href="/about/">Dolfo About</a>.</p>'
+        : ""
+    }</div>`,
   );
 }
 export function writing(layout: Layout, posts: Entry[]) {
@@ -77,23 +99,13 @@ export function archive(layout: Layout, posts: Entry[]) {
   );
 }
 function aboutSections(e: Entry, entries: Entry[]) {
-  const profiles = authors[e.author].profiles.map((url) => {
-    external(url);
-    const host = new URL(url).hostname;
-    const label = host === "github.com"
-      ? "GitHub"
-      : host === "www.linkedin.com"
-      ? "LinkedIn"
-      : host;
-    return `<a href="${escape(url)}">${escape(label)}</a>`;
-  });
   const projects = entries.filter((item) => item.type === "project");
   const writing = picks(entries.filter((p) => p.type === "article"), [
     "mentoring",
     "delivery-modes",
     "docker-sandboxes",
   ]);
-  return `<p class="artifacts">${profiles.join(" ")}</p>
+  return `<p class="artifacts">${profileLinks(e.author).join(" ")}</p>
  ${projects.length ? `<h2>Projects</h2>${list(projects)}` : ""}
  ${writing.length ? `<h2>Selected writing</h2>${list(writing)}` : ""}`;
 }

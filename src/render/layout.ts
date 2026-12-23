@@ -3,6 +3,17 @@ import type { Entry } from "../content/types.ts";
 import { origin } from "../content/routes.ts";
 import { escape } from "./html.ts";
 
+export const introduction =
+  "I’m Dolfo, a software engineering manager. I write about leading teams and building with AI, including the parts that don’t go to plan.";
+
+// Browser titles and search descriptions agreed for specific pages.
+const heads = new Map([
+  ["/", {
+    title: "Dolfo · Software engineering manager who still builds",
+    description: introduction,
+  }],
+]);
+
 export type Layout = ReturnType<typeof createLayout>;
 export function createLayout(routes: ReadonlySet<string>) {
   const secondary = [
@@ -20,20 +31,25 @@ export function createLayout(routes: ReadonlySet<string>) {
     entry?: Entry,
   ) {
     const link = (href: string, label: string) =>
-      `<a href="${href === "/" ? "/#approach" : href}"${
+      `<a href="${href}"${
         route === href
           ? ' aria-current="page"'
-          : href !== "/" && route.startsWith(href)
+          : route.startsWith(href)
           ? ' aria-current="location"'
           : ""
       }>${label}</a>`;
     const navigation = secondary.map(([href, label]) => link(href, label)).join(
       " ",
     );
+    const head = heads.get(route);
     return `<!doctype html>
 <html lang="${escape(language)}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(title)} · dolfo.codes</title>${
+<title>${escape(head?.title ?? title + " · dolfo.codes")}</title>${
+      head
+        ? `<meta name="description" content="${escape(head.description)}">`
+        : ""
+    }${
       route === "/404.html"
         ? '<meta name="robots" content="noindex">'
         : `<link rel="canonical" href="${origin + escape(route)}">`
@@ -44,8 +60,10 @@ export function createLayout(routes: ReadonlySet<string>) {
 <link rel="alternate" type="application/rss+xml" title="Writing" href="/index.xml">
 ${entry ? metadata(entry) : ""}
 </head><body><a class="skip" href="#site:main">Skip to content</a>
-<header><nav aria-label="Primary"><a class="brand" href="/"><span aria-hidden="true">R.</span>Rodolfo / Dolfo</a>
-${link("/", "Approach")} ${link("/posts/", "Writing")}
+<header><nav aria-label="Primary"><a class="brand" href="/"${
+      route === "/" ? ' aria-current="page"' : ""
+    }><span aria-hidden="true">R.</span>Rodolfo / Dolfo</a>
+${link("/posts/", "Writing")}
 <button id="theme" type="button" aria-label="Dark mode">Dark mode <span aria-hidden="true">Off</span></button></nav>
 <nav aria-label="Secondary">${navigation}</nav></header>
 <main id="site:main" tabindex="-1">${main}</main>

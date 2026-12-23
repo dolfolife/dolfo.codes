@@ -1,57 +1,14 @@
 # Writing and reading on dolfo.codes
 
-## Approach and example on Home (AC1–AC3)
+## Home
 
-`src/build.ts` passes the resolved public registry to Home, including
-during draft preview. In `src/render/approach.ts`, ApproachIntro reserves
-`#approach` for the single H1. Approved claims get `#claim-<id>` targets
-to avoid collisions with page headings. Each names its attribution and
-links to the supporting heading or shows the supporting excerpt.
-
-Registry order selects the first article for EvidenceCard. The example
-action targets the focusable H2 at `#example`. The H3 carries the full
-title. SourceNote follows it and the summary in reading order. Its
-observation date describes the source check, separate from publication
-and update dates. An index entry links only to the index. An unavailable
-original retains its title and offers Writing. Neither state links to an
-unchecked original. Related writing uses only the selected article’s
-verified references. ProfileSummary omits absent optional fields.
-The lower lists exclude featured and related IDs and retain the Lab link
-even when all its entries already appear above.
-
-The initial `data/evidence.json` has no approval reference. The public
-page therefore leads with a topic heading and Writing. The example,
-diagram, approach claims and profile require approved data. The local
-article `content/posts/building-my-personal-agentic-platform-with-docker-sandboxes.md`
-describes research, proposals and social drafts in “Three attempts for
-one editorial decision”. The owner assignment gap appears in its summary.
-The proposed handoff is a separate section. Neither this source nor
-`content/posts/introducing-workchoir.md` establishes a measured improvement.
-Confirm profile wording, claims, illustration labels, reuse and exact
-live originals before populating the registry. Assistance remains separate.
-
-## Decision and recovery (AC2–AC6, AC8)
-
-The example links to the focusable heading at `#decision`. DecisionSummary
-uses a definition list in reading order. Situation, choice, alternatives,
-benefit, cost and outcome share the same row styling. At 48rem the label
-moves beside its value. Each claim group takes its accessible name from
-the statement. Its adjacent attribution, original link, observation date
-and exact fragment or excerpt come from the same resolved evidence as the
-intro. The original link after the list requires a verified canonical URL.
-Back to approach and Browse writing remain ordinary links in every state.
-
-On 2026-12-23 an offline Chromium 160 check used a temporary decision
-fixture and intercepted requests served from local output. With page
-scripts disabled, following the example and decision links focused the
-decision heading. The choice citation opened the generated Docker article
-at `#the-handoff-im-designing`. Browser Back restored `#decision`, then
-Back to approach and Browse writing led to the index with the full title.
-In both system themes at 320, 390 and 1280 CSS px, the fixture fit the
-viewport and journey link heights were at least 44px. Rows stacked at
-the two narrow widths. Screen-reader announcements, keyboard traversal,
-native zoom, all target widths and live source correspondence remain open.
-The palette tests check token contrast. No AI comparison was run.
+`home` in `src/render/pages.ts` renders the approved introduction with three
+links, the project, writing and Lab lists, and a tinted contact section.
+**Read Dolfo Writes** is the only filled button. **Get in touch** moves focus
+to the contact heading at `#contact`. The browser title and search
+description live in `src/render/layout.ts`, and the description reuses the
+introduction. Tests in `tests/build_test.ts` hold the copy word for word.
+Old links to `/#approach` still open Home.
 
 ## Finding a piece
 
@@ -87,7 +44,7 @@ reachable from the archive and Search.
 
 ## Shared layout and design tokens
 
-The site uses the Approach first v0.2.0 light contract in
+The site keeps its light tokens in
 `assets/site.css`. The proposed v0.3.0 extension adds dark values for the
 owner's two-theme requirement and error colors for both themes (AC6).
 These additions await owner review. Keep token revisions versioned and record
@@ -97,11 +54,10 @@ the reason, affected criteria and measurements for any exceptions.
 
 The skip link targets main content. The primary navigation wraps in reading
 order, starting with the Rodolfo / Dolfo home link and decorative initial.
-Approach targets the existing focusable Home heading at `/#approach`.
 Writing links to `/posts/`. Dark mode follows Writing. Secondary navigation
 keeps eligible Projects, Lab, Topics, About and Search links visible.
 A thicker underline marks the current page or parent section alongside
-`aria-current`. Home marks Approach once, leaving the identity unmarked.
+`aria-current`. Home marks the identity link.
 
 Dark mode is a native toggle button with a stable accessible name.
 On and Off mirror its pressed state. The state has reserved width and the
@@ -230,8 +186,7 @@ blocked. The probe exposed the hidden search form directly and added a
   states. Invalid and disabled attributes were set for inspection.
 - Root scaling approximates enlarged text. Native 200% text zoom, 400%
   browser zoom, a full keyboard and screen-reader walkthrough, media loading
-  and other browsers remain unverified. Assistance and its layout stability
-  are outside this change. These checks do not establish accessibility compliance.
+  and other browsers remain unverified.  These checks do not establish accessibility compliance.
 
 ### Header review on 2026-12-23
 
@@ -243,7 +198,7 @@ override, 320/390/1280 CSS px and 100%/200% root text size, header links
 and buttons fit horizontally with room for focus and measured at least
 44 × 44 CSS px.
 
-On Home, Tab reached skip, identity, Approach, Writing and Dark mode in
+On Home, Tab reached skip, identity, the primary links and Dark mode in
 order. Skip moved focus to main. Enter and Space toggled the setting,
 the keyboard outline measured 3px and the accessibility tree exposed
 Dark mode as a button with changing pressed state. The button and main
@@ -254,33 +209,6 @@ disabled the button stayed hidden and both system palettes applied.
 This checks frame state and sampled geometry. Actual screen-reader speech,
 native text and 400% browser zoom, cold-load paint timing, layout shift
 metrics and other browsers remain unverified.
-
-### Homepage review on 2026-12-23 (AC2, AC3, AC5, AC6)
-
-Offline Chromium 160 rendered the verified **test fixture** from
-`tests/approach_test.ts` with the local stylesheet and page scripts omitted.
-The selected desktop and mobile views guided the hierarchy. The fixture
-uses test copy, visible attribution and a direct article link. The private
-retrospective is excluded.
-
-| Width in CSS px | Title lines at default size | Diagram | Source note | Actions |
-| ---: | ---: | --- | --- | --- |
-| 320 | 4 | Hidden | Below | Stacked |
-| 390 | 3 | Hidden | Below | Together |
-| 1280 | 2 | Visible | Beside | Together |
-
-At all three widths in both system palettes and at 100% and 200% root
-font size, document width matched the viewport. Journey links had no
-horizontal overflow and measured at least 44 × 44 CSS px. Enter on the
-example link focused the example heading. The primary fill matched the
-link, focus and text tokens at rest, on hover and on press in both
-palettes. The keyboard outline and offset each measured 3px. The shared contrast tests cover its inverse
-canvas lettering and the illustration’s link on surface. Native zoom,
-screen-reader announcements and a complete interaction review remain
-open. The later decision check above covers browser Back. The fixture citation
-fragment matched the generated Docker article heading. Local validation
-passed 5 inventory, 67 content and 13 Python tests and produced identical
-builds with the empty registry.
 
 The generator ships the CSS source directly. Compact rules preserve the
 6,500-byte ceiling. The file opts out of automatic reformatting to retain
@@ -305,35 +233,8 @@ collection stays under budget.
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
 | Entire public tree | 953,189 | 1,200,000 |
 
-These measurements use the empty registry. Recheck the budget with approved claims.
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache
 behavior and user experience require separate measurements. Investigate
 growth by category and review new evidence before changing limits in
 `scripts/check_performance.ts`.
-
-## Evidence question (AC4, AC6–AC9)
-
-After decision citations and before related writing, a collapsed native
-`details` uses “Ask about this evidence” as its summary and region label.
-The static answer or gap and Writing link remain available without scripts.
-The summary uses the existing 44px target and 3px focus outline and offset.
-No animation or delayed assistance content is added.
-
-Calculated from the light and dark CSS tokens against the canvas, respectively,
-link contrast is 7.85:1 and 9.98:1, hover and focus 9.37:1 and 10.67:1,
-body text 16.45:1 and 16.36:1, and borders 4.83:1 and 7.02:1.
-The offline controller uses text labels for each state. Only the short
-status is live and polite. The separate answer never receives automatic focus.
-
-For browser review, use Tab, Enter and Space on the summary in both themes.
-Check visible focus, wrapping and access to each citation and Writing.
-In an offline harness use native buttons for Ask/Cancel/Retry, Clear and
-Close. Confirm Escape and Close return focus to the summary, Tab can leave,
-and cancellation or late responses leave static content intact. Browser
-keyboard, screen reader, reduced motion and layout shift checks remain open.
-
-With the empty registry at the same reproduction instant above, the in-memory
-generator and budget check measured 179,964 HTML bytes, 6,495 CSS bytes,
-7,476 JavaScript bytes and 953,984 total bytes. The largest page stayed at
-32,049 bytes. The existing CSS budget has five bytes left.

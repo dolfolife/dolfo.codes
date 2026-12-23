@@ -91,27 +91,51 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
       primary === [
         '<a class="skip" href="#site:main">Skip to content</a>',
         '<header><nav aria-label="Primary"><a class="brand" href="/"><span aria-hidden="true">R.</span>Rodolfo / Dolfo</a>',
-        '<a href="/#approach">Approach</a> <a href="/posts/">Writing</a>',
+        '<a href="/posts/">Writing</a>',
         '<button id="theme" type="button" aria-label="Dark mode">Dark mode <span aria-hidden="true">Off</span></button>',
       ].join(" "),
       path + " primary order",
     );
   }
-  ensure(
-    (await get("/").text()).includes('<h1 id="approach" tabindex="-1">'),
-    "focusable approach heading",
-  );
-  const docker = expected.find((e) => e.id === "docker-sandboxes")!;
+  for (const [path, bytes] of files) {
+    if (!path.endsWith(".html")) continue;
+    ensure(
+      !/Ask about this evidence|#approach|Approach and evidence|Decision record|data-revision=/
+        .test(new TextDecoder().decode(bytes)),
+      "Evidence feature in " + path,
+    );
+  }
   const homepage = await get("/").text();
+  const words = homepage.split("<main")[1].split("</main>")[0]
+    .replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+  const intro =
+    "I’m Dolfo, a software engineering manager. I write about leading teams and building with AI, including the parts that don’t go to plan.";
   ensure(
-    homepage.match(/<h1\b/g)?.length === 1 &&
-      homepage.includes('href="/posts/">Browse writing') &&
-      homepage.includes('href="/lab/">Explore the Lab') &&
-      homepage.includes(docker.route) &&
-      !/a-year-of-building-with-ai|A Year of Building With AI|recommendation|prototype|engineering leader|Featured example|Decision record|How I approach platform engineering/i
-        .test(homepage),
-    "Empty public registry keeps discovery and withholds unapproved content",
+    words.includes(
+      "I lead software teams, and I still build. " + intro +
+        " Read Dolfo Writes Explore Dolfo Codes Get in touch",
+    ) &&
+      words.trim().endsWith(
+        "Get in touch Email me at me@dolfo.codes, or find me on GitHub and LinkedIn. More about me in Dolfo About.",
+      ),
+    "Approved homepage copy",
   );
+  for (
+    const markup of [
+      "<title>Dolfo · Software engineering manager who still builds</title>",
+      `<meta name="description" content="${intro}">`,
+      '<a class="primary" href="/posts/">Read Dolfo Writes</a>',
+      '<a href="/projects/">Explore Dolfo Codes</a>',
+      '<a href="#contact">Get in touch</a>',
+      '<a href="mailto:me@dolfo.codes">me@dolfo.codes</a>',
+      '<a href="https://github.com/dolfolife">GitHub</a>',
+      '<a href="https://www.linkedin.com/in/dolfolife">LinkedIn</a>',
+      '<a href="/about/">Dolfo About</a>',
+      'href="/lab/">Explore the Lab',
+    ]
+  ) ensure(homepage.includes(markup), "Homepage " + markup);
+  const docker = expected.find((e) => e.id === "docker-sandboxes")!;
+  ensure(homepage.includes(docker.route), "Homepage writing");
   const discovery = get("/llms.txt");
   ensure(
     discovery.headers.get("content-type") === "text/plain; charset=utf-8",

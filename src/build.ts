@@ -2,12 +2,8 @@ import { mirror, mirrorPath } from "./knowledge/markdown.ts";
 import { catalogs } from "./knowledge/catalog.ts";
 import { agents, discovery } from "./knowledge/discovery.ts";
 import { loadCollection } from "./content/collection.ts";
-import { resolveEvidence } from "./content/evidence.ts";
 import { selectPreview, selectPublic } from "./content/eligibility.ts";
-import {
-  type EvidenceRegistry,
-  isSummaryOnlyProject,
-} from "./content/types.ts";
+import { isSummaryOnlyProject } from "./content/types.ts";
 import { ensure } from "./content/validate.ts";
 import { markdown } from "./render/markdown.ts";
 import { hubs, topicIndex, topicPage } from "./render/topics.ts";
@@ -26,14 +22,8 @@ export async function generate(
   clock: Date,
   entries = loadCollection(),
   robots?: RobotsPolicy,
-  registry?: EvidenceRegistry,
 ) {
-  return render(
-    await selectPublic(entries, clock),
-    robots,
-    undefined,
-    registry,
-  );
+  return render(await selectPublic(entries, clock), robots);
 }
 
 export async function draftPreview(
@@ -49,9 +39,7 @@ async function render(
   published: Awaited<ReturnType<typeof selectPublic>>,
   robots?: RobotsPolicy,
   local?: Awaited<ReturnType<typeof selectPreview>>,
-  registry?: EvidenceRegistry,
 ) {
-  const evidence = await resolveEvidence(published, registry);
   const records = local?.records ?? published.records;
   const assets = local ? [...local.media.keys()] : published.assets;
   const page = records.find((e) => e.route === "/search/");
@@ -127,14 +115,17 @@ async function render(
     write(path, JSON.stringify(data) + "\n");
   }
   write("/llms.txt", discovery(publicRoutes, mirrors.length > 0));
-  write("/agents/index.html", agents(layout, mirrors.length > 0, evidence));
+  write("/agents/index.html", agents(layout, mirrors.length > 0));
   write("/topics/index.html", topicIndex(layout, groups));
   for (const group of groups) {
     write(group.route + "index.html", topicPage(layout, group));
   }
   if (work.length) write("/projects/index.html", projects(layout, work));
   if (practical.length) write("/lab/index.html", lab(layout, practical));
-  write("/index.html", home(layout, posts, work, practical, evidence));
+  write(
+    "/index.html",
+    home(layout, posts, work, practical, routes.has("/about/")),
+  );
   write("/posts/index.html", writing(layout, posts));
   write("/search/index.html", search(layout, page, editorial));
   const index = [];
@@ -191,9 +182,7 @@ async function render(
   }));
   return {
     files,
-    evidence,
     manifest: {
-      evidence,
       resources,
       generated,
       utilities: [page.route],

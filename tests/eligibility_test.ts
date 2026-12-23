@@ -189,13 +189,13 @@ Deno.test("reject unsafe and unauthorized destinations", async () => {
   }], "Unapproved image");
 });
 
-Deno.test("preview keeps evidence selection separate from local records", async () => {
+Deno.test("preview keeps the public selection separate from local records", async () => {
   const draft = { ...fixture, body: "Preview only" };
   const preview = await selectPreview([example, draft], clock, draft.id);
   ensure(
     preview.records.includes(draft) && preview.published.records.length === 1 &&
       preview.published.records[0] === example,
-    "Preview contaminated public evidence inputs",
+    "Preview contaminated the public selection",
   );
 });
 
@@ -211,9 +211,8 @@ Deno.test("draft and review markers stay out of artifacts and manifest", async (
     const [path, marker] of [
       ["/manifest.json", "ai-retrospective"],
       ["/index.json", "PRIVATE_FIXTURE_BODY"],
-      ["/knowledge/index.json", "approvalRef"],
       ["/posts/a-year-of-building-with-ai/index.html", ""],
-      ["/index.html", "Test scope &lt;only&gt;"],
+      ["/index.html", "Private local preview"],
     ]
   ) {
     const copy = new Map(files);

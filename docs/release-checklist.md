@@ -18,17 +18,14 @@
 
 Offline validation leaves deployment approval and external checks open.
 
-## Evidence gates
+## Homepage and approvals
 
-- [ ] Check owner approval of identity, copy, reuse, exact source revision,
-      destinations and any interpretation before enabling claims.
-- [ ] Verify the approved evidence or the empty Writing fallback.
-      Inspect both manifests, guide links, disclosure recovery, theme behavior
-      and all budgets. Exclude fixture text from every public path, search
-      record, feed and catalog.
-- [ ] Require distinct decisions for AI/privacy, code acceptance, opening a
-      PR and publishing.
-      Require separate environment approvals for preview and production.
+- [ ] Check the homepage copy, its links and theme behavior, and all budgets.
+      Exclude fixture text from every public path, search record, feed and
+      catalog.
+- [ ] Require distinct decisions for code acceptance, opening a PR and
+      publishing. Require separate environment approvals for preview and
+      production.
 
 ## Hosting evidence
 
