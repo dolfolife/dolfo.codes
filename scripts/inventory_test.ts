@@ -264,3 +264,73 @@ Deno.test("both release gates only accept dispatch and fail closed", () => {
     );
   }
 });
+
+Deno.test("only ready production branch runs may upload a candidate", () => {
+  const yaml = Deno.readTextFileSync(".github/workflows/build-release.yaml");
+  const [policy, steps] = yaml.split("    steps:\n");
+  assert(
+    policy === `name: Build release candidate
+
+"on":
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    if: >-
+      vars.OFFLINE_SITE_RUNNER_READY == 'true' &&
+      vars.PRODUCTION_BRANCH != '' &&
+      github.ref == format('refs/heads/{0}', vars.PRODUCTION_BRANCH) &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && !github.event.deleted))
+    runs-on: [self-hosted, dolfo-site-isolated]
+    timeout-minutes: 20
+`,
+    "Candidate trigger, permission or runner policy changed",
+  );
+  assert(
+    !/secrets|environment:|continue-on-error|always\(|if:|pull_request/i.test(
+      steps,
+    ),
+    "Unexpected authority or failure override",
+  );
+  const actions = [...steps.matchAll(/uses: (\S+)/g)].map((m) => m[1]);
+  assert(
+    actions.join(" ") ===
+      "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "Review action pins",
+  );
+  const runs = [...steps.matchAll(/run: (.+)/g)].map((m) => m[1]);
+  assert(
+    runs.length === 2 &&
+      runs[0] === 'test "$GITHUB_REF" = "refs/heads/$PRODUCTION_BRANCH"' &&
+      runs[1] === 'sh scripts/validate-site.sh --candidate "$GITHUB_SHA"' &&
+      steps.indexOf(runs[0]) < steps.indexOf(actions[0]) &&
+      steps.indexOf(actions[0]) < steps.indexOf(runs[1]) &&
+      steps.indexOf(runs[1]) < steps.indexOf(actions[1]),
+    "Validate exact revision before upload",
+  );
+  assert(
+    steps.includes(
+      "ref: ${{ github.sha }}\n          persist-credentials: false\n          submodules: false",
+    ) &&
+      steps.endsWith(
+        `          name: site-\${{ github.sha }}-\${{ github.run_id }}-\${{ github.run_attempt }}
+          path: .build/candidate/
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: false
+`,
+      ),
+    "Candidate provenance and immutable upload",
+  );
+  const pr = Deno.readTextFileSync(".github/workflows/validate-site.yaml");
+  assert(
+    !/upload-artifact|secrets|environment:|--candidate|write/i.test(pr),
+    "PR validation must remain isolated",
+  );
+});

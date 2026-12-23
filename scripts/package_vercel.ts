@@ -103,7 +103,11 @@ function config(files: Map<string, Uint8Array>) {
   };
 }
 
-export async function packageVercel(release: string, parent = ".build") {
+export async function packageVercel(
+  release: string,
+  parent = ".build",
+  candidate?: { revision: string; clock: string },
+) {
   ensure(Deno.lstatSync(parent).isDirectory, "Invalid package parent");
   const snapshot = readTree(release);
   const metadata = snapshot.get("/release.json");
@@ -112,6 +116,12 @@ export async function packageVercel(release: string, parent = ".build") {
     decoder.decode(metadata),
   );
   validateRevision(revision, clock);
+  if (candidate) {
+    ensure(
+      revision === candidate.revision && clock === candidate.clock,
+      "Candidate provenance mismatch",
+    );
+  }
   const files = new Map<string, Uint8Array>();
   for (const [path, bytes] of snapshot) {
     if (path === "/release.json") continue;
@@ -129,7 +139,10 @@ export async function packageVercel(release: string, parent = ".build") {
     encoder.encode(JSON.stringify(config(files), null, 2) + "\n"),
   );
   for (const [path, bytes] of files) output.set("/static" + path, bytes);
-  const dir = Deno.makeTempDirSync({ dir: parent, prefix: "vercel-" });
+  const dir = candidate
+    ? parent + "/candidate"
+    : Deno.makeTempDirSync({ dir: parent, prefix: "vercel-" });
+  if (candidate) Deno.mkdirSync(dir);
   try {
     const root = dir + "/.vercel/output";
     for (const [path, bytes] of output) {
@@ -137,7 +150,20 @@ export async function packageVercel(release: string, parent = ".build") {
       Deno.mkdirSync(file.slice(0, file.lastIndexOf("/")), { recursive: true });
       Deno.writeFileSync(file, bytes, { createNew: true });
     }
-    await verifyRelease(readTree(root), output);
+    const outputSha256 = await verifyRelease(readTree(root), output);
+    if (candidate) {
+      Deno.writeTextFileSync(
+        dir + "/candidate.json",
+        JSON.stringify(
+          { revision, clock, publicSha256, outputSha256 },
+          null,
+          2,
+        ) +
+          "\n",
+        { createNew: true },
+      );
+      return dir;
+    }
     return root;
   } catch (error) {
     Deno.removeSync(dir, { recursive: true });
@@ -147,9 +173,17 @@ export async function packageVercel(release: string, parent = ".build") {
 
 if (import.meta.main) {
   ensure(
-    Deno.args.length === 1 &&
+    (Deno.args.length === 1 ||
+      (Deno.args.length === 4 && Deno.args[1] === "--candidate")) &&
       /^\.build\/release-[a-zA-Z0-9_-]+$/.test(Deno.args[0]),
     "Expected one .build/release-<suffix> directory",
   );
-  console.log(await packageVercel(Deno.args[0]));
+  const [release, mode, revision, clock] = Deno.args;
+  console.log(
+    await packageVercel(
+      release,
+      ".build",
+      mode ? { revision, clock } : undefined,
+    ),
+  );
 }

@@ -169,3 +169,44 @@ homepage transformation and unchanged files. Absolute citations retain
 their canonical destinations. Offline checks map their paths to generated
 files locally. Live correspondence requires separate verification.
 Never copy the review directories to a release or expose the parent directory.
+
+## Building an immutable release candidate
+
+Leave `PRODUCTION_BRANCH` unset until the owner confirms the production
+branch in Vercel. Set this GitHub repository variable to the exact short
+branch name. GitHub evaluates the [candidate workflow](../.github/workflows/build-release.yaml)
+on branch pushes and manual dispatches. Only the configured branch can run
+the job. Select that branch for a manual retry. Tag, deletion and pull
+request events cannot produce a candidate. A rerun uses the original SHA
+and gets a distinct attempt number.
+
+Keep `OFFLINE_SITE_RUNNER_READY` disabled until the disposable runner
+meets the isolation requirements above and supports the pinned actions.
+Allow the runner to check out sources and transfer artifacts through
+GitHub Actions while keeping site validation offline. Never provision
+deployment credentials on the runner. A missing gate skips the job.
+An unavailable runner leaves it queued until cancellation or expiry.
+Neither state supplies release evidence.
+
+For local review in a clean disposable checkout, run
+`sh scripts/validate-site.sh --candidate "$(git rev-parse HEAD)"`.
+The script checks HEAD, validates and exports the first verified build,
+then packages that export with the same revision and UTC clock. An existing
+`.build/candidate` causes failure. Only a successful run reaches upload.
+Hidden files are included solely within this fresh directory to preserve
+`.vercel/output`. Keep the sibling `candidate.json` outside the serving root.
+
+For review, record the successful workflow run, attempt, source SHA,
+artifact ID and GitHub archive digest. Select the immutable artifact
+`site-<sha>-<run-id>-<attempt>` from that run. Reject incomplete or failed
+runs. Verify the archive digest before extraction and compare these values
+with the private candidate record.
+
+- Match `revision` to the run SHA and `.vercel/output/static/revision.json`.
+- Check the UTC `clock` and recompute `publicSha256` over the static tree
+  excluding the generated `/revision.json` marker.
+- Recompute `outputSha256` with `fingerprint(readTree(root))` at
+  `.vercel/output`, including routing configuration and the marker.
+
+Both deployments remain frozen. Candidate verification grants no publication
+approval.

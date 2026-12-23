@@ -5,6 +5,9 @@ case "$#" in
   0) ;;
   1) test "$1" = --export || exit 2
      revision=$(git rev-parse --verify HEAD) ;;
+  2) test "$1" = --candidate || exit 2
+     revision=$(git rev-parse --verify HEAD)
+     test "$revision" = "$2" || exit 1 ;;
   *) exit 2 ;;
 esac
 test ! -L .build
@@ -22,7 +25,7 @@ clock=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 first=$(deno task build "$clock")
 second=$(deno task build "$clock")
 test "$first" != "$second"
-if test "$#" -eq 1; then
+if test "$#" -gt 0; then
   digest=$(deno task release:check --digest-only "$clock" "$first" "$second")
 else
   deno task release:check "$clock" "$first" "$second"
@@ -35,7 +38,12 @@ deno run --no-remote --no-npm --no-prompt --allow-read="$first/www" scripts/smok
 deno run --no-remote --no-npm --no-prompt --allow-read="$first/www" scripts/check_compatibility.ts "$first"
 python3 -B scripts/check_generated.py "$first"
 printf 'Identical builds in %s and %s\n' "$first" "$second"
-if test "$#" -eq 1; then
+if test "$#" -gt 0; then
   test "$revision" = "$(git rev-parse --verify HEAD)"
-  deno run --no-remote --no-npm --no-prompt --allow-read=.build --allow-write=.build scripts/export_release.ts "$first" "$digest" "$revision" "$clock"
+  release=$(deno run --no-remote --no-npm --no-prompt --allow-read=.build --allow-write=.build scripts/export_release.ts "$first" "$digest" "$revision" "$clock")
+  if test "$1" = --candidate; then
+    deno task release:package "$release" --candidate "$revision" "$clock"
+  else
+    printf '%s\n' "$release"
+  fi
 fi

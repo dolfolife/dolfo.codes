@@ -1,0 +1,41 @@
+name: Build release candidate
+
+"on":
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    if: >-
+      vars.OFFLINE_SITE_RUNNER_READY == 'true' &&
+      vars.PRODUCTION_BRANCH != '' &&
+      github.ref == format('refs/heads/{0}', vars.PRODUCTION_BRANCH) &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && !github.event.deleted))
+    runs-on: [self-hosted, dolfo-site-isolated]
+    timeout-minutes: 20
+    steps:
+      - name: Confirm exact branch spelling
+        env:
+          PRODUCTION_BRANCH: ${{ vars.PRODUCTION_BRANCH }}
+        run: test "$GITHUB_REF" = "refs/heads/$PRODUCTION_BRANCH"
+      - name: Check out event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          submodules: false
+      - name: Validate and package offline
+        run: sh scripts/validate-site.sh --candidate "$GITHUB_SHA"
+      - name: Upload verified candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: site-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .build/candidate/
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: false
