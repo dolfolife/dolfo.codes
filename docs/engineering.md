@@ -112,6 +112,29 @@ and private manifest produced SHA-256
 Changes in eligibility, source or rendering can legitimately change it.
 Investigate differences before recording new [release evidence](release-checklist.md).
 
+### Exporting a validated build offline
+
+Run `deno task release:export` from a clean, isolated Git checkout of the
+intended revision. This runs the full validation with one UTC clock. It
+checks both fresh builds against the generated reference and rechecks the
+first build's full fingerprint after the remaining checks pass. It never
+selects a directory by age. Normal `deno task validate` skips export and
+requires no Git lookup.
+
+Only on success, take the last output line as the new
+`.build/release-<suffix>` directory. Only its `www/` contents are public.
+The private build manifest stays in the original build. Keep the sibling
+`release.json` private as well. It records Git HEAD as `revision`, the UTC
+build `clock` and `publicSha256`. HEAD must remain unchanged during the run.
+Uncommitted edits are not identified by HEAD.
+
+To reproduce the public digest, call `fingerprint(readTree(root))` from
+`scripts/check_release.ts` with the staged `www` as root. The digest covers
+sorted paths relative to that root with a leading slash, byte lengths and
+file hashes. It differs from the full build digest above. Discard failed
+runs and ignore any earlier exports. No publication step runs.
+
+
 ## Journey checks and private comparisons
 
 After regeneration, fingerprint comparison and recursive diff,

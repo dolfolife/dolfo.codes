@@ -50,7 +50,8 @@ export async function verifyRelease(actual: Files, expected: Files) {
 }
 
 if (import.meta.main) {
-  const [timestamp, ...builds] = Deno.args;
+  const digestOnly = Deno.args[0] === "--digest-only";
+  const [timestamp, ...builds] = Deno.args.slice(digestOnly ? 1 : 0);
   ensure(
     timestamp?.endsWith("Z") && builds.length,
     "Expected UTC instant and build directories",
@@ -66,6 +67,7 @@ if (import.meta.main) {
   for (const build of builds) {
     const digest = await verifyRelease(readTree(build), expected);
     ensure(digest === reference, "Release fingerprint mismatch");
-    console.log(timestamp, build, "SHA-256", digest);
+    if (!digestOnly) console.log(timestamp, build, "SHA-256", digest);
   }
+  if (digestOnly) console.log(reference);
 }
