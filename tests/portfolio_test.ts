@@ -150,7 +150,7 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
     ) &&
       html("/projects/").includes(work.route) &&
       html("/").includes(work.route) &&
-      html("/").includes(experiment.route),
+      !html("/").includes(experiment.route),
     "selections",
   );
   ensure(
@@ -289,7 +289,7 @@ Deno.test("summary-only projects have one visible description and searchable tex
   );
 });
 
-Deno.test("Home selects three projects and About lists no projects or articles", async () => {
+Deno.test("Home shows featured articles and up to three projects, and About lists neither", async () => {
   const mentoring = example("article", "mentoring");
   const pages = [
     example("page", "about", { topics: [] }),
@@ -315,14 +315,19 @@ Deno.test("Home selects three projects and About lists no projects or articles",
     ensure(
       home.indexOf("Read Dolfo Writes") > 0 &&
         home.indexOf("Read Dolfo Writes") <
-          home.indexOf(count ? "Selected projects" : "Building in public") &&
-        home.includes("<h2>Recent writing</h2>"),
-      "Lists follow the introduction",
+          home.indexOf(mentoring.route) &&
+        home.indexOf("/posts/workchoir-origin/") <
+          home.indexOf(mentoring.route) &&
+        !home.includes("/posts/weakness/") &&
+        !/<time|>Featured</.test(home),
+      "Featured articles in order, without dates",
     );
     const about = html("/about/");
     ensure(
-      home.includes("<h2>Building in public</h2>") === !count &&
-        home.includes("<h2>Selected projects</h2>") === (count > 0) &&
+      home.split('<h2 class="name"><span>Dolfo </span><b>').length ===
+          (count ? 3 : 2) &&
+        home.includes(">All of Dolfo Codes</a>") === (count > 0) &&
+        home.split('<p class="status">').length - 1 === Math.min(count, 3) &&
         !about.includes(mentoring.route) &&
         about.includes(">Explore Dolfo Codes</a>") === (count > 0),
       "Portfolio sections",
@@ -423,6 +428,7 @@ Deno.test("Dolfo Codes and the project pages show the approved copy, order and l
     const { files } = await generate(clock, launched(website));
     const html = (route: string) =>
       new TextDecoder().decode(files.get(route + "index.html"));
+    const home = html("/");
     const codes = html("/projects/");
     ensure(
       codes.includes("<title>Dolfo Codes</title>") &&
@@ -471,6 +477,14 @@ Deno.test("Dolfo Codes and the project pages show the approved copy, order and l
             "Why I’m building it,What it does today,What’s next" &&
           rows.every((m, i) => m[2] === text[i]),
         title + " copy",
+      );
+      ensure(
+        home.includes(
+          `<li><h3><a href="${route}">${title}</a></h3><p class="status">${status}</p><p>${summary}</p>${
+            action("action")
+          }</li>`,
+        ),
+        title + " on the homepage",
       );
       const end = page.split('<aside class="more"><h2>Related articles</h2>');
       ensure(

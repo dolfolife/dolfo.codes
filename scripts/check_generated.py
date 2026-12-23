@@ -512,6 +512,8 @@ def check_site(root, manifest):
         yield "article without a known group"
     marks = [r["id"] in FEATURED for route in writes for r in resources if r["route"] == route]
     listings = {"/posts/": writes, "/search/": routes}
+    picks = [r["route"] for name in FEATURED for r in resources if r["id"] == name and r["type"] == "article"]
+    listings["/"] = picks + projects[:3] + [r for r in routes if r == "/about/"]
     if projects:
         generated.add("/projects/")
         listings["/projects/"] = projects

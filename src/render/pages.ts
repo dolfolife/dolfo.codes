@@ -1,31 +1,26 @@
-import { authors, type Entry, groups } from "../content/types.ts";
+import { authors, type Entry, featured, groups } from "../content/types.ts";
 import { about } from "./about.ts";
 import { article } from "./article.ts";
 import { escape } from "./html.ts";
-import { project } from "./projects.ts";
+import { type Project, project, projectList } from "./projects.ts";
 import { limitations } from "./lab.ts";
 import { contactLine, introduction, type Layout } from "./layout.ts";
 import { contents, cover, references, related } from "./reading.ts";
-import { articles, date, list } from "./topics.ts";
+import { articles, date, list, titles } from "./topics.ts";
 import type { markdown } from "./markdown.ts";
 
-function picks(posts: Entry[], ids: string[]) {
-  return ids.flatMap((id) => posts.filter((e) => e.id === id));
+// "Dolfo" stays in view on wide screens while the word beside it changes.
+function half(word: string, items: string, href: string) {
+  return `<section><h2 class="name"><span>Dolfo </span><b>${word}</b></h2><div>${items}<a class="action" href="${href}">All of Dolfo ${word}</a></div></section>`;
 }
+
 export function home(
   layout: Layout,
   posts: Entry[],
-  projects: Entry[],
-  lab: Entry[],
+  projects: Project[],
   hasAbout: boolean,
 ) {
-  const selected = projects.length
-    ? projects.slice(0, 3)
-    : picks(posts, ["workchoir-origin"]);
-  const practical = lab.slice(0, 2);
-  const recent = posts.filter((e) =>
-    !selected.includes(e) && !practical.includes(e)
-  ).slice(0, 3);
+  const picks = featured.flatMap((id) => posts.filter((e) => e.id === id));
   return layout(
     "/",
     "Home",
@@ -34,22 +29,13 @@ export function home(
 <div class="topics"><a class="primary" href="/posts/">Read Dolfo Writes</a>
 ${projects.length ? '<a href="/projects/">Explore Dolfo Codes</a>' : ""}
 <a href="#contact">Get in touch</a></div></div>
+<div class="pair"><div class="name" aria-hidden="true">Dolfo</div><div>
+${half("Writes", picks.length ? titles(picks) : "", "/posts/")}
 ${
-      selected.length
-        ? `<h2>${
-          projects.length ? "Selected projects" : "Building in public"
-        }</h2>${list(selected)}`
+      projects.length
+        ? half("Codes", projectList(projects.slice(0, 3)), "/projects/")
         : ""
-    }
-${recent.length ? `<h2>Recent writing</h2>${list(recent, true)}` : ""}
-<a href="/posts/">Explore writing →</a>
-${
-      lab.length
-        ? `<h2>From the Lab</h2>${
-          list(practical)
-        }<a href="/lab/">Explore the Lab →</a>`
-        : ""
-    }
+    }</div></div>
 <div class="contact"><h2 id="contact" tabindex="-1">Get in touch</h2>
 <p>${contactLine()}</p>
 ${

@@ -5,7 +5,7 @@ import type { markdown } from "./markdown.ts";
 import { connections, cover, references, rows } from "./reading.ts";
 import { articles } from "./topics.ts";
 
-type Project = Extract<Entry, { type: "project" }>;
+export type Project = Extract<Entry, { type: "project" }>;
 
 // The owner's order. A project missing from the list goes last.
 export function ordered(entries: Entry[]) {
@@ -44,6 +44,18 @@ export function codesDescription(entries: Project[]) {
   return `What I’m building: ${
     names.length ? names.join(", ") + " and " + last : last
   }, and where ${names.length ? "each one" : "it"} stands.`;
+}
+
+export function projectList(entries: Project[]) {
+  return `<ul class="list">${
+    entries.map((e) =>
+      `<li><h3><a href="${escape(e.route)}">${escape(e.title)}</a></h3>${
+        status(e)
+      }${e.summary ? `<p>${escape(e.summary)}</p>` : ""}${
+        mainLink(e, "action")
+      }</li>`
+    ).join("")
+  }</ul>`;
 }
 
 export function projects(layout: Layout, entries: Project[]) {

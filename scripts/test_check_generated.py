@@ -77,6 +77,8 @@ class GeneratedSiteTests(unittest.TestCase):
                 '<a href="/#top">Home</a><a href="/posts/example/">Post</a>'
                 '<img alt="Diagram" src="/image.svg"></main>'
             )
+            if url == "/":
+                path.write_text(path.read_text().replace('<a href="/posts/example/">Post</a>', ""))
             if url == "/posts/":
                 link = '<a href="/posts/example/">Post</a>'
                 path.write_text(path.read_text().replace(link, f"<h3>{link}</h3>"))
@@ -139,6 +141,11 @@ class GeneratedSiteTests(unittest.TestCase):
                        '<form action="javascript:bad()">', '<svg></svg>'):
             self.page.write_text(raw + markup)
             self.assertIn("unsafe markup", self.errors())
+
+    def test_homepage_listing(self):
+        home = self.root / "index.html"
+        home.write_text(home.read_text().replace("Text", '<a href="/posts/example/">Post</a>'))
+        self.assertIn("/: incorrect resource listing", self.errors())
 
     def test_full_name(self):
         raw = self.page.read_text()

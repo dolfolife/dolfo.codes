@@ -120,7 +120,7 @@ async function render(
   if (practical.length) write("/lab/index.html", lab(layout, practical));
   write(
     "/index.html",
-    home(layout, posts, work, practical, routes.has("/about/")),
+    home(layout, posts, work, routes.has("/about/")),
   );
   write("/posts/index.html", writing(layout, posts));
   write("/search/index.html", search(layout, page, editorial));
