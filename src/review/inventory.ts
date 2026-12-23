@@ -1,5 +1,6 @@
 import { selectPublic } from "../content/eligibility.ts";
 import type { Entry } from "../content/types.ts";
+import { reviewProjects } from "./projects.ts";
 
 function utcDay(date: Date) {
   return date.toISOString().slice(0, 10);
@@ -12,8 +13,6 @@ export function writingWindow(clock: Date) {
   start.setUTCDate(Math.min(clock.getUTCDate(), start.getUTCDate()));
   return { start: utcDay(start), end: utcDay(clock) };
 }
-
-const projectOrder = ["workchoir", "monara", "ai-hub-house"];
 
 export async function homepageInventory(
   entries: readonly Entry[],
@@ -38,15 +37,7 @@ export async function homepageInventory(
     };
   }
 
-  const projects = entries.filter((entry) => entry.type === "project")
-    .map((entry) => ({
-      ...describe(entry),
-      needsClassification: !projectOrder.includes(entry.id),
-    }))
-    .sort((a, b) =>
-      Number(a.needsClassification) - Number(b.needsClassification) ||
-      projectOrder.indexOf(a.id) - projectOrder.indexOf(b.id)
-    );
+  const projects = reviewProjects(entries, describe);
 
   const articles = records.filter((entry) => entry.type === "article");
   const cutoff = Date.parse(window.start);

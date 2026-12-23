@@ -8,4 +8,9 @@ ensure(
 );
 const clock = new Date(instant(Deno.args[0]));
 const report = await homepageInventory(loadCollection(), clock);
+for (const project of report.projects) {
+  if (project.needsClassification) {
+    console.error("Editorial classification needed for " + project.id);
+  }
+}
 console.log(JSON.stringify(report, null, 2));
