@@ -4,7 +4,11 @@ import { escape } from "./html.ts";
 import { list } from "./topics.ts";
 
 export function projects(layout: Layout, entries: Entry[]) {
-  return layout("/projects/", "Projects", `<h1>Projects</h1>${list(entries)}`);
+  return layout(
+    "/projects/",
+    "Dolfo Codes",
+    `<h1>Dolfo Codes</h1>${list(entries)}`,
+  );
 }
 
 export function projectDetails(e: Extract<Entry, { type: "project" }>) {

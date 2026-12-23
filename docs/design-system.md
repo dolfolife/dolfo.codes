@@ -15,7 +15,7 @@ Old links to `/#approach` still open Home.
 Home shows up to three recent public projects. Until one qualifies, the
 WorkChoir origin article can appear under Building in public. From the Lab
 shows up to two recent entries. Recent writing excludes both selections.
-Writing at `/posts/` offers five starting points across delivery, agents,
+Dolfo Writes at `/posts/` offers five starting points across delivery, agents,
 coaching and testing. About lists all eligible projects using the same
 summary rows as Home and Projects, followed by selected writing. It omits
 the project section when empty. The undated About page keeps the full name,
@@ -23,9 +23,8 @@ role and selectable email in Markdown. Profile links come from the author
 registry, preserving the Dolfo byline on historical articles. Curated IDs
 in `src/render/pages.ts` resolve only against eligible records.
 
-Projects and Lab appear in navigation when populated. Lab groups experiments,
-playbooks and writing separately. The Docker Sandboxes article stays under
-Writing with its original URL and appears in Lab as a link. Project rows
+Lab groups experiments, playbooks and writing separately. The Docker
+Sandboxes article stays under Dolfo Writes with its original URL and appears in Lab as a link. Project rows
 show lifecycle alongside the date. Project details expose available artifact
 links, and experiments can end with a separate limitations section.
 
@@ -65,18 +64,32 @@ source for their values.
 
 ### Header and appearance (AC3–AC6, AC9)
 
-The skip link targets main content. The primary navigation wraps in reading
-order, starting with the Rodolfo / Dolfo home link and decorative initial.
-Writing links to `/posts/`. Dark mode follows Writing. Secondary navigation
-keeps eligible Projects, Lab, Topics, About and Search links visible.
-A thicker underline marks the current page or parent section alongside
-`aria-current`. Home marks the identity link.
+The skip link targets main content. The header has one row: **Dolfo**, which
+leads home, then Writes, Codes, About and the theme icon. Codes and About
+appear only when their pages exist. The current section is underlined and
+marked with `aria-current`. Screen readers hear the full names, such as
+"Dolfo Writes". The footer has Email, GitHub, LinkedIn, Search, RSS and For
+Agents. The row wraps when the text is enlarged.
 
-Dark mode is a native toggle button with a stable accessible name.
-On and Off mirror its pressed state. The state has reserved width and the
-button stays invisible until interactive. With scripts unavailable, system
-colors still apply and the hidden button is absent from keyboard order.
-Light is the fallback. Native controls follow the effective palette.
+Browser titles end with "· Dolfo". Dolfo Writes, Dolfo Codes and Dolfo About
+use their names alone. Both main feeds are called Dolfo Writes. "dolfo.codes"
+appears only as an address.
+
+The theme icon is a native button, 44px square and always named "Dark mode",
+with a pressed state. It shows a sun in light and a moon in dark. It follows
+the system setting until someone chooses, then remembers the choice. The
+icon's shape comes from the same rules as the colors, so it is right on the
+first frame. The button stays invisible until its script runs. Without
+scripts, system colors still apply and the button is absent from keyboard
+order.
+
+### Motion
+
+Three things move: the sun turns into the moon, colors fade between themes in
+0.3 seconds, and pages fade into each other in 0.18 seconds with CSS only.
+All three sit inside one `prefers-reduced-motion:no-preference` rule, so they
+are off when a visitor asks for less motion. Browsers without page
+transitions change pages normally.
 
 ### Color and contrast (AC6)
 
@@ -113,7 +126,7 @@ Long words wrap. Wide tables and preformatted code scroll locally.
 
 Navigation, topic and artifact controls, disclosure summaries and form
 controls target at least 44px per side. Inline reading links follow the text
-line height. No motion is required or applied in either preference.
+line height.
 
 Keep the skip link targeting main. Keep images within the column and retain
 keyboard focus on scrollable code and tables.
@@ -175,7 +188,7 @@ with clipboard permission denied, reduced motion and both system palettes.
 
 ### Local review on 2026-12-23
 
-This review and the header review below predate the new fonts and colors.
+This review and the header review below predate the new fonts, colors and header.
 
 Headless Chromium 160 rendered generated Writing, Team Modes, Introducing
 WorkChoir and Search HTML with the stylesheet inlined and external loads
@@ -229,15 +242,15 @@ under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 36 pages | 178,659 | 220,000 |
-| Largest HTML page | 32,021 | 40,000 |
-| Stylesheet | 6,468 | 14,000 |
+| HTML across 36 pages | 192,459 | 220,000 |
+| Largest HTML page | 32,417 | 40,000 |
+| Stylesheet | 7,698 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
-| JavaScript across three files | 7,477 | 8,000 |
+| JavaScript across three files | 7,368 | 8,000 |
 | Search index at `/index.json` | 118,281 | 150,000 |
 | Media including icons, without fonts | 609,984 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 1,107,102 | 1,200,000 |
+| Entire public tree | 1,121,993 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

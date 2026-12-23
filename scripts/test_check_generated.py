@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from check_generated import Page, valid_project_links, valid_resource_body, valid_lifecycle
-from check_generated import check_site, ORIGIN, ARTIFACTS, FONTS, DISCOVERY, CATALOGS, structured
+from check_generated import check_site, ORIGIN, ARTIFACTS, FONTS, FOOTER, THEME_BUTTON, DISCOVERY, CATALOGS, structured
 
 
 class GeneratedSiteTests(unittest.TestCase):
@@ -53,11 +53,10 @@ class GeneratedSiteTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             section = "/" if url == "/" else "/" + url.split("/")[1] + "/"
             state = "page" if url == "/" or section == url else "location"
-            def nav(*links):
-                return "".join(
-                    f'<a href="{href}"' + (f' aria-current="{state}"' if href == section else "") + f'>{href}</a>'
-                    for href in links
-                )
+            def link(href, label, attrs=""):
+                mark = f' aria-current="{state}"' if href == section else ""
+                return f'<a href="{href}"{attrs}{mark}>{label}</a>'
+            footer = "".join(link(*item) for item in FOOTER)
             extra = ""
             if url == route:
                 extra = f'<script type="application/ld+json">{json.dumps(structured(entry))}</script>'
@@ -65,12 +64,12 @@ class GeneratedSiteTests(unittest.TestCase):
                 extra = "".join(f'<a href="{link}">Catalog</a>' for link in DISCOVERY)
             path.write_text(
                 '<html lang="en"><link rel="index" type="application/json" href="/knowledge/index.json">'
-                '<link rel="alternate" type="application/rss+xml" title="Writing" href="/index.xml">'
+                '<link rel="alternate" type="application/rss+xml" title="Dolfo Writes" href="/index.xml">'
                 '<a href="/agents/">For Agents</a>'
                 '<script src="/assets/theme.js"></script>'
                 f'<link rel="canonical" href="{ORIGIN}{url}"><link rel="stylesheet" href="/assets/site.css">'
-                f'<a href="#site:main">Skip</a><nav aria-label="Primary">{nav("/", "/posts/")}</nav>'
-                f'<nav aria-label="Secondary">{nav("/topics/", "/search/")}</nav>'
+                f'<a href="#site:main">Skip</a><nav aria-label="Main">{link("/", "Dolfo")}'
+                + link("/posts/", "Writes", ' aria-label="Dolfo Writes"') + f'{THEME_BUTTON}</nav><footer>{footer}</footer>'
                 f'<main id="site:main">{extra}<nav aria-label="Topics"><a href="/topics/quality/">Quality</a></nav>'
                 '<span id="top"></span><p>By Dolfo</p>'
                 '<article><time datetime="2026-01-01"></time><h1>Post</h1><section>Text</section></article>'

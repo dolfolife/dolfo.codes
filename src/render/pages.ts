@@ -1,28 +1,15 @@
-import { external } from "../content/routes.ts";
 import { mirrorPath } from "../knowledge/markdown.ts";
 import { authors, type Entry } from "../content/types.ts";
 import { escape } from "./html.ts";
 import { projectDetails } from "./projects.ts";
 import { limitations } from "./lab.ts";
-import { introduction, type Layout } from "./layout.ts";
+import { introduction, type Layout, profileLinks } from "./layout.ts";
 import { contents, related } from "./reading.ts";
 import { date, hubs, list, topicLinks } from "./topics.ts";
 import type { markdown } from "./markdown.ts";
 
 function picks(posts: Entry[], ids: string[]) {
   return ids.flatMap((id) => posts.filter((e) => e.id === id));
-}
-function profileLinks(author: Entry["author"]) {
-  return authors[author].profiles.map((url) => {
-    external(url);
-    const host = new URL(url).hostname;
-    const label = host === "github.com"
-      ? "GitHub"
-      : host === "www.linkedin.com"
-      ? "LinkedIn"
-      : host;
-    return `<a href="${escape(url)}">${escape(label)}</a>`;
-  });
 }
 export function home(
   layout: Layout,
@@ -84,8 +71,8 @@ export function writing(layout: Layout, posts: Entry[]) {
   const topics = topicLinks(hubs(posts).map((g) => g.id));
   return layout(
     "/posts/",
-    "Writing",
-    `<h1>Writing</h1>
+    "Dolfo Writes",
+    `<h1>Dolfo Writes</h1>
  <p><a href="/posts/archive/">Chronological archive →</a></p>
  <h2>Start here</h2>${list(selected.length ? selected : posts.slice(0, 3))}
  ${topics ? `<h2>Browse by topic</h2>${topics}` : ""}`,
@@ -95,7 +82,9 @@ export function archive(layout: Layout, posts: Entry[]) {
   return layout(
     "/posts/archive/",
     "Writing archive",
-    `<a href="/posts/">Writing</a><h1>Writing archive</h1>${list(posts, true)}`,
+    `<a href="/posts/">Dolfo Writes</a><h1>Writing archive</h1>${
+      list(posts, true)
+    }`,
   );
 }
 function aboutSections(e: Entry, entries: Entry[]) {
@@ -120,9 +109,9 @@ export function resource(
   const minutes = Math.ceil(content.trim().split(/\s+/).length / 220);
   const more = related(e, entries);
   const parent = e.type === "article"
-    ? '<a href="/posts/">Writing</a>'
+    ? '<a href="/posts/">Dolfo Writes</a>'
     : e.type === "project"
-    ? '<a href="/projects/">Projects</a>'
+    ? '<a href="/projects/">Dolfo Codes</a>'
     : e.type === "page"
     ? ""
     : `<a href="/lab/">Lab</a> · ${

@@ -13,13 +13,13 @@ export function discovery(routes: ReadonlySet<string>, available = false) {
   const sections = [
     ["/agents/", "For Agents"],
     ...links(available),
-    ["/posts/", "Writing"],
+    ["/posts/", "Dolfo Writes"],
     ["/topics/", "Topics"],
-    ["/projects/", "Projects"],
+    ["/projects/", "Dolfo Codes"],
     ["/lab/", "Lab"],
-    ["/about/", "About"],
+    ["/about/", "Dolfo About"],
   ];
-  return "# dolfo.codes\n\n> Engineering writing and public work by Dolfo. Cite the canonical HTML pages.\n\n## Discovery\n\n" +
+  return "# Dolfo\n\n> Engineering writing and public work by Dolfo. Cite the canonical HTML pages.\n\n## Discovery\n\n" +
     sections.filter(([path]) =>
       routes.has(path) || links(available).some(([href]) => href === path)
     ).map(([path, name]) => `- [${name}](${origin}${path})`).join("\n") + "\n";

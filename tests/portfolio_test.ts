@@ -63,9 +63,9 @@ Deno.test("private portfolio entries create no hubs, links, search hits or manif
   );
   ensure(
     html("/").includes(
-      '<nav aria-label="Secondary"><a href="/topics/">Topics</a> <a href="/search/">Search</a></nav>',
+      '<a href="/posts/" aria-label="Dolfo Writes">Writes</a><button',
     ),
-    "eligible secondary links",
+    "eligible section links",
   );
   ensure(!/href="\/(projects|lab|about)\//.test(html("/")), "empty navigation");
   ensure(
@@ -140,7 +140,7 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
   ensure(!/Published|Updated|Invalid Date/.test(html(page.route)), "undated");
   ensure(
     html("/").includes(
-      '<nav aria-label="Secondary"><a href="/projects/">Projects</a> <a href="/lab/">Lab</a> <a href="/topics/">Topics</a> <a href="/about/">About</a> <a href="/search/">Search</a></nav>',
+      'Writes</a><a href="/projects/" aria-label="Dolfo Codes">Codes</a><a href="/about/" aria-label="Dolfo About">About</a><button',
     ) &&
       html("/projects/").includes(work.route) &&
       html("/").includes(work.route) &&
@@ -150,7 +150,10 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
   ensure(
     html("/lab/").includes(guide.route) &&
       html("/lab/").includes(experiment.route) &&
-      html(guide.route).includes('href="/lab/" aria-current="location"'),
+      html(guide.route).includes('<a href="/lab/">Lab</a>') &&
+      html(work.route).includes(
+        'aria-label="Dolfo Codes" aria-current="location"',
+      ),
     "lab sections",
   );
   ensure(

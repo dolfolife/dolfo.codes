@@ -6,6 +6,8 @@ type Item = Pick<Entry, "title" | "route" | "summary" | "publishedAt">;
 
 export function rss(route: string, title: string, items: Item[]) {
   const link = origin + route;
+  const main = title === "Dolfo Writes";
+  const name = main ? title : title + " · Dolfo";
   const rows = items.map((item) => {
     const url = origin + item.route;
     const date = item.publishedAt
@@ -24,8 +26,12 @@ export function rss(route: string, title: string, items: Item[]) {
   });
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
-<title>${escape(title)} · dolfo.codes</title><link>${link}</link>
-<description>${escape(title)} on dolfo.codes</description>
+<title>${escape(name)}</title><link>${link}</link>
+<description>${
+    main
+      ? "Articles about leading teams and making software, including with AI."
+      : escape(title) + " by Dolfo"
+  }</description>
 <atom:link href="${link}index.xml" rel="self" type="application/rss+xml"/>
 ${rows.join("\n")}
 </channel></rss>\n`;

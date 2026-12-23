@@ -1,6 +1,6 @@
 import { metadata } from "./metadata.ts";
-import type { Entry } from "../content/types.ts";
-import { origin } from "../content/routes.ts";
+import { authors, type Entry } from "../content/types.ts";
+import { external, origin } from "../content/routes.ts";
 import { escape } from "./html.ts";
 
 export const introduction =
@@ -14,14 +14,32 @@ const heads = new Map([
   }],
 ]);
 
+// These pages go by their full names, without the site name after them.
+const sectionPages = new Set(["/posts/", "/projects/", "/about/"]);
+
+// Shows the current theme. assets/site.css turns the sun into the moon.
+const themeButton =
+  '<button id="theme" type="button" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="theme-mask"><rect x="-12" y="-12" width="48" height="48" fill="#fff"/><circle class="bite" cx="17" cy="7" r="8"/></mask><circle class="disc" cx="12" cy="12" r="9" fill="currentColor" mask="url(#theme-mask)"/><path class="rays" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6 6 6M18 18l1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>';
+
+export function profileLinks(author: Entry["author"]) {
+  return authors[author].profiles.map((url) => {
+    external(url);
+    const host = new URL(url).hostname;
+    const label = host === "github.com"
+      ? "GitHub"
+      : host === "www.linkedin.com"
+      ? "LinkedIn"
+      : host;
+    return `<a href="${escape(url)}">${escape(label)}</a>`;
+  });
+}
+
 export type Layout = ReturnType<typeof createLayout>;
 export function createLayout(routes: ReadonlySet<string>) {
-  const secondary = [
-    ["/projects/", "Projects"],
-    ["/lab/", "Lab"],
-    ["/topics/", "Topics"],
+  const sections = [
+    ["/posts/", "Writes"],
+    ["/projects/", "Codes"],
     ["/about/", "About"],
-    ["/search/", "Search"],
   ].filter(([href]) => routes.has(href));
   return function layout(
     route: string,
@@ -30,22 +48,24 @@ export function createLayout(routes: ReadonlySet<string>) {
     language = "en",
     entry?: Entry,
   ) {
-    const link = (href: string, label: string) =>
-      `<a href="${href}"${
-        route === href
-          ? ' aria-current="page"'
-          : route.startsWith(href)
-          ? ' aria-current="location"'
-          : ""
-      }>${label}</a>`;
-    const navigation = secondary.map(([href, label]) => link(href, label)).join(
-      " ",
-    );
+    const current = (href: string) =>
+      route === href
+        ? ' aria-current="page"'
+        : route.startsWith(href)
+        ? ' aria-current="location"'
+        : "";
+    const navigation = sections.map(([href, name]) =>
+      `<a href="${href}" aria-label="Dolfo ${name}"${current(href)}>${name}</a>`
+    ).join("");
     const head = heads.get(route);
     return `<!doctype html>
 <html lang="${escape(language)}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(head?.title ?? title + " · dolfo.codes")}</title>${
+<title>${
+      escape(
+        head?.title ?? (sectionPages.has(route) ? title : title + " · Dolfo"),
+      )
+    }</title>${
       head
         ? `<meta name="description" content="${escape(head.description)}">`
         : ""
@@ -57,21 +77,24 @@ export function createLayout(routes: ReadonlySet<string>) {
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="index" type="application/json" href="/knowledge/index.json">
-<link rel="alternate" type="application/rss+xml" title="Writing" href="/index.xml">
+<link rel="alternate" type="application/rss+xml" title="Dolfo Writes" href="/index.xml">
 ${entry ? metadata(entry) : ""}
 </head><body><a class="skip" href="#site:main">Skip to content</a>
-<header><nav aria-label="Primary"><a class="brand" href="/"${
+<header><nav aria-label="Main"><a class="brand" href="/"${
       route === "/" ? ' aria-current="page"' : ""
-    }><span aria-hidden="true">R.</span>Rodolfo / Dolfo</a>
-${link("/posts/", "Writing")}
-<button id="theme" type="button" aria-label="Dark mode">Dark mode <span aria-hidden="true">Off</span></button></nav>
-<nav aria-label="Secondary">${navigation}</nav></header>
+    }>Dolfo</a>${navigation}${themeButton}</nav></header>
 <main id="site:main" tabindex="-1">${main}</main>
-<footer><a href="/posts/index.xml">RSS</a><a href="/tags/">Tags</a><a href="/">dolfo.codes</a><a href="/posts/archive/">Writing archive</a><a href="/agents/">For Agents</a></footer>
+<footer><a href="mailto:me@dolfo.codes">Email</a>${
+      profileLinks("dolfo").join("")
+    }<a href="/search/"${
+      current("/search/")
+    }>Search</a><a href="/posts/index.xml">RSS</a><a href="/agents/"${
+      current("/agents/")
+    }>For Agents</a></footer>
 </body></html>\n`;
   };
 }
 
 export const layout = createLayout(
-  new Set(["/", "/posts/", "/topics/", "/search/"]),
+  new Set(["/", "/posts/"]),
 );

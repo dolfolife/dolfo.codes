@@ -12,6 +12,16 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 ORIGIN = "https://dolfo.codes"
 EMAIL = "mailto:me@dolfo.codes"
+THEME_BUTTON = (
+    '<button id="theme" type="button" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="'
+    'theme-mask"><rect x="-12" y="-12" width="48" height="48" fill="#fff"/><circle class="bite" cx="17" cy="7" r="8'
+    '"/></mask><circle class="disc" cx="12" cy="12" r="9" fill="currentColor" mask="url(#theme-mask)"/><path class='
+    '"rays" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2'
+    'M4.6 4.6 6 6M18 18l1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>'
+)
+FOOTER = [(EMAIL, "Email"), ("https://github.com/dolfolife", "GitHub"),
+          ("https://www.linkedin.com/in/dolfolife", "LinkedIn"),
+          ("/search/", "Search"), ("/posts/index.xml", "RSS"), ("/agents/", "For Agents")]
 
 
 CATALOGS = ["/knowledge/index.json", "/knowledge/topics.json", "/knowledge/projects.json"]
@@ -92,7 +102,9 @@ class Page(HTMLParser):
         self.toc = []
         self.nav = None
         self.primary = []
-        self.secondary = []
+        self.footer = []
+        self.in_footer = False
+        self.theme_buttons = 0
         self.current = []
         self.styles = []
         self.scripts = []
@@ -119,7 +131,10 @@ class Page(HTMLParser):
         self.reading_time = False
         self.paragraph = None
         self.errors = []
-        self.feed(path if isinstance(path, str) else path.read_text(encoding="utf-8"))
+        raw = path if isinstance(path, str) else path.read_text(encoding="utf-8")
+        # The theme button holds the only inline SVG a page may have.
+        self.theme_buttons = raw.count(THEME_BUTTON)
+        self.feed(raw.replace(THEME_BUTTON, ""))
         self.close()
 
     def handle_starttag(self, tag, attrs):
@@ -142,9 +157,13 @@ class Page(HTMLParser):
             self.h1_count += 1
         if tag == "nav":
             self.nav = attrs.get("aria-label")
-        if tag == "a" and self.nav in ("Primary", "Secondary"):
-            links = self.primary if self.nav == "Primary" else self.secondary
-            links.append(attrs.get("href"))
+        if tag == "footer":
+            self.in_footer = True
+        if tag == "a" and self.in_footer:
+            self.footer.append([attrs.get("href"), ""])
+        if tag == "a" and (self.nav == "Main" or self.in_footer):
+            if self.nav == "Main":
+                self.primary.append((attrs.get("href"), attrs.get("aria-label")))
             if "aria-current" in attrs:
                 self.current.append((attrs.get("href"), attrs["aria-current"]))
         if tag == "a" and self.nav == "On this page":
@@ -166,7 +185,7 @@ class Page(HTMLParser):
         if tag == "a":
             href = attrs.get("href") or ""
             self.references.append(("link", href))
-            if not href.startswith(("/", "#")) or href.startswith("//"):
+            if not self.in_footer and (not href.startswith(("/", "#")) or href.startswith("//")):
                 self.external_target = href
                 self.link_text = ""
             if "main" in self.landmarks:
@@ -193,6 +212,8 @@ class Page(HTMLParser):
             return
         if self.external_target is not None:
             self.link_text += data
+        if self.in_footer and self.footer:
+            self.footer[-1][1] += data
         self.text.append(data)
         if self.paragraph == "meta" and " min read" in data:
             self.reading_time = True
@@ -211,6 +232,8 @@ class Page(HTMLParser):
             self.paragraph = None
         if tag == "nav":
             self.nav = None
+        if tag == "footer":
+            self.in_footer = False
         if tag == "script":
             self.in_script = False
             if self.scripts and self.scripts[-1][0] == {"type": "application/ld+json"}:
@@ -259,13 +282,13 @@ def structured(entry):
     for field, key in (("summary", "description"), ("publishedAt", "datePublished"), ("updatedAt", "dateModified")):
         if field in entry:
             node[key] = entry[field]
-    trail = [("Home", "/")]
+    trail = [("Dolfo", "/")]
     if kind == "article":
         node["headline"] = title
-        trail.append(("Writing", "/posts/"))
+        trail.append(("Dolfo Writes", "/posts/"))
     elif kind == "project":
         node["mainEntity"] = {"@type": "Project", "name": title, "url": url}
-        trail.append(("Projects", "/projects/"))
+        trail.append(("Dolfo Codes", "/projects/"))
     elif kind != "page":
         trail.append(("Lab", "/lab/"))
     trail.append((title, entry["route"]))
@@ -464,9 +487,9 @@ def check_site(root, manifest):
             or set(routes) & {"/search/", "/projects/", "/lab/", "/lab/playbooks/", *generated}
             or sorted(manifest["artifacts"]) != sorted(artifacts)):
         yield "invalid generated routes or artifacts"
-    primary = ["/", "/posts/"]
-    secondary = [r for r in ("/projects/", "/lab/", "/topics/", "/about/", "/search/")
-               if r in expected]
+    primary = [("/", None), *((r, name) for r, name in (
+        ("/posts/", "Dolfo Writes"), ("/projects/", "Dolfo Codes"), ("/about/", "Dolfo About")) if r in expected)]
+    marked = {r for r, _ in primary} | {"/search/", "/agents/"}
     for path in ("assets/theme.js", "assets/reading.js", "assets/search.js", "assets/site.css", *(f[1:] for f in FONTS)):
         file = root / path
         if not file.is_file() or file.read_bytes() != (Path(__file__).parent.parent / path).read_bytes():
@@ -502,14 +525,15 @@ def check_site(root, manifest):
     for route, page in pages.items():
         section = "/" if route == "/" else "/" + route.split("/")[1] + "/"
         state = "page" if route == "/" or section == route else "location"
-        if (page.primary != primary or page.secondary != secondary
-                or page.current != ([(section, state)] if section in primary + secondary else [])
+        if (page.primary != primary or [tuple(link) for link in page.footer] != FOOTER
+                or page.theme_buttons != 1
+                or page.current != ([(section, state)] if section in marked else [])
                 or ("link", "#site:main") not in page.references or page.h1_count != 1
                 or page.styles != ["/assets/site.css"]):
             yield f"{route}: invalid navigation or stylesheet"
         if (page.indexes != [
                 dict(rel="index", type="application/json", href=CATALOGS[0]),
-                dict(rel="alternate", type="application/rss+xml", title="Writing", href="/index.xml")]
+                dict(rel="alternate", type="application/rss+xml", title="Dolfo Writes", href="/index.xml")]
                 or ("link", "/agents/") not in page.references
                 or (route == "/agents/" and not set(DISCOVERY).issubset(page.main_links))):
             yield f"{route}: invalid discovery links"

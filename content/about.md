@@ -6,7 +6,7 @@
   "type": "page",
   "language": "en",
   "author": "dolfo",
-  "title": "About Dolfo",
+  "title": "Dolfo About",
   "summary": "I’m Rodolfo (Dolfo) Sanchez, a Software Engineering Manager.",
   "topics": [],
   "status": "published",
