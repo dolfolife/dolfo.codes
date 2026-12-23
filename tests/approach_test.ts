@@ -1,106 +1,9 @@
-import { loadCollection } from "../src/content/collection.ts";
-import { selectPublic } from "../src/content/eligibility.ts";
-import type { PublicEvidence, ResolvedArticle } from "../src/content/types.ts";
+import { docker, fixture, posts, related } from "./fixtures/assistance.ts";
+import type { PublicEvidence } from "../src/content/types.ts";
 import { ensure } from "../src/content/validate.ts";
 import { layout } from "../src/render/layout.ts";
 import { home } from "../src/render/pages.ts";
 
-const { records } = await selectPublic(
-  loadCollection(),
-  new Date("2026-12-22"),
-);
-const posts = records.filter((e) => e.type === "article");
-const docker = posts.find((e) => e.id === "docker-sandboxes")!;
-const related = posts.find((e) => e.id === "workchoir-origin")!;
-function fixture(state: ResolvedArticle["verification"]): PublicEvidence {
-  const verified = state === "article-verified";
-  const index = state === "index-only";
-  const revision = "fixture";
-  const base = {
-    revision,
-    observedAt: "2026-12-21",
-    supportScope: "Test scope <only>",
-  };
-  return {
-    version: "0.2.0",
-    revision,
-    profile: {
-      revision,
-      id: "dolfo",
-      displayName: "Example & Co",
-      role: "Writer",
-      bio: null,
-      reviewedAt: null,
-      evidenceIds: verified ? ["home", "original"] : ["home"],
-      approachClaims: verified
-        ? [{
-          revision,
-          id: "handoff",
-          text: "A test claim.",
-          attribution: "editorial-interpretation",
-          sourceIds: ["original"],
-          supportLocator: "#three-attempts-for-one-editorial-decision",
-          status: "verified-from-source",
-        }]
-        : [],
-    },
-    articles: [{
-      revision,
-      id: docker.id,
-      authorId: "dolfo",
-      title: docker.title,
-      topics: docker.topics,
-      canonicalUrl: verified ? docker.canonical : null,
-      publishedAt: docker.publishedAt!,
-      modifiedAt: null,
-      summary: state === "unavailable" ? null : docker.summary!,
-      verification: state,
-      sourceId: index ? "index" : "original",
-      situation: null,
-      decision: null,
-      cost: null,
-      benefit: null,
-      alternatives: [],
-      outcome: { status: "unknown", claim: null },
-      relatedEvidenceIds: verified ? ["related"] : [],
-    }],
-    sources: [
-      {
-        ...base,
-        id: "home",
-        entryId: null,
-        kind: "homepage",
-        title: "Home",
-        url: "https://dolfo.codes/",
-        verification: "snapshot-only",
-      },
-      {
-        ...base,
-        id: index ? "index" : "original",
-        entryId: docker.id,
-        kind: index ? "index" : "original-article",
-        title: index ? "Writing" : docker.title,
-        url: index ? "https://dolfo.codes/posts/" : docker.canonical,
-        verification: index
-          ? "snapshot-only"
-          : verified
-          ? "article-text-checked"
-          : "unavailable",
-      },
-      ...(verified
-        ? [{
-          ...base,
-          id: "related",
-          entryId: related.id,
-          kind: "original-article" as const,
-          title: related.title,
-          url: related.canonical,
-          verification: "article-text-checked" as const,
-        }]
-        : []),
-    ],
-  };
-}
 function render(data: PublicEvidence) {
   return home(layout, posts, [], [docker], data);
 }
@@ -126,6 +29,10 @@ Deno.test("verified example follows cited claims and precedes its source, relate
     "Observed <time",
     '<h2 id="decision" tabindex="-1">',
     'href="#approach">Back to approach',
+    '<details><summary id="question">Ask about this evidence</summary>',
+    'role="region" aria-labelledby="question"',
+    "insufficient",
+    "</details>",
     "Related writing",
     related.canonical,
     "About Example &amp; Co",
@@ -247,5 +154,32 @@ Deno.test("decision fields keep adjacent attribution, source locators, dates and
     reported.includes('id="claim-result"') &&
       reported.includes("Fixture result") && !reported.includes("Not reported"),
     "Reported outcome",
+  );
+});
+
+Deno.test("static disclosure preserves scope and recovery without a service", () => {
+  for (const state of ["index-only", "unavailable"] as const) {
+    const html =
+      render(fixture(state)).split('<summary id="question">')[1].split(
+        "</details>",
+      )[0];
+    ensure(
+      html.includes('href="/posts/"') && !html.includes(docker.canonical) &&
+        html.includes(
+          state === "index-only" ? 'href="#source-index"' : "unavailable",
+        ),
+      state,
+    );
+  }
+  const empty = render({
+    version: "0.2.0",
+    revision: "empty",
+    profile: null,
+    articles: [],
+    sources: [],
+  });
+  ensure(
+    empty.includes("no cited decision") && empty.includes('href="/posts/"'),
+    "empty registry",
   );
 });
