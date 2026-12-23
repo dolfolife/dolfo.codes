@@ -16,4 +16,5 @@ Keep these questions outside public output. The [frozen inventory](migration-bas
 - [ ] Review asset licenses and SVG safety across the collection. Automated SVG inspection alone cannot establish usage rights.
 - [ ] Review the links among cohesion, mentoring and delegation. Each article lists the other two under Keep reading. WorkChoir links back to the Docker Sandboxes handoff, so the pair now carries reciprocal links and shares the orchestration topic.
 - [ ] Obtain the dated crawl, mobile and desktop baselines, comparison research and current official references listed in the [external audit checklist](migration.md). The saved localhost pages cannot establish live parity.
-- [ ] Confirm public crawler policy and reconcile missing routes and fragments using the [migration checklist](migration.md).
+- [x] The owner chose on 2026-12-23 to launch without `robots.txt`, leaving the site open to search engines and AI crawlers.
+- [ ] Reconcile missing routes and fragments using the [migration checklist](migration.md).
