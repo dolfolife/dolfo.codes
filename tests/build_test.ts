@@ -359,17 +359,25 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     ) &&
       search.includes('<form role="search" hidden>') &&
       search.includes('role="status"') &&
-      ["q", "type", "topic", "language"].every((name) =>
-        search.includes('name="' + name + '"')
+      search.split("<input").length === 2 &&
+      search.includes(
+        '<label>Search articles and projects<input type="search" name="q" autocomplete="off"></label>',
       ) &&
-      resources.every((e) => search.includes('href="' + e.route + '"')),
-    "Search module missing",
+      !/<select|<button type="reset"|All topics/.test(search) &&
+      resources.every((e) =>
+        search.includes(`<h2><a href="${e.route}">`) === (e.type !== "page")
+      ),
+    "One search box over articles and projects",
   );
   const index = await get("/index.json").text();
   const hits = JSON.parse(index);
+  const searchable = [
+    ...expected,
+    ...resources.filter((e) => e.type === "project"),
+  ];
   ensure(
-    Array.isArray(hits) && hits.length === resources.length &&
-      resources.every((e, i) =>
+    Array.isArray(hits) && hits.length === searchable.length &&
+      searchable.every((e, i) =>
         hits[i].permalink === e.canonical && hits[i].title === e.title &&
         hits[i].summary === (e.summary || hits[i].content.slice(0, 180)) &&
         hits[i].language === e.language && hits[i].type === e.type &&

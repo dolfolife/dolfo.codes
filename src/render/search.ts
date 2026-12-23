@@ -1,35 +1,22 @@
-import { type Entry, topics } from "../content/types.ts";
+import type { Entry } from "../content/types.ts";
 import { escape } from "./html.ts";
 import type { Layout } from "./layout.ts";
-import { hubs, list } from "./topics.ts";
 
-function option(value: string, label = value) {
-  return `<option value="${escape(value)}">${escape(label)}</option>`;
-}
-
+// Without scripts the box stays hidden and the page is a plain list.
 export function search(layout: Layout, entry: Entry, entries: Entry[]) {
-  const types = [...new Set(entries.map((e) => e.type))].sort();
-  const languages = [...new Set(entries.map((e) => e.language))].sort();
   return layout(
     entry.route,
     entry.title,
-    `<h1>${escape(entry.title)}</h1>
-<form role="search" hidden>
-<label>Search all words<input type="search" name="q"></label>
-<label>Type<select name="type"><option value="">All types</option>${
-      types.map((t) => option(t, t[0].toUpperCase() + t.slice(1))).join("")
-    }</select></label>
-<label>Topic<select name="topic"><option value="">All topics</option>${
-      hubs(entries).map((g) => option(g.id, topics[g.id])).join("")
-    }</select></label>
-<label>Language<select name="language"><option value="">All languages</option>${
-      languages.map((l) => option(l)).join("")
-    }</select></label>
-<button type="reset">Clear all</button>
-</form>
-<p role="status">Browse all entries below.</p>
-<div class="topics"><a id="search-writing" href="/posts/">Browse writing</a></div>
-${list(entries)}
+    `<h1 class="name">${escape(entry.title)}</h1>
+<form role="search" hidden><label>Search articles and projects<input type="search" name="q" autocomplete="off"></label></form>
+<p role="status">Showing everything</p>
+<ul class="list" id="results">${
+      entries.map((e) =>
+        `<li><h2><a href="${escape(e.route)}">${escape(e.title)}</a></h2><p>${
+          e.type[0].toUpperCase() + e.type.slice(1)
+        }</p>${e.summary ? `<p>${escape(e.summary)}</p>` : ""}</li>`
+      ).join("")
+    }</ul>
 <script type="module" src="/assets/search.js"></script>`,
     entry.language,
   );

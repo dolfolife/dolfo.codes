@@ -37,7 +37,7 @@ footer{gap:0 var(--lg);margin-top:clamp(4rem,9vw,8rem);padding-bottom:3rem;color
 .brand{margin-right:auto;font-size:1.25rem;font-weight:700}
 :is(body>header,footer) a:not(:hover,:active,[aria-current]),.brand:not(:hover,:active){text-decoration:none}
 :is(body>header,footer,.topics) a,.skip:focus{display:inline-flex;align-items:center}
-:is(body>header,footer,.topics) a,.skip,summary,button,input,select{min-height: 44px;min-width: 44px;max-width:100%}
+:is(body>header,footer,.topics) a,.skip,summary,button,input{min-height: 44px;min-width: 44px;max-width:100%}
 #theme{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:50%;background:none;color:inherit}
 #theme:hover{color:var(--accent)}
 #theme:not([aria-pressed]){visibility:hidden}
@@ -62,12 +62,12 @@ footer{gap:0 var(--lg);margin-top:clamp(4rem,9vw,8rem);padding-bottom:3rem;color
 
 .name{font-size:var(--name);line-height:1;letter-spacing:-.045em;margin:clamp(3rem,7vw,6rem) 0 clamp(2.5rem,5vw,4.5rem)}
 .name b{font-weight:600;color:var(--accent)}
-main:has(.groups,.row,.project,.about){max-width:none}
+main:has(.groups,.row,.project,.about,form){max-width:none}
 .groups{display:grid;gap:clamp(4rem,9vw,8rem) 4rem}
 .groups h2{font-size:clamp(1.75rem,3vw,2.6rem);letter-spacing:-.03em;margin:0 0 2rem}
 .list{list-style:none;display:grid;gap:var(--xl);margin:0;padding:0}
-.list h3{font-size:clamp(1.5rem,2.1vw,1.9rem);line-height:1.18;margin:0}
-.list h3 a:not(:hover,:active){text-decoration-color:var(--line)}
+.list :is(h2,h3){font-size:clamp(1.5rem,2.1vw,1.9rem);line-height:1.18;margin:0}
+.list :is(h2,h3) a:not(:hover,:active){text-decoration-color:var(--line)}
 .list p{max-width:52ch;margin:var(--sm) 0 0;color:var(--muted)}
 .list .status{color:var(--accent)}
 .list .action:not(:hover,:active){color:var(--text)}
@@ -144,16 +144,16 @@ pre{margin:0;padding:1.1rem 1.25rem;tab-size:4;border-radius:.6rem}
 pre,code{background:var(--surface)}
 code{font:.88em/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 
-input,select,button{padding:var(--sm);border:2px solid var(--muted);border-radius:var(--sm);font:inherit;color:var(--text);background:var(--canvas)}
-input,select{display:block;width:100%}
+input,button{padding:var(--sm);border:2px solid var(--muted);border-radius:var(--sm);font:inherit;color:var(--text);background:var(--canvas)}
+input{display:block;width:100%;margin-top:var(--sm);padding:.7rem 1rem;border-radius:.6rem;font-size:1.35rem;font-weight:400}
 button{cursor:pointer;font-weight:600;color:var(--accent)}
 button:hover{border-color:var(--accent);text-decoration:underline}
 button:active{color:var(--canvas);background:var(--accent)}
 .code button{position:absolute;top:.35rem;right:.35rem;padding:0 .8rem;border:0;font-size:1rem}
 .code button:not(:active){background:var(--surface)}
 .code:has(button) pre{padding-top:3.25rem}
-form[role=search]:not([hidden]){display:flex;flex-wrap:wrap;align-items:end;gap:var(--md)}
-form[role=search] label{flex:1 1 100%;min-width:0}
+form{max-width:42rem;font-weight:600}
+form~[role=status]{margin:1.25rem 0 2.5rem;color:var(--muted)}
 
 main:has(.intro){max-width:none}
 .intro h1{font-size:clamp(2.75rem,7.4vw,6.75rem);line-height:1;letter-spacing:-.04em;max-width:11em;margin:clamp(3.5rem,9vw,8rem) 0 clamp(1.75rem,3vw,2.5rem)}
@@ -173,7 +173,6 @@ a.primary:hover{background:var(--text)}
 
 @media (min-width:48rem){.code:has(button) pre{padding:1.1rem 6rem 1.1rem 1.25rem}
 .entries li:not([hidden]){grid-template-columns:8rem minmax(0,1fr);column-gap:var(--lg)}
-form[role=search] label:not(:first-child){flex-basis:auto}
 }
 @media (min-width:62rem){.pair{display:grid;grid-template-columns:max-content 1fr;column-gap:1.25rem;margin-top:9rem}
 .pair .name{position:sticky;top:3rem;align-self:start;font-weight:600}

@@ -6,7 +6,7 @@
 
 1. `src/build.ts` loads validated Markdown records and calls `selectPublic` once with the build clock. Selected articles, projects, experiments, playbooks and pages form the editorial collection. Search is a separate utility page. Only approved assets enter generation.
 2. `src/render/markdown.ts` parses CommonMark with pipe tables and GitHub-style heading identifiers. It rejects raw nodes, checks parsed links and images, normalizes internal directory links and reserves heading level one for the article title. Pandoc writes HTML and plain search text from the same tree. Template values are escaped separately.
-3. Search lists every selected editorial resource in publication order. A checked browser module progressively enhances the list using the build-generated [lexical index](#search-index).
+3. Search lists articles in publication order, then projects in the owner's order, then Lab entries. A checked browser module progressively enhances the list using the build-generated [lexical index](#search-index).
 4. Generation produces a map of public files shared with loopback preview. Disk builds write a fresh `www/` and a sibling manifest containing resource IDs, types, languages, topics, routes, titles and asset paths. Independent Python checks compare the tree and search records with the manifest, inspect semantic HTML, resolve local references and check SVG structure. No saved HTML feeds the renderer.
 
 ## Knowledge generation
@@ -28,13 +28,13 @@ still exercise other approval combinations.
 
 ## Search index
 
-The ordered `/index.json` array retains `title`, `summary`, plain `content` and absolute `permalink`. A missing summary uses the first 180 text units. Each row also carries `type`, `topics` (controlled IDs), `language` and a `terms` dictionary. Only editorial resources from `selectPublic` enter the array, including undated pages. Search itself and generated navigation have no rows. Python checks the full ordered route list, metadata and independently reconstructed term weights.
+The ordered `/index.json` array retains `title`, `summary`, plain `content` and absolute `permalink`. A missing summary uses the first 180 text units. Each row also carries `type`, `topics` (controlled IDs), `language` and a `terms` dictionary. Only articles, projects and Lab entries from `selectPublic` enter the array, in the order Search lists them. Pages have no rows. `type`, `topics` and `language` are labels for other readers. The search box does not use them. Python checks the full ordered route list, metadata and independently reconstructed term weights.
 
-The generator and browser share a tokenizer in `assets/search.js`. It lowercases and extracts runs of Unicode letters and numbers. Every distinct query word must match exactly. Each contributes its strongest field weight once (title 8, summary 4, body 1). This prevents repetition in long articles from outweighing a title match. Equal totals retain collection order. Filters intersect and work without a query. This approach gives up partial-word matches and adds download bytes in exchange for predictable ranking and simple lookups without another service.
+The generator and browser share a tokenizer in `assets/search.js`. It lowercases and extracts runs of Unicode letters and numbers. Every distinct query word must match a word or the beginning of one, so results appear while someone is still typing. Each contributes its strongest field weight once (title 8, summary 4, body 1), doubled for a whole word. This prevents repetition in long articles from outweighing a title match. Equal totals keep the list's order. This approach adds download bytes in exchange for predictable ranking without another service.
 
 ### Offline comparison on 2026-12-22
 
-The following baseline predates the WorkChoir project page. Deno 2.9.8 on aarch64-apple-darwin generated 11 records at `2026-12-22T00:00:00Z`. The uncompressed UTF-8 array grew from 71,506 bytes for the four legacy fields to 116,960 bytes. The baseline lowercases and scans joined fields in collection order. Both runs use the same in-memory records. Times are median microseconds per query over nine batches of 500 after 100 warmups. They exclude loading, parsing, excerpt generation and browser rendering.
+These timings predate matching word beginnings, which took 0.28 to 0.85 ms per query on 2026-12-23. The following baseline predates the WorkChoir project page. Deno 2.9.8 on aarch64-apple-darwin generated 11 records at `2026-12-22T00:00:00Z`. The uncompressed UTF-8 array grew from 71,506 bytes for the four legacy fields to 116,960 bytes. The baseline lowercases and scans joined fields in collection order. Both runs use the same in-memory records. Times are median microseconds per query over nine batches of 500 after 100 warmups. They exclude loading, parsing, excerpt generation and browser rendering.
 
 | Query | Substring µs | Weighted µs | Hits in both | First result, baseline → weighted |
 | --- | ---: | ---: | ---: | --- |

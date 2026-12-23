@@ -1,5 +1,5 @@
 import { redirects } from "../src/content/routes.ts";
-import { rank, readState } from "../assets/search.js";
+import { rank } from "../assets/search.js";
 import { generate } from "../src/build.ts";
 import { loadCollection, parseLiveSource } from "../src/content/collection.ts";
 import { ensure } from "../src/content/validate.ts";
@@ -172,18 +172,17 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
   );
   const index = JSON.parse(read("/index.json"));
   ensure(
-    manifest.resources.length === 6 && index.length === 6 &&
-      manifest.resources.every((e, i) =>
-        index[i].type === e.type && index[i].language === e.language &&
-        index[i].permalink === "https://dolfo.codes" + e.route
-      ),
-    "index",
+    manifest.resources.length === 6 &&
+      index.map((row: { type: string }) => row.type).join() ===
+        "article,project,project,playbook,experiment" &&
+      [...html("/search/").matchAll(/<h2><a href="([^"]+)"/g)].map((m) =>
+          "https://dolfo.codes" + m[1]
+        ).join() ===
+        index.map((row: { permalink: string }) => row.permalink).join(),
+    "index lists articles, projects and Lab entries, without pages",
   );
-  for (const entry of [work, experiment, guide, page]) {
-    const hits = rank(
-      index,
-      readState(new URLSearchParams({ q: entry.title, type: entry.type })),
-    );
+  for (const entry of [work, experiment, guide]) {
+    const hits = rank(index, entry.title);
     ensure(
       hits.length && index[hits[0].index].permalink === entry.canonical,
       entry.title,
@@ -281,7 +280,7 @@ Deno.test("summary-only projects have one visible description and searchable tex
     "Website link",
   );
   const index = JSON.parse(read("/index.json"));
-  const hits = rank(index, readState(new URLSearchParams({ q: "unicycle" })));
+  const hits = rank(index, "unicycle");
   ensure(
     hits.length === 1 && index[hits[0].index].permalink === work.canonical &&
       index[hits[0].index].content === summary,

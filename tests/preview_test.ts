@@ -146,12 +146,14 @@ Deno.test("article, project revision and Lab review stay in memory and leave pub
       "Draft page",
     );
     const search = await get("/search/").text();
-    const routes = [...search.matchAll(/<li>.*?<a href="([^"]+)"/g)].map((m) =>
+    const routes = [...search.matchAll(/<h2><a href="([^"]+)"/g)].map((m) =>
       m[1]
     );
     const rows = await loadIndex(get("/index.json"), routes);
     ensure(
-      rows.length === before.manifest.resources.length + 1 &&
+      rows.length ===
+          before.manifest.resources.filter((e) => e.type !== "page").length +
+            1 &&
         rows.some((r) =>
           r.permalink === draft.canonical &&
           r.content.includes("PRIVATE_FIXTURE_BODY")

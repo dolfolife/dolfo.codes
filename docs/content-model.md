@@ -120,7 +120,7 @@ Set `projects` on an article or Lab entry to connect it to a project.
 Both ends display the connection. The same applies to `related`. A public
 reference to a private, future or expired destination fails validation.
 Search is a utility page without topics or editorial relationships.
-Other pages, including About, participate in search and topic listings.
+Other pages, including About, participate in topic listings but not in Search.
 Undated pages omit publication dates and sort last by stable ID.
 
 ## Rehearsing an edit
