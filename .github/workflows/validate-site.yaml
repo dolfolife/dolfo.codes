@@ -9,7 +9,7 @@ permissions:
 jobs:
   validate-site:
     if: vars.OFFLINE_SITE_RUNNER_READY == 'true'
-    runs-on: [self-hosted, dolfo-site-isolated]
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check out site sources
@@ -17,5 +17,5 @@ jobs:
         with:
           persist-credentials: false
           submodules: false
-      - name: Verify installed tools and validate offline
-        run: sh scripts/validate-site.sh
+      - name: Validate in an offline container
+        run: sh scripts/validate-isolated.sh

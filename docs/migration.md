@@ -1,6 +1,6 @@
 # Migration baseline and release controls
 
-The [PR workflow](../.github/workflows/validate-site.yaml) runs the offline TypeScript validation script only when `OFFLINE_SITE_RUNNER_READY` equals `true`. The isolated self-hosted runner needs preinstalled tools. Checkout skips submodules and the job installs nothing. Runner availability and CI success remain unverified.
+The [PR workflow](../.github/workflows/validate-site.yaml) runs the offline TypeScript validation script only when `OFFLINE_SITE_RUNNER_READY` equals `true`. It runs on a GitHub-hosted machine, in a container without network access. Checkout skips submodules. See the [engineering guide](engineering.md#pull-request-validation).
 
 ## Frozen local evidence
 

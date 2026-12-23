@@ -54,7 +54,7 @@ so the benchmark cannot report a corpus for December 18.
 
 ## Pull request validation
 
-The [workflow](../.github/workflows/validate-site.yaml) gates the same script on the repository variable `OFFLINE_SITE_RUNNER_READY` equalling `true`. Leave it unset until an administrator verifies a disposable, isolated self-hosted runner labelled `dolfo-site-isolated` with the exact [tool versions](../README.md#local-development), POSIX shell, date and diff. Isolate untrusted PR code from secrets, persistent state and privileged networks. The job checks out sources without submodules or persistent credentials. No tool installation steps run. A skipped job provides no validation evidence.
+The [workflow](../.github/workflows/validate-site.yaml) gates the same script on the repository variable `OFFLINE_SITE_RUNNER_READY` equalling `true`. The job runs on a fresh GitHub-hosted machine, which is deleted afterwards. It checks out sources without submodules or persistent credentials, then runs `scripts/validate-isolated.sh`. That script builds a container image with the exact [tool versions](../README.md#local-development) and runs the validation in it with no network access, no secrets and no extra privileges. Only building the image uses the network. The base images and Pandoc are pinned by SHA-256 in `.github/site-checks.Dockerfile`. When a tool version changes, update that file and `scripts/check_tools.ts` together. Never use a self-hosted runner here: the repository is public, so a pull request could run code on that machine. A skipped job provides no validation evidence.
 
 ## Inventory maintenance
 
@@ -180,13 +180,10 @@ the job. Select that branch for a manual retry. Tag, deletion and pull
 request events cannot produce a candidate. A rerun uses the original SHA
 and gets a distinct attempt number.
 
-Keep `OFFLINE_SITE_RUNNER_READY` disabled until the disposable runner
-meets the isolation requirements above and supports the pinned actions.
-Allow the runner to check out sources and transfer artifacts through
-GitHub Actions while keeping site validation offline. Never provision
-deployment credentials on the runner. A missing gate skips the job.
-An unavailable runner leaves it queued until cancellation or expiry.
-Neither state supplies release evidence.
+The job uses the same offline container as pull requests. Only the checkout,
+the image build and the artifact upload use the network. Never give this job
+deployment credentials. It is skipped while `OFFLINE_SITE_RUNNER_READY` or
+`PRODUCTION_BRANCH` is unset. A skipped job supplies no release evidence.
 
 For local review in a clean disposable checkout, run
 `sh scripts/validate-site.sh --candidate "$(git rev-parse HEAD)"`.
