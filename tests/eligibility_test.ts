@@ -19,6 +19,8 @@ const fixture = parseSource(
 );
 const example: Entry = {
   ...fixture,
+  type: "article",
+  group: "building",
   id: "example",
   slug: "example",
   route: "/posts/example/",
@@ -228,4 +230,20 @@ Deno.test("draft and review markers stay out of artifacts and manifest", async (
     }
     throw Error("Accepted private marker in " + path);
   }
+});
+
+Deno.test("a published article needs a known group", async () => {
+  const article = loadCollection().find((e) => e.id === "weakness")!;
+  const { group: _, ...ungrouped } = article as Entry & { group: string };
+  await rejects(
+    [ungrouped as Entry],
+    'Article weakness is published without a group. Set "group" to "leading-teams" or "building"',
+  );
+  await rejects(
+    [{ ...article, group: "other" } as unknown as Entry],
+    "Unknown group other",
+  );
+  await selectPublic([
+    { ...ungrouped, status: "draft", visibility: "private" } as Entry,
+  ], clock);
 });

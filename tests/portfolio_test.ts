@@ -28,6 +28,7 @@ function example(
     markdownApproved: false,
     publishedAt: type === "page" ? undefined : "2026-01-01",
     lifecycle: type === "project" ? "archived" : undefined,
+    group: type === "article" ? "building" : undefined,
     ...fields,
   };
   return parseLiveSource(

@@ -31,7 +31,7 @@ const x = 1;
     html,
   );
   ensure(
-    layout("/posts/", '<img src="x">', "").includes(
+    layout("/posts/archive/", '<img src="x">', "").includes(
       "&lt;img src=&quot;x&quot;&gt;",
     ),
     "escape title",

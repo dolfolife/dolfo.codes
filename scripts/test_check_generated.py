@@ -14,7 +14,7 @@ class GeneratedSiteTests(unittest.TestCase):
         self.root = Path(tmp.name)
         route = "/posts/example/"
         self.manifest = {"resources": [{"route": route, "id": "example", "title": "Post", "language": "en", "topics": ["quality"],
-                                        "publishedAt": "2026-01-01", "type": "article", "related": [], "author": "dolfo", "projects": []}],
+                                        "publishedAt": "2026-01-01", "type": "article", "group": "building", "related": [], "author": "dolfo", "projects": []}],
                          "generated": ["/tags/", "/categories/", "/agents/", "/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/"],
                          "utilities": ["/search/"],
                          "artifacts": ARTIFACTS + ["/404.html", "/sitemap.xml", "/index.xml", "/posts/index.xml", "/tags/index.xml", "/categories/index.xml"],
@@ -27,6 +27,7 @@ class GeneratedSiteTests(unittest.TestCase):
         self.catalog.parent.mkdir()
         row = dict(entry, canonical=ORIGIN + route, author={"id": "dolfo", "name": "Dolfo"})
         del row["route"]
+        row.pop("group", None)
         self.catalog.write_text(json.dumps(dict(version=1, resources=[row])))
         (self.root / "knowledge/topics.json").write_text(json.dumps(dict(version=1, topics=[
             dict(id="quality", name="Architecture and quality", canonical=ORIGIN + "/topics/quality/",
@@ -76,6 +77,9 @@ class GeneratedSiteTests(unittest.TestCase):
                 '<a href="/#top">Home</a><a href="/posts/example/">Post</a>'
                 '<img alt="Diagram" src="/image.svg"></main>'
             )
+            if url == "/posts/":
+                link = '<a href="/posts/example/">Post</a>'
+                path.write_text(path.read_text().replace(link, f"<h3>{link}</h3>"))
             if url in ("/tags/", "/categories/"):
                 path.write_text(path.read_text().replace('<a href="/posts/example/">Post</a>', ''))
         (self.root / "404.html").write_text((self.root / "tags/index.html").read_text().replace(
@@ -125,6 +129,17 @@ class GeneratedSiteTests(unittest.TestCase):
                        '<form action="javascript:bad()">', '<svg></svg>'):
             self.page.write_text(raw + markup)
             self.assertIn("unsafe markup", self.errors())
+
+    def test_groups_and_featured(self):
+        writes = self.root / "posts/index.html"
+        original = writes.read_text()
+        writes.write_text(original.replace("</h3>", "</h3><p><strong>Featured</strong></p>"))
+        self.assertIn("incorrect featured articles", self.errors())
+        writes.write_text(original)
+        self.assertEqual("", self.errors())
+        for group in ("other", None):
+            self.manifest["resources"][0]["group"] = group
+            self.assertIn("article without a known group", self.errors())
 
     def test_email_link(self):
         raw = self.page.read_text()

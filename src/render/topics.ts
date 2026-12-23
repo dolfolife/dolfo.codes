@@ -1,5 +1,6 @@
 import {
   type Entry,
+  featured,
   lifecycleLabel,
   type Topic,
   topics,
@@ -28,6 +29,40 @@ export function date(value: string) {
   return `<time datetime="${escape(value)}">${
     escape(value.slice(0, 10))
   }</time>`;
+}
+const months = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+// Keep the calendar day the author wrote, whatever the time zone.
+export function longDate(value: string) {
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  return `<time datetime="${escape(value)}">${
+    months[month - 1]
+  } ${day}, ${year}</time>`;
+}
+export function articles(entries: Entry[]) {
+  return `<ul class="list">${
+    entries.map((e) =>
+      `<li><h3><a href="${escape(e.route)}">${escape(e.title)}</a></h3>${
+        e.publishedAt
+          ? `<p class="meta">${longDate(e.publishedAt)}${
+            featured.includes(e.id) ? " <strong>Featured</strong>" : ""
+          }</p>`
+          : ""
+      }${e.summary ? `<p>${escape(e.summary)}</p>` : ""}</li>`
+    ).join("")
+  }</ul>`;
 }
 export function list(entries: Entry[], compact = false) {
   return `<ol class="entries">${

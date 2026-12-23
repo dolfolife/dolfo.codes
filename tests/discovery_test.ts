@@ -28,6 +28,7 @@ function fixture(
       visibility: "public",
       publishedAt: "2026-01-01T10:00:00+02:00",
       markdownApproved: true,
+      group: (fields.type ?? "article") === "article" ? "building" : undefined,
       ...fields,
     }) + "\n---\n" + body,
   );

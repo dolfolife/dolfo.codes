@@ -1,12 +1,19 @@
 import { checkCollection } from "./collection.ts";
 import { draftAssets, publicAssets } from "./assets.ts";
 import { ensure, instant } from "./validate.ts";
-import type { Entry } from "./types.ts";
+import { type Entry, groups } from "./types.ts";
 
 export async function selectPublic(entries: readonly Entry[], clock: Date) {
   const now = clock.getTime();
   ensure(Number.isFinite(now), "Invalid build clock");
   checkCollection(entries);
+  for (const e of entries) {
+    ensure(
+      e.type !== "article" || e.status !== "published" || e.group,
+      `Article ${e.id} is published without a group. Set "group" to ` +
+        Object.keys(groups).map((id) => `"${id}"`).join(" or "),
+    );
+  }
   const time = (e: Entry) => e.publishedAt ? instant(e.publishedAt) : -Infinity;
   const records = entries.filter((e) =>
     e.status === "published" && e.visibility === "public" && time(e) <= now &&

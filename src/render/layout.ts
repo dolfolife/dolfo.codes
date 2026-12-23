@@ -6,16 +6,20 @@ import { escape } from "./html.ts";
 export const introduction =
   "I’m Dolfo, a software engineering manager. I write about leading teams and building with AI, including the parts that don’t go to plan.";
 
+export const writesDescription =
+  "Articles about leading teams and making software, including with AI.";
+
 // Browser titles and search descriptions agreed for specific pages.
 const heads = new Map([
   ["/", {
     title: "Dolfo · Software engineering manager who still builds",
     description: introduction,
   }],
+  ["/posts/", { title: "Dolfo Writes", description: writesDescription }],
 ]);
 
 // These pages go by their full names, without the site name after them.
-const sectionPages = new Set(["/posts/", "/projects/", "/about/"]);
+const sectionPages = new Set(["/projects/", "/about/"]);
 
 // Shows the current theme. assets/site.css turns the sun into the moon.
 const themeButton =

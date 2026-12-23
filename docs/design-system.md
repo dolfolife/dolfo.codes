@@ -15,8 +15,16 @@ Old links to `/#approach` still open Home.
 Home shows up to three recent public projects. Until one qualifies, the
 WorkChoir origin article can appear under Building in public. From the Lab
 shows up to two recent entries. Recent writing excludes both selections.
-Dolfo Writes at `/posts/` offers five starting points across delivery, agents,
-coaching and testing. About lists all eligible projects using the same
+
+Dolfo Writes at `/posts/` lists every article in two groups, newest first,
+with its title, date, summary and "Featured" where it applies. From 992px the
+groups sit side by side. On smaller screens they stack, with Leading teams
+first. Each article states its own group. `data/groups.json` holds the group
+names in page order, and `data/featured.json` holds the featured articles in
+the spec's order. A private draft without a group appears under "No group
+yet" in its local preview.
+
+About lists all eligible projects using the same
 summary rows as Home and Projects, followed by selected writing. It omits
 the project section when empty. The undated About page keeps the full name,
 role and selectable email in Markdown. Profile links come from the author
@@ -242,15 +250,15 @@ under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 35 pages | 189,127 | 220,000 |
+| HTML across 35 pages | 190,110 | 220,000 |
 | Largest HTML page | 32,417 | 40,000 |
-| Stylesheet | 7,698 | 14,000 |
+| Stylesheet | 8,439 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
 | JavaScript across three files | 7,368 | 8,000 |
 | Search index at `/index.json` | 117,464 | 150,000 |
 | Media including icons, without fonts | 609,984 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 1,116,831 | 1,200,000 |
+| Entire public tree | 1,118,555 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache
