@@ -94,3 +94,22 @@ public paths and bytes for known private markers. Product markers apply
 while their respective project routes are absent. Review these rules and
 fixtures with any new approval. A digest establishes byte identity only.
 It cannot authenticate the source or detect all sensitive information.
+
+## Public evidence resolution
+
+`src/build.ts` calls `resolveEvidence` in `src/content/evidence.ts` with the
+public selection before mixing in local preview records. The resolver
+validates the [editorial registry](content-model.md#public-evidence-v020)
+offline. It binds reviewed fields to a SHA-256 fingerprint and checks
+locators against the same Pandoc conversion used by the article renderer.
+An empty registry yields an empty model. Broken references, stale content,
+ineligible entries and inconsistent approvals fail generation.
+
+The build returns one in-memory `evidence` value for later consumers.
+Approval references and fingerprints stay internal. This step emits no
+evidence files, HTML changes or manifest extensions. The closed v1
+knowledge catalogs remain unchanged. AC8 tests cover the shared model
+and preview isolation. Comparing visible citations, assistance and agent
+references awaits their renderers. Human review still establishes live
+availability, permission, semantic support and the validity of the approval
+reference.
