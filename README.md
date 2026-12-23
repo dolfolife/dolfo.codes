@@ -47,7 +47,7 @@ The check runs strict type checking, lint and read-only tests including map fres
 
 ## Deployment
 
-Preview and production are frozen. Both workflows accept manual dispatch only and deliberately fail without deploying. Host-side automation remains unverified. Each release needs separate owner approval. See [release and recovery](docs/migration.md#release-and-recovery).
+A [protected Vercel preview](docs/vercel.md#approve-a-preview) requires a manual dispatch with a reviewed candidate ID and archive digest, then separate environment approval. Production remains frozen and fails on dispatch. Host-side automation remains unverified. Each release needs separate owner approval. See [release and recovery](docs/migration.md#release-and-recovery).
 
 ## License
 

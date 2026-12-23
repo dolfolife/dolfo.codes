@@ -246,22 +246,57 @@ Deno.test("typed routes, private records and collection failures", async () => {
   await rejects(json(), json({ slug: "other" }, "content/other.md"));
 });
 
-Deno.test("both release gates only accept dispatch and fail closed", () => {
-  for (const target of ["preview", "production"]) {
-    const yaml = Deno.readTextFileSync(
-      ".github/workflows/deploy-" + target + ".yaml",
-    );
-    assert(
-      /^on:\n {2}workflow_dispatch:\n\npermissions: \{\}\n\njobs:/m.test(yaml),
-      target,
-    );
-    assert(!/push:|uses:|secrets\.|vercel|hugo/i.test(yaml), target);
-    assert(
-      yaml.split("run:").length === 2 &&
-        /run: \|\n {10}echo "::error::[\w .\/-]+"\n {10}exit 1\n$/
-          .test(yaml),
-      target,
-    );
+Deno.test("production remains frozen", () => {
+  assert(
+    Deno.readTextFileSync(".github/workflows/deploy-production.yaml") ===
+      `name: deploy-production
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  release-freeze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block production release during migration
+        run: |
+          echo "::error::production releases are frozen. See docs/migration.md."
+          exit 1
+`,
+    "production freeze changed",
+  );
+});
+
+Deno.test("preview requires manual approval and verified prebuilt output", () => {
+  const yaml = Deno.readTextFileSync(".github/workflows/deploy-preview.yaml");
+  assert(
+    /^"on":\n {2}workflow_dispatch:\n {4}inputs:/m.test(yaml) &&
+      !/^ {2}(?:push|pull_request|schedule|workflow_run):|--prod|--target|promote|alias |dolfo\.codes|self-hosted|: write/m
+        .test(yaml),
+    "unexpected preview trigger or authority",
+  );
+  let offset = 0;
+  for (
+    const step of [
+      "runs-on: ubuntu-24.04",
+      "environment: preview",
+      'test "$GITHUB_REF" = "refs/heads/$BRANCH"',
+      "/runs/$GITHUB_RUN_ID/approvals",
+      '.state == "approved"',
+      "vercel@48.10.2",
+      "scripts/verify_candidate.ts",
+      "secrets.VERCEL_TOKEN",
+      "vercel deploy --prebuilt --skip-domain",
+      ".target == null",
+      "scripts/verify_deployment.ts",
+      "--protected-preview",
+      "actions/upload-artifact@",
+    ]
+  ) {
+    offset = yaml.indexOf(step, offset);
+    assert(offset >= 0, "missing or misplaced " + step);
   }
 });
 

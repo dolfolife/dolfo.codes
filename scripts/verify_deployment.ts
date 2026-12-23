@@ -182,16 +182,63 @@ export async function verifyDeployment(
   return checks;
 }
 
+export async function verifyProtectedPreview(
+  url: string,
+  revision: string,
+  files: ReadonlyMap<string, Uint8Array>,
+  secret: string | undefined,
+  request: (url: string, init: RequestInit) => Promise<Response> = fetch,
+) {
+  ensure(
+    secret && /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(url),
+    "Expected protected preview and automation secret",
+  );
+  const challenge = await request(url + "/revision.json", {
+    redirect: "manual",
+    credentials: "omit",
+    signal: AbortSignal.timeout(15000),
+  });
+  await challenge.body?.cancel();
+  ensure(
+    [401, 403].includes(challenge.status),
+    "Preview protection not confirmed",
+  );
+  return verifyDeployment(
+    url,
+    revision,
+    files,
+    (address, init) =>
+      request(address, {
+        ...init,
+        headers: { "x-vercel-protection-bypass": secret },
+      }),
+  );
+}
+
 if (import.meta.main) {
   const [url, revision] = Deno.args;
   try {
     ensure(
-      Deno.args.length === 2,
+      Deno.args.length === 2 ||
+        (Deno.args.length === 3 && Deno.args[2] === "--protected-preview"),
       "Usage: deno task deployment:verify <origin> <full-sha>",
     );
     const files = await candidateFiles(".build/candidate", revision);
-    const count = await verifyDeployment(url, revision, files);
-    console.log(url, revision, count, "hosting checks passed");
+    const count = Deno.args.length === 3
+      ? await verifyProtectedPreview(
+        url,
+        revision,
+        files,
+        Deno.env.get("VERCEL_AUTOMATION_BYPASS_SECRET"),
+      )
+      : await verifyDeployment(url, revision, files);
+    console.log(
+      new Date().toISOString(),
+      url,
+      revision,
+      count,
+      "hosting checks passed",
+    );
   } catch (error) {
     console.error(
       error instanceof Error && !(error instanceof SyntaxError)
