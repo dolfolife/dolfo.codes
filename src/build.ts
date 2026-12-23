@@ -4,7 +4,10 @@ import { agents, discovery } from "./knowledge/discovery.ts";
 import { loadCollection } from "./content/collection.ts";
 import { resolveEvidence } from "./content/evidence.ts";
 import { selectPreview, selectPublic } from "./content/eligibility.ts";
-import { isSummaryOnlyProject } from "./content/types.ts";
+import {
+  type EvidenceRegistry,
+  isSummaryOnlyProject,
+} from "./content/types.ts";
 import { ensure } from "./content/validate.ts";
 import { markdown } from "./render/markdown.ts";
 import { hubs, topicIndex, topicPage } from "./render/topics.ts";
@@ -23,8 +26,14 @@ export async function generate(
   clock: Date,
   entries = loadCollection(),
   robots?: RobotsPolicy,
+  registry?: EvidenceRegistry,
 ) {
-  return render(await selectPublic(entries, clock), robots);
+  return render(
+    await selectPublic(entries, clock),
+    robots,
+    undefined,
+    registry,
+  );
 }
 
 export async function draftPreview(
@@ -40,8 +49,9 @@ async function render(
   published: Awaited<ReturnType<typeof selectPublic>>,
   robots?: RobotsPolicy,
   local?: Awaited<ReturnType<typeof selectPreview>>,
+  registry?: EvidenceRegistry,
 ) {
-  const evidence = await resolveEvidence(published);
+  const evidence = await resolveEvidence(published, registry);
   const records = local?.records ?? published.records;
   const assets = local ? [...local.media.keys()] : published.assets;
   const page = records.find((e) => e.route === "/search/");
@@ -117,7 +127,7 @@ async function render(
     write(path, JSON.stringify(data) + "\n");
   }
   write("/llms.txt", discovery(publicRoutes, mirrors.length > 0));
-  write("/agents/index.html", agents(layout, mirrors.length > 0));
+  write("/agents/index.html", agents(layout, mirrors.length > 0, evidence));
   write("/topics/index.html", topicIndex(layout, groups));
   for (const group of groups) {
     write(group.route + "index.html", topicPage(layout, group));
@@ -183,6 +193,7 @@ async function render(
     files,
     evidence,
     manifest: {
+      evidence,
       resources,
       generated,
       utilities: [page.route],

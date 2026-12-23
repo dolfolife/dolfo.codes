@@ -12,6 +12,24 @@ function source(evidence: PublicEvidence, id: string) {
   return evidence.sources.find((s) => s.id === id)!;
 }
 
+export function featuredClaims(
+  { profile, articles: [article] }: PublicEvidence,
+) {
+  return [
+    ...profile?.approachClaims ?? [],
+    ...article
+      ? [
+        article.situation,
+        article.decision,
+        ...article.alternatives,
+        article.benefit,
+        article.cost,
+        article.outcome.claim,
+      ]
+      : [],
+  ].filter((claim): claim is EvidenceClaim => claim !== null);
+}
+
 function citedClaim(
   evidence: PublicEvidence,
   claim: EvidenceClaim,
@@ -21,15 +39,15 @@ function citedClaim(
     const s = source(evidence, id);
     const locator = claim.supportLocator;
     const heading = locator.startsWith("#");
-    return `<a href="${escape(s.url + (heading ? locator : ""))}">${
-      escape(s.title)
-    }</a> · Observed ${date(s.observedAt)} · ${
-      heading ? escape(locator) : "“" + escape(locator) + "”"
-    }`;
+    return `<a data-source="${escape(id)}" href="${
+      escape(s.url + (heading ? locator : ""))
+    }">${escape(s.title)}</a> · ${sourceLink(id)} · Observed ${
+      date(s.observedAt)
+    } · ${heading ? escape(locator) : "“" + escape(locator) + "”"}`;
   });
   return `<div id="claim-${
     escape(claim.id)
-  }" tabindex="-1" role="group" aria-labelledby="text-${
+  }" tabindex="-1" role="group" data-attribution="${claim.attribution}" data-status="${claim.status}" aria-labelledby="text-${
     escape(claim.id)
   }"><p id="text-${escape(claim.id)}"${intro ? ' class="lead"' : ""}>${
     escape(claim.text)
@@ -88,14 +106,16 @@ function SourceNote(article: ResolvedArticle, s: Source) {
     : article.verification === "index-only"
     ? "Index only"
     : "Original article";
-  return `<aside aria-label="Example source"><strong>${label}</strong>
+  return `<aside aria-label="Example source" data-source="${
+    escape(s.id)
+  }"><strong>${label}</strong>
   <p>${escape(s.supportScope)}</p>
   ${
     unavailable
       ? '<a href="/posts/">Browse other writing</a>'
       : `<a href="${escape(s.url)}">Source · ${escape(s.title)}</a>`
   }
-  <div>Observed ${date(s.observedAt)}</div></aside>`;
+  <div>Observed ${date(s.observedAt)} · ${sourceLink(s.id)}</div></aside>`;
 }
 
 function EvidenceCard(article: ResolvedArticle, s: Source) {
@@ -136,7 +156,7 @@ function DecisionSummary(evidence: PublicEvidence, article: ResolvedArticle) {
   }
   return `<section>
   <h2 id="decision" tabindex="-1">Decision record</h2>
-  <dl class="decision">
+  <dl class="decision" data-outcome="${outcome.status}">
   ${row("Situation", situation ? [situation] : [])}
   ${row("Choice", decision ? [decision] : [])}
   ${row("Alternatives", alternatives)}
@@ -164,13 +184,47 @@ function DecisionSummary(evidence: PublicEvidence, article: ResolvedArticle) {
   </section>`;
 }
 
-function ProfileSummary({ profile }: PublicEvidence) {
+function ProfileSummary({ profile, revision }: PublicEvidence) {
   if (!profile) return "";
-  return `<h2>About ${escape(profile.displayName)}</h2><p>${
-    escape(profile.role)
-  }</p>
+  return `<section id="profile-${escape(profile.id)}" tabindex="-1"><h2>About ${
+    escape(profile.displayName)
+  }</h2><p>${escape(profile.role)}</p>
   ${profile.bio ? `<p>${escape(profile.bio)}</p>` : ""}
-  ${profile.reviewedAt ? "Reviewed " + date(profile.reviewedAt) : ""}`;
+  ${profile.reviewedAt ? "Reviewed " + date(profile.reviewedAt) : ""}
+  <p>Evidence revision <code>${escape(revision)}</code> · Profile sources ${
+    profile.evidenceIds.map(sourceLink).join(", ")
+  }</p></section>`;
+}
+
+function sourceLink(id: string) {
+  return `<a href="#source-${escape(id)}">${escape(id)}</a>`;
+}
+
+// Only include sources referenced by this page's profile and featured example.
+function references(evidence: PublicEvidence, example?: ResolvedArticle) {
+  const ids = new Set([
+    ...evidence.profile?.evidenceIds ?? [],
+    ...example ? [example.sourceId, ...example.relatedEvidenceIds] : [],
+    ...featuredClaims(evidence).flatMap((c) => c.sourceIds),
+  ]);
+  if (!ids.size) return "";
+  return `<h2>Sources</h2><ul>${
+    [...ids].map((id) => {
+      const s = source(evidence, id);
+      const title = s.verification === "unavailable"
+        ? escape(s.title)
+        : `<a href="${escape(s.url)}">${escape(s.title)}</a>`;
+      return `<li id="source-${
+        escape(id)
+      }" tabindex="-1" data-kind="${s.kind}" data-verification="${s.verification}"${
+        s.entryId ? ` data-entry="${escape(s.entryId)}"` : ""
+      }>
+      <code>${escape(id)}</code> · ${title} · ${
+        s.verification.replaceAll("-", " ")
+      } · Observed ${date(s.observedAt)}
+      <p>${escape(s.supportScope)}</p></li>`;
+    }).join("")
+  }</ul>`;
 }
 
 export function approach(evidence: PublicEvidence) {
@@ -180,14 +234,26 @@ export function approach(evidence: PublicEvidence) {
   const used = new Set(related.map((s) => s.entryId));
   if (example) used.add(example.id);
   const links = related.map((s) =>
-    `<li><a href="${escape(s.url)}">${escape(s.title)}</a></li>`
+    `<li><a data-source="${escape(s.id)}" href="${escape(s.url)}">${
+      escape(s.title)
+    }</a></li>`
   ).join("");
   return {
     used,
-    html: `<div class="journey">${ApproachIntro(evidence, example)}
-    ${example ? EvidenceCard(example, source(evidence, example.sourceId)) : ""}
-    ${example ? DecisionSummary(evidence, example) : ""}
+    html: `<div class="journey"${
+      evidence.profile ? ` data-revision="${escape(evidence.revision)}"` : ""
+    }>${ApproachIntro(evidence, example)}
+    ${
+      example
+        ? `<article id="article-${escape(example.id)}" data-author="${
+          escape(example.authorId)
+        }" data-verification="${example.verification}">
+      ${EvidenceCard(example, source(evidence, example.sourceId))}
+      ${DecisionSummary(evidence, example)}`
+        : ""
+    }
     ${links ? `<h2>Related writing</h2><ul>${links}</ul>` : ""}
-    ${ProfileSummary(evidence)}</div>`,
+    ${example ? "</article>" : ""}
+    ${ProfileSummary(evidence)}${references(evidence, example)}</div>`,
   };
 }

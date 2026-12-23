@@ -1,10 +1,11 @@
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from check_generated import Page, valid_project_links, valid_resource_body, valid_lifecycle
-from check_generated import check_site, ORIGIN, ARTIFACTS, DISCOVERY, CATALOGS, structured
+from check_generated import check_evidence, check_site, ORIGIN, ARTIFACTS, DISCOVERY, CATALOGS, structured
 
 
 class GeneratedSiteTests(unittest.TestCase):
@@ -13,7 +14,8 @@ class GeneratedSiteTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         route = "/posts/example/"
-        self.manifest = {"resources": [{"route": route, "id": "example", "title": "Post", "language": "en", "topics": ["quality"],
+        self.manifest = {"evidence": {"profile": None, "articles": [], "sources": []},
+                         "resources": [{"route": route, "id": "example", "title": "Post", "language": "en", "topics": ["quality"],
                                         "publishedAt": "2026-01-01", "type": "article", "related": [], "author": "dolfo", "projects": []}],
                          "generated": ["/tags/", "/categories/", "/agents/", "/", "/posts/", "/posts/archive/", "/topics/", "/topics/quality/"],
                          "utilities": ["/search/"],
@@ -59,10 +61,12 @@ class GeneratedSiteTests(unittest.TestCase):
                     for href in links
                 )
             extra = ""
+            if url == "/":
+                extra = '<div class="journey"></div>'
             if url == route:
                 extra = f'<script type="application/ld+json">{json.dumps(structured(entry))}</script>'
             if url == "/agents/":
-                extra = "".join(f'<a href="{link}">Catalog</a>' for link in DISCOVERY)
+                extra = '<a href="/#approach">Approach</a>' + "".join(f'<a href="{link}">Catalog</a>' for link in DISCOVERY)
             path.write_text(
                 '<html lang="en"><link rel="index" type="application/json" href="/knowledge/index.json">'
                 '<link rel="alternate" type="application/rss+xml" title="Writing" href="/index.xml">'
@@ -250,5 +254,52 @@ class GeneratedSiteTests(unittest.TestCase):
         self.assertIn("duplicate published URL", self.errors())
 
 
+    def test_unapproved_or_hidden_evidence(self):
+        path = self.root / "index.html"
+        original = path.read_text()
+        for markup, error in [
+            ('<div id="claim-private">Claim</div>', "unexpected evidence"),
+            ('<p aria-hidden="true">Claim</p>', "hidden evidence"),
+            ('<p data-claim="Hidden claim">Text</p>', "unexpected evidence attribute"),
+            ('<template>Only for agents</template>', "hidden evidence"),
+        ]:
+            path.write_text(original.replace('<div class="journey">', '<div class="journey">' + markup))
+            self.assertIn(error, self.errors())
+
+
+def evidence_fixture(payload):
+    """Run by discovery_test.ts with the generated approved fixture on stdin."""
+    manifest = payload["manifest"]
+    documents = payload["pages"]
+
+    def errors(raw):
+        pages = {route: Page(body) for route, body in raw.items()}
+        return list(check_evidence(pages, manifest["evidence"], manifest["resources"]))
+
+    test = unittest.TestCase()
+    test.assertEqual(errors(documents), [])
+    for route, before, after, error in [
+        ("/", "A bounded interpretation.", "An invented claim.", "inconsistent claim reading"),
+        ("/", "“chose a queue”", "“another passage”", "inconsistent claim reading"),
+        ("/", 'href="#source-original"', 'href="#source-home"', "inconsistent claim reading"),
+        ("/", 'data-source="original"><strong>', 'data-source="home"><strong>', "wrong example source"),
+        ("/", "Editorial interpretation", "Author’s account", "inconsistent claim reading"),
+        ("/", 'data-revision="test-r1"', 'data-revision="other"', "inconsistent evidence profile"),
+        ("/", "Not reported in the original article", "Unknown", "wrong decision field Outcome"),
+        ("/", "<dd>Unknown</dd>", "<dd>None</dd>", "wrong decision field Situation"),
+        ("/", 'datetime="2026-12-19"', 'datetime="2026-12-20"', "inconsistent claim reading"),
+        ("/", 'datetime="2026-02-01"', 'datetime="2026-02-02"', "inconsistent featured article"),
+        ("/", 'id="text-choice"', 'hidden id="text-choice"', "hidden evidence"),
+        ("/", 'href="https://dolfo.codes/posts/example/#findings"', 'href="/posts/"', "mismatched citation"),
+        ("/posts/example/", "We chose a queue.", "Different text.", "missing original passage"),
+        ("/agents/", "/#claim-choice", "/#claim-other", "wrong evidence anchors"),
+    ]:
+        changed = {**documents, route: documents[route].replace(before, after, 1)}
+        test.assertIn(error, "\n".join(errors(changed)))
+
+
 if __name__ == "__main__":
-    unittest.main()
+    if sys.argv[1:] == ["--evidence"]:
+        evidence_fixture(json.load(sys.stdin))
+    else:
+        unittest.main()
