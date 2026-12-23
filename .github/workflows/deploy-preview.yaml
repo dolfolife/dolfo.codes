@@ -1,15 +1,112 @@
 name: deploy-preview
+run-name: Preview ${{ github.sha }} artifact ${{ inputs.artifact_id }}
 
-on:
+"on":
   workflow_dispatch:
+    inputs:
+      artifact_id:
+        description: Reviewed Actions candidate artifact ID
+        required: true
+        type: string
+      archive_sha256:
+        description: Reviewed archive SHA-256 (lowercase hex)
+        required: true
+        type: string
 
-permissions: {}
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: vercel-preview
+  cancel-in-progress: false
 
 jobs:
-  release-freeze:
-    runs-on: ubuntu-latest
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: preview
     steps:
-      - name: Block preview release during migration
+      - name: Confirm dispatch and collect GitHub evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ vars.PRODUCTION_BRANCH }}
+          ARTIFACT_ID: ${{ inputs.artifact_id }}
         run: |
-          echo "::error::preview releases are frozen. See docs/migration.md."
-          exit 1
+          set -euo pipefail
+          test -n "$BRANCH"
+          test "$GITHUB_REF" = "refs/heads/$BRANCH"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          base="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$base/runs/$GITHUB_RUN_ID/approvals" > "$RUNNER_TEMP/reviews.json"
+          jq -e 'any(.[]; .state == "approved" and any(.environments[]; .name == "preview"))' "$RUNNER_TEMP/reviews.json"
+          gh api "$base/artifacts/$ARTIFACT_ID" > "$RUNNER_TEMP/artifact.json"
+          run=$(jq -er '.workflow_run.id | numbers' "$RUNNER_TEMP/artifact.json")
+          gh api "$base/runs/$run" > "$RUNNER_TEMP/run.json"
+          gh api "$base/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/site.zip"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          submodules: false
+      - name: Verify provenance, archive and package
+        env:
+          BRANCH: ${{ vars.PRODUCTION_BRANCH }}
+          ARTIFACT_ID: ${{ inputs.artifact_id }}
+          DIGEST: ${{ inputs.archive_sha256 }}
+        run: |
+          set -euo pipefail
+          mkdir .build
+          mv "$RUNNER_TEMP"/{reviews.json,artifact.json,run.json,site.zip} .build/
+          npm install --prefix "$RUNNER_TEMP/tools" deno@2.9.8 vercel@48.10.2
+          echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/tools/node_modules/.bin/deno" run --no-remote --no-npm --no-prompt --allow-read=.build --allow-run=unzip scripts/verify_candidate.ts \
+            "$GITHUB_REPOSITORY" "$BRANCH" "$GITHUB_REF" "$GITHUB_SHA" "$ARTIFACT_ID" "$DIGEST" "$GITHUB_RUN_ATTEMPT" > .build/evidence.json
+          mkdir "$RUNNER_TEMP/site"
+          cp -R .build/candidate/.vercel "$RUNNER_TEMP/site/"
+      - name: Deploy only the prebuilt preview
+        env:
+          HAS_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET != '' }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          : "${VERCEL_TOKEN:?}" "${VERCEL_PROJECT_ID:?}" "${VERCEL_ORG_ID:?}"
+          [[ "$VERCEL_ORG_ID" =~ ^team_[a-zA-Z0-9]+$ ]]
+          test "$HAS_BYPASS" = true
+          [[ "$VERCEL_PROJECT_ID" =~ ^prj_[a-zA-Z0-9]+$ ]]
+          curl -fsS -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID" |
+            jq -e --arg project "$VERCEL_PROJECT_ID" --arg team "$VERCEL_ORG_ID" \
+              '.id == $project and .accountId == $team and
+                any((.ssoProtection.deploymentType, .passwordProtection.deploymentType);
+                  . == "preview" or . == "all" or . == "all_except_custom_domains")'
+          cd "$RUNNER_TEMP/site"
+          url=$(vercel deploy --prebuilt --skip-domain --yes --token "$VERCEL_TOKEN")
+          [[ "$url" =~ ^https://[a-z0-9-]+\.vercel\.app$ ]]
+          curl -fsS -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v13/deployments/${url#https://}?teamId=$VERCEL_ORG_ID" |
+            jq -e --arg url "$url" --arg project "$VERCEL_PROJECT_ID" \
+              'select(.projectId == $project and .readyState == "READY" and .target == null and
+                ("https://" + .url) == $url and (.id | startswith("dpl_"))) |
+                {url: $url, deploymentId: .id}' > "$GITHUB_WORKSPACE/.build/deployment.json"
+      - name: Check protected preview against candidate
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          set -euo pipefail
+          url=$(jq -er .url .build/deployment.json)
+          deno run --no-remote --no-npm --no-prompt --allow-read=.build/candidate --allow-env=VERCEL_AUTOMATION_BYPASS_SECRET --allow-net="${url#https://}:443" scripts/verify_deployment.ts "$url" "$GITHUB_SHA" --protected-preview | tee .build/checks.txt
+      - name: Retain preview evidence
+        if: always() && hashFiles('.build/evidence.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .build/evidence.json
+            .build/deployment.json
+            .build/checks.txt
+          include-hidden-files: true
+          if-no-files-found: error

@@ -61,11 +61,11 @@ Obtain an authorized dated crawl with statuses, redirect chains, canonical URLs,
 
 ## Release and recovery
 
-Both manual workflows intentionally fail on dispatch without checkout, credentials or release actions. Independently verify Vercel Git integration and other host triggers before relying on the freeze. Keep the domain and provider unchanged.
+The manual production workflow intentionally fails without checkout, credentials or release actions. The [manual preview workflow](vercel.md#approve-a-preview) verifies an approved candidate on a separate GitHub-hosted runner and skips domain assignment. A successful preview provides review evidence only. Independently verify Vercel Git integration and other host triggers before relying on the freeze. Keep the domain and provider unchanged.
 
 Before cutover, retain a verified known-good deployment or immutable artifact externally and record its ID and restoration test. None is verified here. Require separate owner approvals for preview and production of the reviewed public artifact. Check redirects, content types, cache headers, critical paths and draft exclusions in preview and again after release.
 
-If checks regress, halt promotion or restore the verified prior deployment under authorization and repeat those checks. For source recovery use the recorded content, configuration and theme pin with the historical validator. Keep the freeze in place and avoid restoring old push workflows. The localhost snapshot is unsuitable for rollback.
+If checks regress, halt promotion or restore the verified prior deployment under authorization and repeat those checks. For source recovery use the recorded content, configuration and theme pin with the historical validator. Keep the production freeze in place and avoid restoring old push workflows. The localhost snapshot is unsuitable for rollback.
 
 ## Local compatibility check · 2026-12-22
 

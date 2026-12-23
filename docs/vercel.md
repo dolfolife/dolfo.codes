@@ -1,8 +1,8 @@
 # Checking a Vercel release
 
 GitHub Actions builds a candidate when the configured production branch and
-isolated runner gates pass. Candidate upload does not publish the site. Both
-deployment workflows remain frozen. The active Vercel configuration, deployment
+isolated runner gates pass. Candidate upload does not publish the site. Production
+remains frozen. Preview requires manual approval. The active Vercel configuration, deployment
 and domain assignment require separate evidence.
 
 ## Read-only settings audit
@@ -28,6 +28,41 @@ separately approved cutover.
    ID. Compare its source SHA with the latest approved release and the historical
    investigation reference `b7c2e3c4ee13d24d91a992fe03eeb603911a2f2c`.
    Record the immutable deployment URL and last tested rollback ID.
+
+## Approve a preview
+
+1. Complete the [release checklist](release-checklist.md) and settings audit. Configure
+   the GitHub `preview` environment with required owner review, self-review
+   and administrator bypass disabled, and only the protected production
+   branch allowed. Match the repository variable `PRODUCTION_BRANCH` exactly.
+   Keep the isolated candidate runner free of deployment credentials.
+2. Confirm an existing team project with Vercel Authentication or password
+   protection covering previews. Set `VERCEL_ORG_ID` (team ID) and
+   `VERCEL_PROJECT_ID` as environment variables in GitHub and restrict
+   `VERCEL_TOKEN` and `VERCEL_AUTOMATION_BYPASS_SECRET` to that environment.
+   Use the least access available for project inspection and preview upload.
+3. Select a successful Build release candidate push or manual run for the
+   current production branch tip. Review the exact SHA, run ID and attempt,
+   `site-<sha>-<run>-<attempt>` artifact and its contents. Record the numeric
+   artifact ID and the archive SHA-256 from the upload result. This digest
+   covers the ZIP and differs from both tree fingerprints in `candidate.json`.
+4. Dispatch `deploy-preview` on that branch with `artifact_id` and the 64
+   lowercase hex digits of `archive_sha256`. Before approval compare the
+   dispatch SHA and both inputs to the review record. Reject discrepancies.
+   A retry needs a new dispatch and approval. The workflow checks approval
+   history, run and artifact metadata, ZIP bytes, both trees and revision.
+5. The hosted runner uses Deno 2.9.8 and Vercel CLI 48.10.2. It checks project
+   protection and uploads only the prebuilt output with domain assignment
+   skipped. It checks the returned deployment against the project, requires
+   an anonymous 401 or 403 and sends the automation header only to the
+   verified deployment with redirects disabled. Any failure blocks sign-off.
+6. Retain the successful `preview-<run>-<attempt>` evidence artifact with
+   the approval record. Check the URL, deployment ID, source, UTC times,
+   digests and probe count. Failed runs may have partial evidence. In an
+   authorized browser session compare layout and published content with the
+   reviewed candidate and confirm the production domain assignment and
+   deployment ID stayed unchanged. Record these observations separately.
+   Production still requires independent authorization and a crawler decision.
 
 ## Verify the reviewed candidate
 
