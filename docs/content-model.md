@@ -73,7 +73,7 @@ front matter for every Markdown source, including drafts and Search. The
 comparisons. Renaming a file to a historical path cannot enable legacy authoring.
 
 The migrated articles carry their own IDs and topics. Search is an undated
-public page. Search and Hello World have no topical classification. The
+public page without a topical classification. Hello World is archived. The
 retrospective remains an undated private draft with its original cover.
 No migrated entry grants Markdown redistribution.
 

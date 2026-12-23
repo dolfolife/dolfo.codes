@@ -1,6 +1,7 @@
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { parseSource } from "../src/content/metadata.ts";
 import { checkCollection } from "../src/content/collection.ts";
+import { aliases } from "../src/content/routes.ts";
 import type { Entry } from "../src/content/types.ts";
 
 const read = Deno.readTextFileSync;
@@ -96,14 +97,15 @@ export async function inventory(
       inSnapshot,
       inSavedSitemap: sitemap.includes(from),
     };
+    const target = aliases.get(from);
+    if (target && (!item || item.status === "archived")) {
+      return { ...evidence, to: target, decision: "alias" };
+    }
     if (item?.status === "archived") {
       return { ...evidence, to: null, decision: "exclude-archived" };
     }
     if (item?.status === "draft" || asset?.draftAssociated) {
       return { ...evidence, to: null, decision: "exclude-draft" };
-    }
-    if (from === "/posts/page/1/") {
-      return { ...evidence, to: "/posts/", decision: "alias" };
     }
     if (inferred.includes(from) && !inSnapshot) {
       return { ...evidence, to: from, decision: "verify-taxonomy" };

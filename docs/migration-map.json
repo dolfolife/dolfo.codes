@@ -102,8 +102,8 @@
       "date": "2022-07-25T20:10:50-05:00",
       "updatedAt": null,
       "expiresAt": null,
-      "visibility": "public",
-      "status": "published",
+      "visibility": "private",
+      "status": "archived",
       "tags": [],
       "bodySha256": "09753d775bb28d8f503395cf14d7a90a656023225498c9c439f7c3cb06d37f8d"
     },
@@ -855,8 +855,8 @@
       "from": "/posts/hello-world/",
       "inSnapshot": true,
       "inSavedSitemap": true,
-      "to": "/posts/hello-world/",
-      "decision": "preserve"
+      "to": "/posts/",
+      "decision": "alias"
     },
     {
       "from": "/posts/index.xml",

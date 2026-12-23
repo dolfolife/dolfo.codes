@@ -118,6 +118,8 @@ Deno.test("v3 package preserves public bytes and preview routing", () =>
         ),
         "/posts/page/1",
         "/posts/page/1/",
+        "/posts/hello-world",
+        "/posts/hello-world/",
         "/posts/page/10/",
         "/missing",
         "/robots.txt",

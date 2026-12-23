@@ -6,7 +6,7 @@ Start with the [local commands](../README.md#local-development). Run `sh scripts
 
 Deno tasks disable remote imports, npm and permission prompts. Tool verification invokes only Pandoc and Python for version checks. Generation reads content and static assets, imports local registries and writes only under ignored `.build/`. The validation script keeps its cache and temporary files there. Treat subprocesses as trusted binaries outside Deno’s permission sandbox. Pandoc receives data on stdin with fixed arguments and its own sandbox enabled. Preview grants network permission only for 127.0.0.1 port 8000 and serves the generated file map. Never serve the checkout or the parent build directory.
 
-For reproduction, pass an explicit UTC instant such as `deno task build 2026-12-22T00:00:00Z`. Compare the printed directories with `diff -r`. Current-time builds use publication and expiry rules. The fixed-clock regression test pins the ten-article migration baseline. Review changes in eligibility and inventory before changing expectations.
+For reproduction, pass an explicit UTC instant such as `deno task build 2026-12-22T00:00:00Z`. Compare the printed directories with `diff -r`. Current-time builds use publication and expiry rules. The fixed-clock regression test pins the migration baseline, less the retired article. Review changes in eligibility and inventory before changing expectations.
 
 ## Verifying the shared header
 

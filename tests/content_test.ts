@@ -47,10 +47,10 @@ Deno.test("author and topic registries", () => {
 });
 
 Deno.test("legacy input remains readable only outside the live collection", () => {
-  const path = "content/posts/hello-world.md";
+  const path = "content/posts/weakness.md";
   const legacy =
-    '---\ntitle: "Hello World"\ndate: 2022-07-25T20:10:50-05:00\nweight: 1\n---\nBody';
-  ensure(parseSource(path, legacy).id === "hello", "Lost legacy ID");
+    '---\ntitle: "Weakness"\ndate: 2023-11-20T13:12:51-06:00\nweight: 1\n---\nBody';
+  ensure(parseSource(path, legacy).id === "weakness", "Lost legacy ID");
   rejects(() => parseLiveSource(path, legacy));
   const search = '---\ntitle: "Search"\nlayout: "search"\n---';
   ensure(
@@ -60,7 +60,7 @@ Deno.test("legacy input remains readable only outside the live collection", () =
   rejects(() => parseLiveSource("content/search.md", search));
   rejects(() =>
     parseSource(
-      "content/posts/hello-world.md",
+      "content/posts/weakness.md",
       '---\ntitle: "X"\ndraft: false\ndraft: true\n---',
     )
   );

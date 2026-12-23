@@ -4,7 +4,7 @@ import { ensure } from "../src/content/validate.ts";
 import { checkCatalog } from "../scripts/check_knowledge.ts";
 
 const base = loadCollection().filter((e) =>
-  e.id === "search" || e.id === "hello"
+  e.id === "search" || e.id === "weakness"
 );
 const clock = new Date("2026-12-22");
 function reject(run: () => void) {

@@ -2,6 +2,8 @@ import { inventory, serialize } from "./inventory.ts";
 
 import edits from "../docs/migration-edits.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
+import retired from "../docs/migration-retired.json" with { type: "json" };
+import { aliases } from "../src/content/routes.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -33,6 +35,14 @@ Deno.test("legacy corpus and snapshot discrepancies", async () => {
       edit.reason.trim(),
     "Expected only the reviewed TDD image edit",
   );
+  assert(
+    retired.map((r) => r.id).join() === "hello" &&
+      retired.every((r) =>
+        r.reason.trim() && r.from !== r.to && aliases.get(r.from) === r.to &&
+        sources.some((s) => s.id === r.id && s.route === r.from)
+      ),
+    "Expected only the approved retired article, with its redirect",
+  );
   for (const old of sources) {
     const now = current.sources.find((s) => s.id === old.id);
     assert(
@@ -41,7 +51,12 @@ Deno.test("legacy corpus and snapshot discrepancies", async () => {
         now.title === old.title && now.date === old.date &&
         now.bodySha256 ===
           (old.id === "tdd" ? edit.afterSha256 : old.bodySha256) &&
-        now.status === (old.draft ? "draft" : "published") &&
+        now.status ===
+          (old.draft
+            ? "draft"
+            : retired.some((r) => r.id === old.id)
+            ? "archived"
+            : "published") &&
         now.kind === (old.kind === "search" ? "page" : old.kind),
       old.path,
     );
@@ -55,9 +70,11 @@ Deno.test("legacy corpus and snapshot discrepancies", async () => {
     );
   }
   for (const row of routes) {
+    const retirement = retired.find((r) => r.from === row.from);
     assert(
       current.routes.some((r) =>
-        r.from === row.from && r.to === row.to && r.decision === row.decision
+        r.from === row.from && r.to === (retirement?.to ?? row.to) &&
+        r.decision === (retirement ? "alias" : row.decision)
       ),
       row.from,
     );
@@ -135,17 +152,17 @@ Deno.test("legacy corpus and snapshot discrepancies", async () => {
   );
 });
 
-const path = "content/posts/hello-world.md";
+const path = "content/posts/weakness.md";
 const date = "2024-02-17T10:10:43-06:00";
 const metadata = {
   version: 1,
-  id: "hello",
-  slug: "hello-world",
+  id: "weakness",
+  slug: "weakness",
   type: "article",
   author: "dolfo",
   language: "en",
   title: "Sample",
-  topics: [],
+  topics: ["leadership"],
   tags: ["AI"],
   publishedAt: date,
   status: "published",
@@ -176,9 +193,7 @@ Deno.test("legacy and JSON metadata give identical observations", async () => {
   const draft = await inventory([input(header + "\ndraft: true")]);
   assert(
     draft.sources[0].date === date && draft.sources[0].status === "draft" &&
-      draft.routes.some((r) =>
-        r.from === "/posts/hello-world/" && r.to === null
-      ),
+      draft.routes.some((r) => r.from === "/posts/weakness/" && r.to === null),
     "dated draft",
   );
   for (
