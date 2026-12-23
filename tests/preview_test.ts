@@ -274,7 +274,7 @@ Deno.test("each simulated private product preview isolates copy, links and media
     entry.visibility = "private";
     delete entry.publishedAt;
     if (entry.type === "project" && entry.id === "ai-hub-house") {
-      entry.website = "https://www.aihub.house/";
+      entry.website = "https://dev.aihub.house/";
     }
   }
   const before = await generate(clock, collection);
@@ -346,7 +346,7 @@ Deno.test("each simulated private product preview isolates copy, links and media
       '<a class="back" href="/projects/">Dolfo Codes</a>',
       monara
         ? '<a class="primary" href="https://dev.monara.live/">Join the waitlist</a>'
-        : '<a class="primary" href="https://www.aihub.house/">Website</a>',
+        : '<a class="primary" href="https://dev.aihub.house/">Website</a>',
     ];
     ensure(
       html.split('href="https://dev.monara.live/"').length - 1 ===

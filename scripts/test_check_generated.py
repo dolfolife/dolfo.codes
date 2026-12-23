@@ -103,7 +103,7 @@ class GeneratedSiteTests(unittest.TestCase):
     def test_project_links(self):
         for route, url, label in [
             ("/projects/monara/", "https://dev.monara.live/", "Join the waitlist"),
-            ("/projects/ai-hub-house/", "https://www.aihub.house/", "Website"),
+            ("/projects/ai-hub-house/", "https://dev.aihub.house/", "Website"),
         ]:
             link = f'<a href="{url}">{label}</a>'
             for markup in (link, "", link * 2, link.replace(label, "Sign in"),
@@ -117,7 +117,7 @@ class GeneratedSiteTests(unittest.TestCase):
         shown = ["/projects/workchoir/", "/projects/monara/", "/projects/ai-hub-house/"]
         links = [f'<a href="{url}">{label}</a>' for url, label in (
             ("https://github.com/WorkChoir/workchoir", "GitHub repository"),
-            ("https://dev.monara.live/", "Join the waitlist"), ("https://www.aihub.house/", "Website"))]
+            ("https://dev.monara.live/", "Join the waitlist"), ("https://dev.aihub.house/", "Website"))]
         for projects, markup, allowed in (
             (shown, links, True), (shown, links[:2], True), (shown, links[::-1], False),
             (shown, links[:1], False), (shown[:1], links[:1], True), (shown[:1], links[:2], False)):

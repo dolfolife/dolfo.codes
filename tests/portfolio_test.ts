@@ -397,7 +397,7 @@ const approved = [
     status: "In development",
     summary:
       "AI Hub House is a team of AI experts that helps a household run its home and its life.",
-    link: ["https://www.aihub.house/", "Website"],
+    link: ["https://dev.aihub.house/", "Website"],
     text: [
       "Running a home is work, and a lot of it falls on one busy person. I want something that takes work off them instead of giving them another list to manage.",
       "It isn’t open to the public yet. The first expert looks after the kitchen. It suggests dinners from the household’s own recipes and keeps the shopping list and pantry up to date. The expert proposes, an adult decides, and every change can be undone.",
@@ -408,13 +408,13 @@ const approved = [
 ];
 
 // All three projects public, with and without the AI Hub House website. Its link
-// was left out at launch because the website did not work.
+// may be left out while the website is down.
 function launched(website = true) {
   return loadCollection().map((e) => {
     if (e.type !== "project") return e;
     const project: Entry = { ...e, publishedAt: "2026-12-19" };
     if (e.id === "ai-hub-house") {
-      if (website) project.website = "https://www.aihub.house/";
+      if (website) project.website = "https://dev.aihub.house/";
       else delete project.website;
     }
     return project;
@@ -522,7 +522,7 @@ Deno.test("approved product records hold only the approved fields", () => {
   for (
     const [id, lifecycle, website, purpose] of [
       ["monara", "private-beta", "https://dev.monara.live/", "waitlist"],
-      ["ai-hub-house", "in-development", "https://www.aihub.house/", undefined],
+      ["ai-hub-house", "in-development", "https://dev.aihub.house/", undefined],
     ] as const
   ) {
     const entry = entries.find((e) => e.id === id);

@@ -13,7 +13,8 @@
   "visibility": "public",
   "publishedAt": "2026-12-23",
   "markdownApproved": false,
-  "lifecycle": "in-development"
+  "lifecycle": "in-development",
+  "website": "https://dev.aihub.house/"
 }
 ---
 

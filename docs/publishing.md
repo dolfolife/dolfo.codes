@@ -71,10 +71,10 @@ files, run `deno task inventory` and build again.
 | --- | --- | --- |
 | WorkChoir | Early pre-release | [GitHub repository](https://github.com/WorkChoir/workchoir) |
 | Monara | Private beta | [Join the waitlist](https://dev.monara.live/) |
-| AI Hub House | In development | None until https://www.aihub.house/ works |
+| AI Hub House | In development | [Website](https://dev.aihub.house/) |
 
-To add the AI Hub House link, set `"website": "https://www.aihub.house/"` in
-its file. No other link is approved. The approved copy comes from the
+If the AI Hub House website goes down, remove `website` from its file and the
+link disappears. No other link is approved. The approved copy comes from the
 [redesign spec](https://github.com/dolfolife/dolfo.codes/issues/66). Keep
 commercial plans and implementation details out of it. Joining Monara's
 waitlist does not guarantee access.

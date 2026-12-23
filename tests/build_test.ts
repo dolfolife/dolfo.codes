@@ -424,13 +424,12 @@ Deno.test("Monara and AI Hub House go public together on launch day", async () =
       files.has("/projects/ai-hub-house/index.html"),
     "All three projects",
   );
-  for (const [path, bytes] of files) {
-    ensure(
-      !path.endsWith(".html") ||
-        !new TextDecoder().decode(bytes).includes("aihub.house"),
-      "Link to a website that does not work in " + path,
-    );
-  }
+  ensure(
+    ["/projects/index.html", "/projects/ai-hub-house/index.html"].every((
+      path,
+    ) => read(path).includes('href="https://dev.aihub.house/">Website</a>')),
+    "AI Hub House link",
+  );
 });
 
 Deno.test("projects stay out of every public artifact before their date", async () => {

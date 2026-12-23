@@ -69,7 +69,7 @@ LIFECYCLES = {
 
 PROJECT_LINKS = {
     "/projects/monara/": [("https://dev.monara.live/", "Join the waitlist")],
-    "/projects/ai-hub-house/": [("https://www.aihub.house/", "Website")],
+    "/projects/ai-hub-house/": [("https://dev.aihub.house/", "Website")],
     "/projects/workchoir/": [
         ("https://github.com/WorkChoir/workchoir", "GitHub repository"),
         ("https://workchoir.github.io/workchoir/", "the tutorial"),
@@ -78,7 +78,7 @@ PROJECT_LINKS = {
 }
 
 
-# AI Hub House launches with its website link only if the website works.
+# The AI Hub House link may be left out while its website is down.
 OPTIONAL_LINKS = PROJECT_LINKS["/projects/ai-hub-house/"]
 
 

@@ -10,7 +10,8 @@ Keep these questions outside public output. The [frozen inventory](migration-bas
 - [x] The owner confirmed the three project descriptions on 2026-12-23. See [project pages](publishing.md#project-pages).
 - [x] The owner confirmed Monara is in private beta and approved [Join the waitlist](https://dev.monara.live/) as its only external project link.
 - [x] The owner chose 2026-12-23 as the publication date for Monara and AI Hub House.
-- [ ] Add the AI Hub House website link once https://www.aihub.house/ works. It had no working address on 2026-12-23.
+- [x] AI Hub House links to https://dev.aihub.house/, which works.
+- [ ] Move that link to https://www.aihub.house/ if the site opens there. It had no working address on 2026-12-23.
 - [ ] Review the nine new summaries, including Search. Confirm substantive update dates, translation links and redistribution rights individually.
 - [x] Fixed typos in seven articles, cut the shared series opening from three, and removed the TDD meme image. The [edit record](migration-edits.json) lists every change with its reason.
 - [ ] Review asset licenses and SVG safety across the collection. Automated SVG inspection alone cannot establish usage rights.
