@@ -90,3 +90,31 @@ export function tagGroups<T extends Metadata>(entries: readonly T[]) {
   }
   return new Map([...groups].sort(([a], [b]) => a < b ? -1 : 1));
 }
+
+export const responseHeaders = {
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+};
+
+const types: Record<string, string> = {
+  mmd: "text/plain; charset=utf-8",
+  md: "text/markdown; charset=utf-8",
+  css: "text/css; charset=utf-8",
+  js: "text/javascript; charset=utf-8",
+  html: "text/html; charset=utf-8",
+  txt: "text/plain; charset=utf-8",
+  json: "application/json",
+  webmanifest: "application/manifest+json",
+  svg: "image/svg+xml",
+  png: "image/png",
+  jpg: "image/jpeg",
+  ico: "image/x-icon",
+};
+export function contentType(file: string) {
+  return file === "/sitemap.xml"
+    ? "application/xml; charset=utf-8"
+    : file.endsWith("/index.xml")
+    ? "application/rss+xml; charset=utf-8"
+    : types[file.split(".").pop()!] ??
+      "application/octet-stream";
+}

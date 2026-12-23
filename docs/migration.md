@@ -102,12 +102,38 @@ letters, digits and hyphen-separated words are supported after replacing
 spaces with hyphens. Ambiguous spellings fail the build. Other labels have
 no inferred URL. The empty categories directory points readers to Topics.
 
+### Package a validated export offline
+
+Run `deno task release:export` as described in [engineering](engineering.md).
+Pass its final directory to `deno task release:package .build/release-<suffix>`,
+substituting the actual suffix. Use the same isolated checkout and trusted
+export. The digest detects changes to the payload but cannot authenticate a
+replacement of both the evidence and the payload.
+
+The task prints a fresh `.build/vercel-<suffix>/.vercel/output` directory.
+Only this directory forms the Build Output API v3 package. It contains
+`config.json` and `static/`. The task checks the public digest and route
+inventory, copies the checked bytes and verifies the written package. It
+does not rebuild, read the historical Hugo output or publish anything.
+Keep `release.json` and the build manifest private. The public digest covers
+the original `www/` tree. The sole extra static file, `/revision.json`,
+contains just the full Git SHA in a `revision` field. Like the export, this
+marker identifies HEAD and cannot identify uncommitted changes.
+
+Alias rules precede directory normalization. Both forms of
+`/posts/page/1/` redirect directly to `/posts/` with 308. Directory
+redirects also use 308. Locations omit a query so the host can forward the
+original query. Directory URLs resolve to their own index documents.
+Direct requests for `/404.html` and filesystem misses use that document
+with status 404. Responses use `Cache-Control: no-store`, `nosniff` and
+the preview MIME types. Review the package allowlist when adding output
+formats. Crawler policy approval remains a production gate.
+
 ### Hosting evidence still required
 
-The static directory contains the error document. The preview handler
-implements status codes, redirects and headers. Copying files alone cannot
-guarantee those responses. No Vercel configuration was added. Before host
-acceptance, verify the serving root, directory normalization, query handling,
+The offline tests model the generated rules, including query forwarding.
+Before host acceptance, verify the serving root, directory normalization,
+query handling,
 single-hop redirects, custom 404 status, cache and MIME headers against an
 authorized dated capture. Reconcile tag spellings and old theme references
 separately. No production behavior was observed.
