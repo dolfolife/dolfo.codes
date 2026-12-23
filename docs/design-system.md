@@ -280,7 +280,7 @@ that spacing. Review CSS changes with the palette, reflow and payload checks.
 
 ## Static payload budgets
 
-These are the uncompressed byte counts of a build for 2026-12-24. Individual
+These are the uncompressed byte counts of a build for 2026-12-23. Individual
 limits catch a single large page or asset even when the collection stays
 under budget. Fonts have their own limit and do not count as media.
 

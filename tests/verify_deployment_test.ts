@@ -11,7 +11,7 @@ import { ensure } from "../src/content/validate.ts";
 import { preview } from "../src/preview.ts";
 
 const revision = "a".repeat(40);
-const clock = "2026-12-24T00:00:00Z";
+const clock = "2026-12-23T00:00:00Z";
 const encode = (text: string) => new TextEncoder().encode(text);
 
 async function fails(run: () => Promise<unknown>, diagnostic: string) {
