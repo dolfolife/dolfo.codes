@@ -1,7 +1,5 @@
 # Migration baseline and release controls
 
-Source revision `7d7759fb89bc4a87cd479ab89969e27c8478e47f` pins PaperMod at `3bb0ca281fd17eff8e3489011a444f326d7c4c72`. The [earlier audit](../homelab-drafts/new-me-audit.md) records ten rendered posts with Hugo Extended 0.147.9. That measurement belongs to the historical Hugo build. The removed deployment steps used 0.101.0, below the recorded theme minimum of 0.146.0.
-
 The [PR workflow](../.github/workflows/validate-site.yaml) runs the offline TypeScript validation script only when `OFFLINE_SITE_RUNNER_READY` equals `true`. The isolated self-hosted runner needs preinstalled tools. Checkout skips submodules and the job installs nothing. Runner availability and CI success remain unverified.
 
 ## Frozen local evidence
@@ -13,8 +11,8 @@ Run the [offline commands](../README.md#offline-migration-inventory) on a clean 
 | Evidence | Finding |
 | --- | --- |
 | sources | 11 articles and one search layout. Ten dated non-drafts are candidates only. The retrospective has no date and is marked draft despite the brief describing it as public. |
-| saved | 34 tracked files with eight article pages. WorkChoir and Docker Sandboxes are missing from both saved pages and sitemap. Canonicals use localhost and robots disallows all crawling. |
-| assets | 19 files. The prior audit observed Hugo copying all seven SVG and Mermaid files under year-building-ai despite draft exclusion. Quarantine that entire directory. |
+| saved | 34 files from the original site output, since removed from the repository, with eight article pages. WorkChoir and Docker Sandboxes are missing from both saved pages and sitemap. Canonicals use localhost and robots disallows all crawling. |
+| assets | 19 files. The original build copied all seven SVG and Mermaid files under year-building-ai despite draft exclusion. Quarantine that entire directory. |
 | routes | 60 unique paths including inferred and excluded entries. Snapshot presence and sitemap membership are independent. Compare 82 saved heading IDs within their pages. Fragments for missing articles remain unknown. |
 
 ## JSON header migration
@@ -65,7 +63,7 @@ The [manual preview](vercel.md#approve-a-preview) checks an approved candidate w
 
 Before cutover, record the current known-good production ID, its matching candidate archive and a restoration test. None is verified here. Compare redirects, content types, cache headers, critical paths and draft exclusions during preview, staging, public verification and recovery.
 
-If checks regress after promotion, obtain fresh rollback approval and restore the recorded deployment. For source recovery use the recorded content, configuration and theme pin with the historical validator. Avoid restoring old push workflows. The localhost snapshot is unsuitable for rollback.
+If checks regress after promotion, obtain fresh rollback approval and restore the recorded deployment. Avoid restoring old push workflows.
 
 ## Local compatibility check · 2026-12-22
 
@@ -114,7 +112,7 @@ The task prints a fresh `.build/vercel-<suffix>/.vercel/output` directory.
 Only this directory forms the Build Output API v3 package. It contains
 `config.json` and `static/`. The task checks the public digest and route
 inventory, copies the checked bytes and verifies the written package. It
-does not rebuild, read the historical Hugo output or publish anything.
+does not rebuild or publish anything.
 Keep `release.json` and the build manifest private. The public digest covers
 the original `www/` tree. The sole extra static file, `/revision.json`,
 contains just the full Git SHA in a `revision` field. Like the export, this

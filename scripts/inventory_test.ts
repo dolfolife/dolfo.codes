@@ -24,10 +24,6 @@ Deno.test("legacy corpus and snapshot discrepancies", async () => {
   );
   assert(routes.length === 60, "historical paths");
   const current = await inventory();
-  assert(
-    JSON.stringify(current.saved) === JSON.stringify(saved),
-    "Snapshot changed",
-  );
   const [edit] = edits;
   assert(
     edits.length === 1 && edit.id === "tdd" &&
