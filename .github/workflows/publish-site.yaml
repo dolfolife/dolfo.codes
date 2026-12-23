@@ -69,7 +69,7 @@ jobs:
           mkdir "$RUNNER_TEMP/tools" "$RUNNER_TEMP/site"
           image=$(sed -n 's/^FROM \(denoland[^ ]*\) AS deno$/\1/p' .github/site-checks.Dockerfile)
           docker cp "$(docker create "$image" /deno):/deno" "$RUNNER_TEMP/tools/deno"
-          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/tools" vercel@48.10.2
+          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/tools" vercel@68.10.0
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
           echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
           cp -R .build/candidate/.vercel "$RUNNER_TEMP/site/"
