@@ -61,6 +61,12 @@ Deno.test("private portfolio entries create no hubs, links, search hits or manif
       !files.has("/topics/ai/index.html"),
     "empty hub",
   );
+  ensure(
+    html("/").includes(
+      '<nav aria-label="Secondary"><a href="/topics/">Topics</a> <a href="/search/">Search</a></nav>',
+    ),
+    "eligible secondary links",
+  );
   ensure(!/href="\/(projects|lab|about)\//.test(html("/")), "empty navigation");
   ensure(
     !/PRIVATE_BODY|hidden-(project|experiment|playbook|page)/.test(
@@ -133,7 +139,11 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
   );
   ensure(!/Published|Updated|Invalid Date/.test(html(page.route)), "undated");
   ensure(
-    html("/projects/").includes(work.route) && html("/").includes(work.route) &&
+    html("/").includes(
+      '<nav aria-label="Secondary"><a href="/projects/">Projects</a> <a href="/lab/">Lab</a> <a href="/topics/">Topics</a> <a href="/about/">About</a> <a href="/search/">Search</a></nav>',
+    ) &&
+      html("/projects/").includes(work.route) &&
+      html("/").includes(work.route) &&
       html("/").includes(experiment.route),
     "selections",
   );

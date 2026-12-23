@@ -132,6 +132,13 @@ Deno.test("article, project revision and Lab review stay in memory and leave pub
       "Draft response",
     );
     const html = await page.text();
+    const theme = get("/assets/theme.js");
+    ensure(
+      html.includes('<script src="/assets/theme.js"></script>') &&
+        theme.headers.get("content-type")?.startsWith("text/javascript") &&
+        await theme.text() === Deno.readTextFileSync("assets/theme.js"),
+      "draft theme",
+    );
     ensure(
       html.includes("Private local preview") &&
         html.includes("PRIVATE_FIXTURE_BODY") &&

@@ -103,6 +103,7 @@ async function render(
     "/assets/site.css",
     "/assets/reading.js",
     "/assets/search.js",
+    "/assets/theme.js",
   ];
   for (const path of presentation) {
     ensure(Deno.lstatSync(path.slice(1)).isFile, "Invalid presentation asset");

@@ -40,9 +40,22 @@ owner's two-theme requirement and error colors for both themes (AC6).
 These additions await owner review. Keep token revisions versioned and record
 the reason, affected criteria and measurements for any exceptions.
 
-Light is the default. The dark media query follows system changes without
-JavaScript. Native controls use the system color scheme. The header switch
-and saved preference belong to the subsequent header change.
+### Header and appearance (AC3–AC6, AC9)
+
+The skip link targets main content. The primary navigation wraps in reading
+order, starting with the Rodolfo / Dolfo home link and decorative initial.
+Approach targets the existing focusable Home heading at `/#approach`.
+Writing links to `/posts/`. Dark mode follows Writing. Secondary navigation
+keeps eligible Projects, Lab, Topics, About and Search links visible.
+A thicker underline marks the current page or parent section alongside
+`aria-current`. Home marks Approach once, leaving the identity unmarked.
+
+Dark mode is a native toggle button with a stable accessible name.
+On and Off mirror its pressed state. The state has reserved width and the
+button stays invisible until interactive. With scripts unavailable, system
+colors still apply and the hidden button is absent from keyboard order.
+Light is the fallback. Native controls follow the effective palette.
+The existing v0.3.0 color values and target sizes are unchanged.
 
 ### Color and contrast (AC6)
 
@@ -162,24 +175,46 @@ blocked. The probe exposed the hidden search form directly and added a
   and other browsers remain unverified. Assistance and its layout stability
   are outside this change. These checks do not establish accessibility compliance.
 
+### Header review on 2026-12-23
+
+Headless Chromium 160 loaded all 36 generated HTML files from disk with
+local stylesheet and theme script paths, omitting images and other executable
+modules. Both stored overrides were present at the first animation frame
+against opposite system preferences. Across 432 combinations of page,
+override, 320/390/1280 CSS px and 100%/200% root text size, header links
+and buttons fit horizontally with room for focus and measured at least
+44 × 44 CSS px.
+
+On Home, Tab reached skip, identity, Approach, Writing and Dark mode in
+order. Skip moved focus to main. Enter and Space toggled the setting,
+the keyboard outline measured 3px and the accessibility tree exposed
+Dark mode as a button with changing pressed state. The button and main
+bounds stayed stable during activation and toggling at all three widths.
+With storage denied, system changes and local toggling worked. With scripts
+disabled the button stayed hidden and both system palettes applied.
+
+This checks frame state and sampled geometry. Actual screen-reader speech,
+native text and 400% browser zoom, cold-load paint timing, layout shift
+metrics and other browsers remain unverified.
+
 ## Static payload budgets
 
 The [reproduction build](engineering.md#reproducing-release-checks) at
-2026-12-23T08:10:02Z produced the following uncompressed byte counts.
+2026-12-23T12:00:00Z produced the following uncompressed byte counts.
 Limits allow roughly 25% growth, rounded up for incremental changes.
 Individual limits catch a single large page or asset even when the
 collection stays under budget.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 36 pages | 168,852 | 220,000 |
-| Largest HTML page | 31,777 | 40,000 |
-| CSS | 5,673 | 6,500 |
-| JavaScript across both modules | 6,277 | 8,000 |
+| HTML across 36 pages | 178,672 | 220,000 |
+| Largest HTML page | 32,049 | 40,000 |
+| CSS | 6,273 | 6,500 |
+| JavaScript across three files | 7,420 | 8,000 |
 | Search index at `/index.json` | 118,281 | 150,000 |
 | Media including icons | 609,984 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 940,851 | 1,200,000 |
+| Entire public tree | 952,414 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

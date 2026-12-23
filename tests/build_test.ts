@@ -47,7 +47,10 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     );
   }
   for (
-    const [path, type] of [["/assets/search.js", "text/javascript"], [
+    const [path, type] of [["/assets/theme.js", "text/javascript"], [
+      "/assets/search.js",
+      "text/javascript",
+    ], [
       "/assets/site.css",
       "text/css",
     ], [
@@ -62,6 +65,42 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
       path,
     );
   }
+  ensure(manifest.artifacts.includes("/assets/theme.js"), "theme manifest");
+  for (const [path, bytes] of files) {
+    if (!path.endsWith(".html")) continue;
+    const html = new TextDecoder().decode(bytes);
+    const scripts = [...html.matchAll(/<script[^>]* src="([^"]+)"/g)].map((m) =>
+      m[1]
+    );
+    const expectedScripts = ["/assets/theme.js"];
+    if (path === "/search/index.html") {
+      expectedScripts.push("/assets/search.js");
+    } else if (html.includes("<pre")) {
+      expectedScripts.push("/assets/reading.js");
+    }
+    ensure(
+      scripts.join() === expectedScripts.join() &&
+        html.split('<link rel="stylesheet"')[0].includes(
+          '<script src="/assets/theme.js"></script>',
+        ),
+      path + " early theme",
+    );
+    const primary = html.split("<body>")[1].split("</nav>")[0]
+      .replace(/ aria-current="(page|location)"/g, "").replace(/\s+/g, " ");
+    ensure(
+      primary === [
+        '<a class="skip" href="#site:main">Skip to content</a>',
+        '<header><nav aria-label="Primary"><a class="brand" href="/"><span aria-hidden="true">R.</span>Rodolfo / Dolfo</a>',
+        '<a href="/#approach">Approach</a> <a href="/posts/">Writing</a>',
+        '<button id="theme" type="button" aria-label="Dark mode">Dark mode <span aria-hidden="true">Off</span></button>',
+      ].join(" "),
+      path + " primary order",
+    );
+  }
+  ensure(
+    (await get("/").text()).includes('<h1 id="approach" tabindex="-1">'),
+    "focusable approach heading",
+  );
   const docker = expected.find((e) => e.id === "docker-sandboxes")!;
   const discovery = get("/llms.txt");
   ensure(
