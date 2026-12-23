@@ -1,13 +1,13 @@
 # Website architecture
 
-[ADR 1](adr/0001-typed-static-website.md) selects a repository-owned static site. Deno and Pandoc are now the development path. Legacy Hugo files remain for [rollback](migration.md). Both deployment workflows remain frozen.
+[ADR 1](adr/0001-typed-static-website.md) selects a repository-owned static site. Deno and Pandoc are now the development path. Both deployment workflows remain frozen.
 
 ## Public build
 
 1. `src/build.ts` loads validated Markdown records and calls `selectPublic` once with the build clock. Selected articles, projects, experiments, playbooks and pages form the editorial collection. Search is a separate utility page. Only approved assets enter generation.
 2. `src/render/markdown.ts` adapts the exact legacy TDD image in memory and parses CommonMark with pipe tables and GitHub-style heading identifiers. It rejects raw nodes, checks parsed links and images, normalizes internal directory links and reserves heading level one for the article title. Pandoc writes HTML and plain search text from the same tree. Template values are escaped separately.
 3. Search lists every selected editorial resource in publication order. A checked browser module progressively enhances the list using the build-generated [lexical index](#search-index).
-4. Generation produces a map of public files shared with loopback preview. Disk builds write a fresh `www/` and a sibling manifest containing resource IDs, types, languages, topics, routes, titles and asset paths. Independent Python checks compare the tree and search records with the manifest, inspect semantic HTML, resolve local references and check SVG structure. The historical inventory reads tracked output separately. No saved HTML feeds the renderer.
+4. Generation produces a map of public files shared with loopback preview. Disk builds write a fresh `www/` and a sibling manifest containing resource IDs, types, languages, topics, routes, titles and asset paths. Independent Python checks compare the tree and search records with the manifest, inspect semantic HTML, resolve local references and check SVG structure. No saved HTML feeds the renderer.
 
 ## Knowledge generation
 
@@ -67,7 +67,7 @@ The later clock is a test input only.
 
 ## Migration inventory
 
-`scripts/inventory.ts` reads the content, static and saved public trees and imports the frozen baseline and local registries. It uses the same `parseSource`, `routeFor` and `checkCollection` as generation. Legacy headers are limited to known sources. Version 1 JSON records derive their routes from type and slug independently of file location. Duplicate metadata keys, conflicting publication states, missing relationships and ID or route collisions fail before map replacement.
+`scripts/inventory.ts` reads the content and static trees and imports the frozen baseline and local registries. It uses the same `parseSource`, `routeFor` and `checkCollection` as generation. Legacy headers are limited to known sources. Version 1 JSON records derive their routes from type and slug independently of file location. Duplicate metadata keys, conflicting publication states, missing relationships and ID or route collisions fail before map replacement.
 
 The [map](migration.md) includes private records and potential routes for all five types. It runs without a clock. Only the build applies time and asset eligibility. A route proposal provides no evidence of publication or rendering support.
 

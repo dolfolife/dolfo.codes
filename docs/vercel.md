@@ -1,37 +1,35 @@
 # Checking a Vercel release
 
-## Switch from Hugo on Vercel
-
-**To see the new site first, open the protected preview URL** from an
-[approved preview](#approve-a-preview). You can do this before changing the
-dashboard. Saving framework settings alone won't update `dolfo.codes`.
+## Vercel project settings
 
 GitHub Actions runs the Deno and Pandoc build and packages the pages and
 routing rules in `.vercel/output/`. The deployment workflows upload that
 package with `vercel deploy --prebuilt`, bypassing Vercel's build step.
-There is no replacement dashboard build command. Even `deno task build`
-writes to a fresh directory on each run and skips the release packaging step.
+There is no dashboard build command. Even `deno task build` writes to a
+fresh directory on each run and skips the release packaging step.
 
-After the [settings audit](#read-only-settings-audit), use these values for
-the approved cutover. First ensure the replacement workflow is ready and
-disable competing Vercel Git deployments. Otherwise a generic static build
-could serve the old tracked `public/` directory.
+The repository contains no prebuilt site, so a Vercel Git deployment of a
+branch has nothing to serve. `vercel.json` disables Vercel Git deployments.
+Keep it in place and publish only prebuilt releases. After the [settings audit](#read-only-settings-audit),
+use these values.
 
-| Vercel setting | Attached screenshot | Target for prebuilt releases |
-| --- | --- | --- |
-| Framework Preset | Hugo | Other |
-| Build Command | Override on, `hugo -D --gc` | Clear the command and turn Override off |
-| Output Directory | Hugo default, Override off | Keep Override off. Leave the field unset |
-| Install Command | Override off | Keep off |
-| Development Command | Hugo default, Override off | Keep off |
-| Root Directory | `./` | Keep `./` and both root toggles as shown |
+| Vercel setting | Target for prebuilt releases |
+| --- | --- |
+| Framework Preset | Other |
+| Build Command | Empty, Override off |
+| Output Directory | Unset, Override off |
+| Install Command | Override off |
+| Development Command | Override off |
+| Root Directory | `./` |
 
-Save the framework settings. In the authenticated preview, open
-`/revision.json` and compare `revision` with the full reviewed commit SHA.
-Check the homepage and `/projects/` against the candidate. If the preview
-matches but the public domain still shows Hugo, check which deployment owns
-the domain. Only [separately approved promotion](#promote-or-restore) moves
-the domain to the reviewed release.
+Saving these settings alone won't update `dolfo.codes`. To view a release
+first, open the protected preview URL from an
+[approved preview](#approve-a-preview). Open `/revision.json` and compare
+`revision` with the full reviewed commit SHA. Check the homepage and
+`/projects/` against the candidate. If the preview matches but the public
+domain differs, check which deployment owns the domain. Only
+[separately approved promotion](#promote-or-restore) moves the domain to the
+reviewed release.
 
 ## Release status
 
@@ -50,8 +48,8 @@ separately approved cutover.
    Confirm the Actions run, attempt, source SHA and artifact name. Check
    `OFFLINE_SITE_RUNNER_READY` and runner availability if no candidate appeared.
 2. Record the Vercel root directory, framework preset, install and build commands,
-   output override and ignored-build rules. Flag Hugo or `public/` settings.
-   The tracked snapshot is obsolete. The generator writes `.build/<build>/www/`.
+   output override and ignored-build rules. Flag any
+   framework preset or output override. The generator writes `.build/<build>/www/`.
    The approved handoff uses the candidate's prebuilt `.vercel/output/` with
    routing configuration and static files. Keep candidate evidence outside the
    serving root.

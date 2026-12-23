@@ -52,18 +52,6 @@ async function project(path: string, entry: Entry) {
   };
 }
 
-function snapshot(path: string) {
-  const route = path.slice("public".length).replace(/\/index\.html$/, "/");
-  if (!path.endsWith(".html")) return { path, route };
-  const html = read(path);
-  return {
-    path,
-    route,
-    canonical: /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1] ?? null,
-    headingIds: Array.from(html.matchAll(/<h[1-6] id="([^"]+)"/g), (m) => m[1]),
-  };
-}
-
 export async function inventory(
   inputs = files("content").map((path) => ({ path, text: read(path) })),
 ) {
@@ -79,7 +67,8 @@ export async function inventory(
   const sources = await Promise.all(
     entries.map((entry, i) => project(inputs[i].path, entry)),
   );
-  const saved = files("public").map(snapshot);
+  // The original site output is retained only as frozen baseline evidence.
+  const saved = baseline.saved;
   const assets = files("static").map((path) => ({
     path,
     route: path.slice("static".length),
@@ -89,9 +78,8 @@ export async function inventory(
   const inferred = baseline.routes.filter((r) =>
     r.decision === "verify-taxonomy"
   ).map((r) => r.from);
-  const sitemap = Array.from(
-    read("public/sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g),
-    (m) => new URL(m[1]).pathname,
+  const sitemap = baseline.routes.filter((r) => r.inSavedSitemap).map((r) =>
+    r.from
   );
   const paths = new Set(
     [...sources, ...assets, ...saved].map((item) => item.route).concat(

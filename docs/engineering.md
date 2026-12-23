@@ -1,6 +1,6 @@
 # Engineering guide
 
-Start with the [local commands](../README.md#local-development). Run `sh scripts/validate-site.sh` before review. Resolve version failures using an already provisioned environment. Builds require no Hugo executable, initialized theme, remote modules, npm resolution or deployment credentials.
+Start with the [local commands](../README.md#local-development). Run `sh scripts/validate-site.sh` before review. Resolve version failures using an already provisioned environment. Builds require no remote modules, npm resolution or deployment credentials.
 
 ## Execution boundaries
 
@@ -58,13 +58,13 @@ The [workflow](../.github/workflows/validate-site.yaml) gates the same script on
 
 ## Inventory maintenance
 
-Use the [Deno tasks](../README.md#offline-migration-inventory) with Deno 2.9.8 and bundled TypeScript 6.0.3. The generator reads only content, static and public trees and writes only the map. Tests also read the map and workflow files. Neither task grants network, subprocess or environment access to inventory code.
+Use the [Deno tasks](../README.md#offline-migration-inventory) with Deno 2.9.8 and bundled TypeScript 6.0.3. The generator reads only the content and static trees and the frozen baseline and writes only the map. Tests also read the map and workflow files. Neither task grants network, subprocess or environment access to inventory code.
 
-The scan includes untracked files in those trees. Compare against `git ls-files content static public` before accepting changes. The adapter recognizes the observed header subset and saved PaperMod markup. Review format changes explicitly, including new draft media directories, slug overrides and changed HTML. Counts pin the migration baseline. Investigate differences before adjusting tests. Never use candidate status as permission to publish.
+The scan includes untracked files in those trees. Compare against `git ls-files content static` before accepting changes. The adapter recognizes the observed header subset. Review format changes explicitly, including new draft media directories and slug overrides. Counts pin the migration baseline. Investigate differences before adjusting tests. Never use candidate status as permission to publish.
 
 ## Review
 
-Review source and asset changes against the [publishing rules](publishing.md). Check generated pages, image descriptions, keyboard use and external references separately. The offline checks do not request external URLs or run a browser. Keep the legacy snapshot and theme pin untouched. The manual release gates remain closed. Record sanitized reproduction steps and verification gaps without private data.
+Review source and asset changes against the [publishing rules](publishing.md). Check generated pages, image descriptions, keyboard use and external references separately. The offline checks do not request external URLs or run a browser. Keep the frozen baseline untouched. The manual release gates remain closed. Record sanitized reproduction steps and verification gaps without private data.
 
 ## Draft isolation
 

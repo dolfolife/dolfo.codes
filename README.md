@@ -1,10 +1,10 @@
 # dolfo.codes
 
-Dolfo’s personal website is generated offline from Markdown by strict TypeScript and Pandoc. The same sources drive reading pages, Projects, Lab, Search and the public knowledge catalogs. The historical Hugo configuration, pinned PaperMod revision and tracked `public/` snapshot remain available for rollback.
+Dolfo’s personal website is generated offline from Markdown by strict TypeScript and Pandoc. The same sources drive reading pages, Projects, Lab, Search and the public knowledge catalogs.
 
 ## Local development
 
-Use preinstalled Deno 2.9.8 with TypeScript 6.0.3, Pandoc 3.14 and Python 3.15.2 on a POSIX system. No packages, theme checkout or credentials are required. Run from the repository root.
+Use preinstalled Deno 2.9.8 with TypeScript 6.0.3, Pandoc 3.14 and Python 3.15.2 on a POSIX system. No packages or credentials are required. Run from the repository root.
 
 ```sh
 deno task validate
@@ -41,13 +41,13 @@ deno task inventory:check
 deno task inventory
 ```
 
-Keep the [historical baseline](docs/migration-baseline.json) unchanged. The inventory reads it alongside local registries and the content, static and public trees. Both inventory files contain private evidence and must stay outside the site.
+Keep the [historical baseline](docs/migration-baseline.json) unchanged. The inventory reads it alongside local registries and the content and static trees. Both inventory files contain private evidence and must stay outside the site.
 
-The check runs strict type checking, lint and read-only tests including map freshness. The second command regenerates only [the migration map](docs/migration-map.json). Review the diff and repeat the check after regeneration. No theme, package installation or network access is needed for either task. See [migration evidence and rollback](docs/migration.md) and [editorial gaps](docs/content-gaps.md).
+The check runs strict type checking, lint and read-only tests including map freshness. The second command regenerates only [the migration map](docs/migration-map.json). Review the diff and repeat the check after regeneration. No package installation or network access is needed for either task. See [migration evidence and rollback](docs/migration.md) and [editorial gaps](docs/content-gaps.md).
 
 ## Deployment
 
-If Vercel still shows Hugo, see [Switch from Hugo on Vercel](docs/vercel.md#switch-from-hugo-on-vercel) for the dashboard settings and how to view the new site.
+See [Vercel project settings](docs/vercel.md#vercel-project-settings) for the dashboard settings and how to view a release.
 
 A [protected Vercel preview](docs/vercel.md#approve-a-preview) requires a manual dispatch with a reviewed candidate ID and archive digest, then separate environment approval. The [manual production workflow](docs/vercel.md#promote-or-restore) requires fresh owner approval, an explicit crawler decision and a verified recovery deployment. Host-side automation remains unverified. Each release needs separate owner approval. See [release and recovery](docs/migration.md#release-and-recovery).
 

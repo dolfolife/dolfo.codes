@@ -27,7 +27,7 @@ supply the observation time.
 
 The public homepage selects up to three projects in `src/render/pages.ts`. The
 project index has a separate route. Neither the cap nor a count of zero eligible
-projects establishes what visitors saw. Historical Hugo output, private previews
+projects establishes what visitors saw. Historical site output, private previews
 and accepted Cases cannot establish publication.
 
 ## Developer comparison after separate approval

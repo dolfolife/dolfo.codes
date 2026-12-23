@@ -48,9 +48,8 @@ Editorial archive status withdraws the page itself.
 ## Attribution and links
 
 - Author ID, display name and profiles come from
-  [authors](../data/authors.json). Dolfo and the two profile URLs match the
-  repository's Hugo profile and social links. No live verification was
-  performed.
+  [authors](../data/authors.json). No live verification of
+  the two profile URLs was performed.
 - Use [controlled topics](../data/topics.json) and optional free-form `tags`.
   Empty topics are allowed. Add a faithful `summary` when available.
 - Use arrays of IDs for `related` and `projects`. The latter must reference
