@@ -1,6 +1,6 @@
 # Website architecture
 
-[ADR 1](adr/0001-typed-static-website.md) selects a repository-owned static site. Deno and Pandoc build it. Releases go through the [manual Vercel workflows](vercel.md) with owner approval.
+[ADR 1](adr/0001-typed-static-website.md) selects a repository-owned static site. Deno and Pandoc build it. Merging to `main` [publishes it to Vercel](vercel.md).
 
 ## Public build
 

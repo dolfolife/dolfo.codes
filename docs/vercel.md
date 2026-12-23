@@ -1,141 +1,63 @@
-# Checking a Vercel release
+# Publishing to dolfo.codes
 
-## Vercel project settings
+Merging a pull request into `main` publishes the site. The owner decided this on
+2026-12-23, so approving a merge also approves publishing it.
 
-GitHub Actions runs the Deno and Pandoc build and packages the pages and
-routing rules in `.vercel/output/`. The deployment workflows upload that
-package with `vercel deploy --prebuilt`, bypassing Vercel's build step.
-There is no dashboard build command. Even `deno task build` writes to a
-fresh directory on each run and skips the release packaging step.
+## What happens after a merge
 
-The repository contains no prebuilt site, so a Vercel Git deployment of a
-branch has nothing to serve. `vercel.json` disables Vercel Git deployments.
-Keep it in place and publish only prebuilt releases. After the [settings audit](#read-only-settings-audit),
-use these values.
+The [Publish site](../.github/workflows/publish-site.yaml) workflow has two jobs.
 
-| Vercel setting | Target for prebuilt releases |
-| --- | --- |
-| Framework Preset | Other |
-| Build Command | Empty, Override off |
-| Output Directory | Unset, Override off |
-| Install Command | Override off |
-| Development Command | Override off |
-| Root Directory | `./` |
+1. **candidate** builds the site twice in an offline container, runs every check
+   and saves the package. It has no credentials.
+2. **publish** runs [`scripts/publish.ts`](../scripts/publish.ts) on that package:
+   - It stops if a newer merge exists, because that one will be published.
+   - It compares every page, file, redirect and header with the live site. If only
+     the revision differs, as after an edit to the docs, it publishes nothing.
+   - It uploads the package to Vercel without assigning the domain and runs the
+     hosting checks there.
+   - It switches dolfo.codes to the new version and runs the same checks again.
+   - If the live checks keep failing for about a minute, it switches back to the
+     previous version and the run fails.
 
-Saving these settings alone won't update `dolfo.codes`. To view a release
-first, open the protected preview URL from an
-[approved preview](#approve-a-preview). Open `/revision.json` and compare
-`revision` with the full reviewed commit SHA. Check the homepage and
-`/projects/` against the candidate. If the preview matches but the public
-domain differs, check which deployment owns the domain. Only
-[separately approved promotion](#promote-or-restore) moves the domain to the
-reviewed release.
+`https://dolfo.codes/revision.json` shows the last commit that was published. It
+stays behind `main` after merges that didn't change the site.
 
-## Release status
+A failed run shows a red mark on the commit. To try again, select **Re-run failed
+jobs** on the run, or **Run workflow** on `main`.
 
-GitHub Actions builds a candidate when the configured production branch and
-`OFFLINE_SITE_RUNNER_READY` gates pass. Candidate upload does not publish the site. Preview and
-production require independent manual approval. The active Vercel configuration, deployment
-and domain assignment require separate evidence.
+The checks can't judge how a page looks or reads. Look at a visual change in a
+[local preview](publishing.md) before merging it.
 
-## Read-only settings audit
+## Go back to the previous version
 
-Record the observation time in UTC and the following values before any
-separately approved cutover.
+1. In Vercel, open the dolfo-codes project and use **Instant Rollback** on the
+   production deployment. The current plan only goes back one version.
+2. Revert the change on `main`. Until then, the next merge publishes it again.
 
-1. Match the Vercel team, project ID, connected repository and exact production
-   branch spelling to the intended project and GitHub `PRODUCTION_BRANCH`.
-   Confirm the Actions run, attempt, source SHA and artifact name. Check
-   `OFFLINE_SITE_RUNNER_READY` if no candidate appeared.
-2. Record the Vercel root directory, framework preset, install and build commands,
-   output override and ignored-build rules. Flag any
-   framework preset or output override. The generator writes `.build/<build>/www/`.
-   The approved handoff uses the candidate's prebuilt `.vercel/output/` with
-   routing configuration and static files. Keep candidate evidence outside the
-   serving root.
-3. Inspect Git integration events, ignored or canceled builds, deployment logs,
-   preview protection and production promotion history. Record whether native
-   Git triggers compete with Actions. Disable competing publication only during
-   a separately authorized cutover once the replacement pipeline is ready.
-4. Trace `dolfo.codes` to the assigned project and active production deployment
-   ID. Compare its source SHA with the latest approved release and the historical
-   investigation reference `b7c2e3c4ee13d24d91a992fe03eeb603911a2f2c`.
-   Record the immutable deployment URL and last tested rollback ID.
+## Settings this depends on
 
-## Approve a preview
+| Where | Setting | Value |
+| --- | --- | --- |
+| GitHub variable | `PRODUCTION_BRANCH` | `main` |
+| GitHub variable | `OFFLINE_SITE_RUNNER_READY` | `true` |
+| GitHub environment `production` | Branches | `main` only, no required reviewer |
+| GitHub environment `production` | Secrets | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` |
+| Vercel project | Framework preset | Other |
+| Vercel project | Build, install, development and output settings | No override |
+| Vercel project | Root directory | `./` |
 
-1. Complete the [release checklist](release-checklist.md) and settings audit. Configure
-   the GitHub `preview` environment with required owner review, self-review
-   and administrator bypass disabled, and only the protected production
-   branch allowed. Match the repository variable `PRODUCTION_BRANCH` exactly.
-   Keep the candidate job free of deployment credentials.
-2. Confirm an existing team project with Vercel Authentication or password
-   protection covering previews. Set `VERCEL_ORG_ID` (team ID) and
-   `VERCEL_PROJECT_ID` as environment variables in GitHub and restrict
-   `VERCEL_TOKEN` and `VERCEL_AUTOMATION_BYPASS_SECRET` to that environment.
-   Use the least access available for project inspection and preview upload.
-3. Select a successful Build release candidate push or manual run for the
-   current production branch tip. Review the exact SHA, run ID and attempt,
-   `site-<sha>-<run>-<attempt>` artifact and its contents. Record the numeric
-   artifact ID and the archive SHA-256 from the upload result. This digest
-   covers the ZIP and differs from both tree fingerprints in `candidate.json`.
-4. Dispatch `deploy-preview` on that branch with `artifact_id` and the 64
-   lowercase hex digits of `archive_sha256`. Before approval compare the
-   dispatch SHA and both inputs to the review record. Reject discrepancies.
-   A retry needs a new dispatch and approval. The workflow checks approval
-   history, run and artifact metadata, ZIP bytes, both trees and revision.
-5. The hosted runner uses Deno 2.9.8 and Vercel CLI 48.10.2. It checks project
-   protection and uploads only the prebuilt output with domain assignment
-   skipped. It checks the returned deployment against the project, requires
-   an anonymous 401 or 403 and sends the automation header only to the
-   verified deployment with redirects disabled. Any failure blocks sign-off.
-6. Retain the successful `preview-<run>-<attempt>` evidence artifact with
-   the approval record. Check the URL, deployment ID, source, UTC times,
-   digests and probe count. Failed runs may have partial evidence. In an
-   authorized browser session compare layout and published content with the
-   reviewed candidate and confirm the production domain assignment and
-   deployment ID stayed unchanged. Record these observations separately.
-   Production still requires independent authorization and a crawler decision.
+`VERCEL_TOKEN` should reach the dolfo-codes project only. When it expires, the
+publish job fails with "Vercel answered 403" or "Vercel refused the upload".
+Create a new one in Vercel under **Account Settings → Tokens** and replace the
+secret.
 
-## Promote or restore
+`vercel.json` turns off Vercel's own Git deployments. Keep it: the repository has
+no built site for Vercel to serve. GitHub Pages is off too.
 
-Protect the GitHub `production` environment with the owner as required
-reviewer, self-review and administrator bypass disabled, and only the protected
-`PRODUCTION_BRANCH` allowed. Restrict changes to workflow code and environment
-settings. Configure production-scoped Vercel credentials and IDs with the same
-names as preview, for the audited project, with production promotion access.
-Verify no competing publisher can move the domain. Set `RELEASE_OWNER` to the
-exact reviewing GitHub login. Leave `CRAWLER_POLICY` unset until the owner
-explicitly approves omission, then set it to `approved-omit-robots.txt`.
-A different policy requires a reviewed package and verifier change.
+## Crawlers
 
-Record a tested, ready production deployment in the environment variable
-`KNOWN_GOOD`. Use JSON with string fields `id` (Vercel deployment ID),
-`revision` (full SHA), `artifactId` (Actions candidate ID) and `digest`
-(lowercase archive SHA-256 without prefix). Keep that archive available in
-Actions throughout the recovery window. Expiry blocks release and rollback.
-If the current site lacks a matching verified package and revision marker,
-stop cutover until the owner establishes a compatible recovery baseline.
-
-1. Dispatch `deploy-production` from the current protected branch tip.
-   For `release`, supply the latest successful branch preview run ID in
-   `preview_run`, its `approved_sha`, `artifact_id` and `archive_sha256`,
-   plus the current dolfo.codes deployment ID in `current_id`. It must
-   equal the recovery ID. Review all inputs before granting approval.
-   Use a new dispatch for each attempt.
-2. The serialized job verifies preview evidence and checks the recovery
-   deployment against its archive. It stages the same reviewed output with
-   domain assignment skipped. It checks the immutable URL, rechecks branch,
-   preview and alias, promotes by ID and probes the public site without a
-   bypass. Confirm the alias and public revision independently. Retain
-   `production-<run>-1` with the run conclusion and preview evidence.
-3. On a post-promotion failure, inspect the actual alias before acting.
-   For an authorized restoration or drill, dispatch `rollback` with the
-   current live ID and the recorded recovery SHA, artifact ID and digest.
-   Omit the preview run. Obtain fresh owner approval. The job probes and
-   promotes the recorded ID directly and repeats the public checks. If
-   verification fails, withhold sign-off and escalate. Keep the prior
-   record until sign-off and a tested replacement are available.
+The site has no `robots.txt`, so it is open to search engines and AI crawlers. The
+owner decided this on 2026-12-23. The checks fail if one appears.
 
 ## What browsers keep
 
@@ -159,56 +81,18 @@ old version for up to a day. Give the new file a new name if that matters.
 Packaging stops if a stylesheet or script doesn't match its name. Private
 draft previews use `no-store`, so browsers keep nothing from them.
 
-The hosting checks compare these headers exactly. A rollback package built
-before these rules existed fails them, so record a newer one.
+The hosting checks compare these headers exactly.
 
-## Verify the reviewed candidate
+## Check a deployment by hand
 
-Offline validation uses mocked HTTP responses in `deno task content:test`.
-The following command makes live GET requests and requires separate network
-authorization. Run it outside the isolated build with the approved artifact
-extracted under `.build/candidate/`, including `candidate.json` and hidden
-`.vercel/output/`. Confirm the artifact belongs to the reviewed Actions run
-and compare both SHA-256 values with the retained release record. Take the
-full lowercase SHA from the approval record independently of the host.
+Download the `site-<sha>-<run>-<attempt>` artifact of a Publish site run and
+extract it into `.build/candidate/`, including hidden files. Then compare the live
+site with it:
 
 ```sh
-deno task deployment:verify "$DEPLOYMENT_ORIGIN" "$APPROVED_SHA"
+deno task deployment:verify https://dolfo.codes <full-sha>
 ```
 
-Use the exact HTTPS deployment origin from the project's deployment details
-(a single label under `vercel.app`). After separately approved promotion, repeat
-with `https://dolfo.codes` and the same candidate. Never supply tokens, query
-strings or credentials. The command sends no credentials. A protection challenge
-or 401/403 leaves verification incomplete. Keep protection enabled and arrange
-authorized access before retrying.
-
-The command checks both local fingerprints, the revision marker and exact
-response bytes for the homepage, projects index, WorkChoir, search page,
-index, sitemap and main, posts, tags and categories feeds, plus every
-stylesheet, script, font and image. It checks content types, [browser
-storage](#what-browsers-keep), nosniff, one-hop 308 destinations and custom 404 bytes
-on missing, withheld and representative private paths. Redirects are inspected
-without following them. A nonzero exit blocks sign-off. Retain the origin, UTC
-time, deployment ID, SHA and sanitized result. These probes sample the hosted
-tree. They cannot establish project ownership or rule out every private file.
-
-## Diagnose and escalate
-
-- If the candidate check fails, confirm the approved run and artifact integrity
-  before investigating hosting.
-- If the deployment URL fails, compare its revision, packaged output, route
-  configuration and response headers with the candidate. A matching marker
-  with different page bytes still fails verification.
-- If only the domain fails, compare its alias target and promotion time with
-  the verified deployment. Check for a later competing deployment.
-
-For an unresolved mismatch, prepare a support request for owner review. Include
-project ID, expected SHA, observed revision or missing marker, deployment ID,
-affected origin and path, UTC event times, expected and actual status and
-sanitized log excerpts. Remove cookies, tokens, private content and signed URLs.
-For a Git-triggered release ask Vercel to trace Git event receipt, scheduling,
-ignored-build decisions and build completion. For a prebuilt release ask them
-to trace the uploaded deployment ID. In either case ask which output settings
-or domain promotion events explain the served revision. Sending requires
-separate authorization.
+The command only reads. It checks the package's fingerprints, the revision, exact
+bytes, content types, headers, redirects and that private paths return 404. It
+also accepts a deployment's own `https://<name>.vercel.app` address.

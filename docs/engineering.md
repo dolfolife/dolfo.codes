@@ -110,7 +110,7 @@ example clock at revision `7feb8e1` with these checks, the 69 public files
 and private manifest produced SHA-256
 `75f812e7f24b6a74ac7e2a0112cfc72931bb885577581a84805aa3c794975557`.
 Changes in eligibility, source or rendering can legitimately change it.
-Investigate differences before recording new [release evidence](release-checklist.md).
+Investigate any difference before publishing.
 
 ### Exporting a validated build offline
 
@@ -143,40 +143,21 @@ also checks the homepage's heading order and rejects duplicate link targets.
 Pass the build directory that contains the manifest. A marker scan cannot
 detect every private file.
 
-## Building an immutable release candidate
+## Building a release
 
-Leave `PRODUCTION_BRANCH` unset until the owner confirms the production
-branch in Vercel. Set this GitHub repository variable to the exact short
-branch name. GitHub evaluates the [candidate workflow](../.github/workflows/build-release.yaml)
-on branch pushes and manual dispatches. Only the configured branch can run
-the job. Select that branch for a manual retry. Tag, deletion and pull
-request events cannot produce a candidate. A rerun uses the original SHA
-and gets a distinct attempt number.
+The [Publish site](../.github/workflows/publish-site.yaml) workflow builds each
+merge to `main` in the same offline container as pull requests. Only the checkout,
+the image build and the artifact upload use the network. Never give that job
+credentials. It is skipped while `OFFLINE_SITE_RUNNER_READY` or
+`PRODUCTION_BRANCH` is unset.
 
-The job uses the same offline container as pull requests. Only the checkout,
-the image build and the artifact upload use the network. Never give this job
-deployment credentials. It is skipped while `OFFLINE_SITE_RUNNER_READY` or
-`PRODUCTION_BRANCH` is unset. A skipped job supplies no release evidence.
+To build the same package locally, run this in a clean checkout:
 
-For local review in a clean disposable checkout, run
-`sh scripts/validate-site.sh --candidate "$(git rev-parse HEAD)"`.
-The script checks HEAD, validates and exports the first verified build,
-then packages that export with the same revision and UTC clock. An existing
-`.build/candidate` causes failure. Only a successful run reaches upload.
-Hidden files are included solely within this fresh directory to preserve
-`.vercel/output`. Keep the sibling `candidate.json` outside the serving root.
+```sh
+sh scripts/validate-site.sh --candidate "$(git rev-parse HEAD)"
+```
 
-For review, record the successful workflow run, attempt, source SHA,
-artifact ID and GitHub archive digest. Select the immutable artifact
-`site-<sha>-<run-id>-<attempt>` from that run. Reject incomplete or failed
-runs. Verify the archive digest before extraction and compare these values
-with the private candidate record.
-
-- Match `revision` to the run SHA and `.vercel/output/static/revision.json`.
-- Check the UTC `clock` and recompute `publicSha256` over the static tree
-  excluding the generated `/revision.json` marker.
-- Recompute `outputSha256` with `fingerprint(readTree(root))` at
-  `.vercel/output`, including routing configuration and the marker.
-
-Both deployments remain frozen. Candidate verification grants no publication
-approval.
+It writes `.build/candidate/` and fails if that directory exists. The package is
+`.vercel/output`. `candidate.json` beside it records the revision, the build clock
+and a fingerprint of the public files and of the whole package. The publish job
+checks all of them before uploading. See [publishing to dolfo.codes](vercel.md).

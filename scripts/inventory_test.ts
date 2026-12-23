@@ -272,92 +272,61 @@ Deno.test("typed routes, private records and collection failures", async () => {
   await rejects(json(), json({ slug: "other" }, "content/other.md"));
 });
 
-Deno.test("manual production promotion follows recovery and staging checks", () => {
-  const yaml = Deno.readTextFileSync(
-    ".github/workflows/deploy-production.yaml",
+Deno.test("only the publish job holds credentials, after the checks pass", () => {
+  const yaml = Deno.readTextFileSync(".github/workflows/publish-site.yaml");
+  const publish = yaml.split("\n  publish:\n")[1];
+  assert(
+    publish?.startsWith(`    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://dolfo.codes
+    concurrency:
+      group: vercel-production
+      cancel-in-progress: false
+    steps:
+`),
+    "Publish order, environment or concurrency changed",
   );
   assert(
-    /^"on":\n {2}workflow_dispatch:\n {4}inputs:/m.test(yaml) &&
-      !/^ {2}(?:push|pull_request|schedule|workflow_run):|self-hosted|: write|continue-on-error|always\(\).*promote/m
-        .test(yaml) &&
-      yaml.match(/vercel promote/g)?.length === 1,
-    "unexpected production authority",
+    !/: write|continue-on-error|always\(|if:|self-hosted/i.test(publish),
+    "Unexpected authority or failure override",
   );
-  let offset = 0;
-  for (
-    const step of [
-      "group: vercel-production",
-      "cancel-in-progress: false",
-      "environment: production",
-      'test "$GITHUB_REF" = "refs/heads/$BRANCH"',
-      "/runs/$GITHUB_RUN_ID/approvals",
-      "/runs/$PREVIEW/artifacts",
-      "scripts/verify_candidate.ts",
-      '--production "$PREVIEW"',
-      "sha256sum rollback.zip",
-      "set -euo pipefail",
-      'test "$latest" = "$PREVIEW"',
-      'test "$(assigned)" = "$PREVIOUS"',
-      '.readyState=="READY"',
-      'inspect "$good"',
-      'test "$target" = "$good"',
-      'probe "$url"',
-      'if [[ "$OPERATION" == release ]]',
-      "vercel deploy --prebuilt --prod --skip-domain",
-      'test "$url" = "$staged"',
-      'probe "$url" "$REVISION" --staged "$root"\n          fi\n          fresh',
-      'vercel promote "$target"',
-      'test "$(assigned)" = "$target"',
-      'probe https://dolfo.codes "$REVISION" --public',
-      "actions/upload-artifact@",
-    ]
-  ) {
-    offset = yaml.indexOf(step, offset);
-    assert(offset >= 0, "missing or misplaced " + step);
-    offset += step.length;
-  }
-});
-
-Deno.test("preview requires manual approval and verified prebuilt output", () => {
-  const yaml = Deno.readTextFileSync(".github/workflows/deploy-preview.yaml");
+  const actions = [...publish.matchAll(/uses: (\S+)/g)].map((m) => m[1]);
   assert(
-    /^"on":\n {2}workflow_dispatch:\n {4}inputs:/m.test(yaml) &&
-      !/^ {2}(?:push|pull_request|schedule|workflow_run):|--prod|--target|promote|alias |dolfo\.codes|self-hosted|: write/m
-        .test(yaml),
-    "unexpected preview trigger or authority",
+    actions.join(" ") ===
+      "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+    "Review action pins",
   );
-  let offset = 0;
-  for (
-    const step of [
-      "runs-on: ubuntu-24.04",
-      "environment: preview",
-      'test "$GITHUB_REF" = "refs/heads/$BRANCH"',
-      "/runs/$GITHUB_RUN_ID/approvals",
-      '.state == "approved"',
-      "vercel@48.10.2",
-      "scripts/verify_candidate.ts",
-      "secrets.VERCEL_TOKEN",
-      "vercel deploy --prebuilt --skip-domain",
-      ".target == null",
-      "scripts/verify_deployment.ts",
-      "--protected-preview",
-      "actions/upload-artifact@",
-    ]
-  ) {
-    offset = yaml.indexOf(step, offset);
-    assert(offset >= 0, "missing or misplaced " + step);
+  // Credentials reach the last step only.
+  const last = publish.lastIndexOf("      - name:");
+  assert(
+    publish.indexOf("secrets.") > last &&
+      publish.includes(
+        'scripts/publish.ts "$GITHUB_SHA" "$RUNNER_TEMP/site"\n',
+      ) &&
+      publish.includes("--ignore-scripts"),
+    "Credentials must stay in the publish step",
+  );
+  for (const entry of Deno.readDirSync(".github/workflows")) {
+    assert(
+      ["publish-site.yaml", "validate-site.yaml"].includes(entry.name),
+      "Unreviewed workflow " + entry.name,
+    );
   }
 });
 
 Deno.test("only ready production branch runs may upload a candidate", () => {
-  const yaml = Deno.readTextFileSync(".github/workflows/build-release.yaml");
+  const yaml = Deno.readTextFileSync(".github/workflows/publish-site.yaml")
+    .split("\n  publish:\n")[0];
   const [policy, steps] = yaml.split("    steps:\n");
   assert(
-    policy === `name: Build release candidate
+    policy === `name: Publish site
 
 "on":
   push:
-    branches: ["**"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -373,6 +342,8 @@ jobs:
        (github.event_name == 'push' && !github.event.deleted))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      artifact: site-\${{ github.sha }}-\${{ github.run_id }}-\${{ github.run_attempt }}
 `,
     "Candidate trigger, permission or runner policy changed",
   );
