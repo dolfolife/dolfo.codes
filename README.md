@@ -24,7 +24,7 @@ never forward the port and stop with Ctrl+C. See the [review checklist](docs/pub
 
 ## Validation
 
-`sh scripts/validate-site.sh` is the same offline check as `deno task validate`. It verifies versions, formatting, lint, types, inventory and tests, then compares two fresh builds at a shared UTC instant and inspects HTML, links, fragments, search and assets. It retains both directories for local review. Pull request validation requires an enabled isolated runner with preinstalled tools. A skipped job provides no evidence. See the [engineering guide](docs/engineering.md) for permissions and CI prerequisites.
+`sh scripts/validate-site.sh` is the same offline check as `deno task validate`. It verifies versions, formatting, lint, types, inventory and tests, then compares two fresh builds at a shared UTC instant and inspects HTML, links, fragments, search and assets. It retains both directories for local review. With Docker installed, `sh scripts/validate-isolated.sh` runs it in a container that has the exact tools and no network access. GitHub runs that same script on pull requests once `OFFLINE_SITE_RUNNER_READY` is `true`. A skipped job provides no evidence. See the [engineering guide](docs/engineering.md) for permissions and CI prerequisites.
 
 See [journey validation](docs/journey-validation.md) for the acceptance matrix and owner study gates. For a synthetic offline comparison, run `deno task journey:review 2026-12-23T00:00:00Z --fixture`. Keep both review trees private.
 

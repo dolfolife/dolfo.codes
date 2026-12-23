@@ -16,7 +16,7 @@ jobs:
       github.ref == format('refs/heads/{0}', vars.PRODUCTION_BRANCH) &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event_name == 'push' && !github.event.deleted))
-    runs-on: [self-hosted, dolfo-site-isolated]
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Confirm exact branch spelling
@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
           submodules: false
       - name: Validate and package offline
-        run: sh scripts/validate-site.sh --candidate "$GITHUB_SHA"
+        run: sh scripts/validate-isolated.sh --candidate "$GITHUB_SHA"
       - name: Upload verified candidate
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

@@ -341,7 +341,7 @@ jobs:
       github.ref == format('refs/heads/{0}', vars.PRODUCTION_BRANCH) &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event_name == 'push' && !github.event.deleted))
-    runs-on: [self-hosted, dolfo-site-isolated]
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 `,
     "Candidate trigger, permission or runner policy changed",
@@ -362,7 +362,7 @@ jobs:
   assert(
     runs.length === 2 &&
       runs[0] === 'test "$GITHUB_REF" = "refs/heads/$PRODUCTION_BRANCH"' &&
-      runs[1] === 'sh scripts/validate-site.sh --candidate "$GITHUB_SHA"' &&
+      runs[1] === 'sh scripts/validate-isolated.sh --candidate "$GITHUB_SHA"' &&
       steps.indexOf(runs[0]) < steps.indexOf(actions[0]) &&
       steps.indexOf(actions[0]) < steps.indexOf(runs[1]) &&
       steps.indexOf(runs[1]) < steps.indexOf(actions[1]),
@@ -384,7 +384,17 @@ jobs:
   );
   const pr = Deno.readTextFileSync(".github/workflows/validate-site.yaml");
   assert(
-    !/upload-artifact|secrets|environment:|--candidate|write/i.test(pr),
+    !/upload-artifact|secrets|environment:|--candidate|write|self-hosted|pull_request_target/i
+      .test(pr) &&
+      pr.includes("runs-on: ubuntu-24.04\n") &&
+      pr.includes("persist-credentials: false") &&
+      pr.endsWith("run: sh scripts/validate-isolated.sh\n"),
     "PR validation must remain isolated",
+  );
+  const isolated = Deno.readTextFileSync("scripts/validate-isolated.sh");
+  assert(
+    isolated.includes("docker run --rm --network none --cap-drop ALL") &&
+      !/token|secret|docker\.sock|--privileged/i.test(isolated),
+    "Validation must stay offline and without credentials",
   );
 });

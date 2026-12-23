@@ -34,7 +34,7 @@ reviewed release.
 ## Release status
 
 GitHub Actions builds a candidate when the configured production branch and
-isolated runner gates pass. Candidate upload does not publish the site. Preview and
+`OFFLINE_SITE_RUNNER_READY` gates pass. Candidate upload does not publish the site. Preview and
 production require independent manual approval. The active Vercel configuration, deployment
 and domain assignment require separate evidence.
 
@@ -46,7 +46,7 @@ separately approved cutover.
 1. Match the Vercel team, project ID, connected repository and exact production
    branch spelling to the intended project and GitHub `PRODUCTION_BRANCH`.
    Confirm the Actions run, attempt, source SHA and artifact name. Check
-   `OFFLINE_SITE_RUNNER_READY` and runner availability if no candidate appeared.
+   `OFFLINE_SITE_RUNNER_READY` if no candidate appeared.
 2. Record the Vercel root directory, framework preset, install and build commands,
    output override and ignored-build rules. Flag any
    framework preset or output override. The generator writes `.build/<build>/www/`.
@@ -68,7 +68,7 @@ separately approved cutover.
    the GitHub `preview` environment with required owner review, self-review
    and administrator bypass disabled, and only the protected production
    branch allowed. Match the repository variable `PRODUCTION_BRANCH` exactly.
-   Keep the isolated candidate runner free of deployment credentials.
+   Keep the candidate job free of deployment credentials.
 2. Confirm an existing team project with Vercel Authentication or password
    protection covering previews. Set `VERCEL_ORG_ID` (team ID) and
    `VERCEL_PROJECT_ID` as environment variables in GitHub and restrict
