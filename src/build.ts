@@ -166,6 +166,7 @@ async function render(
     markdownApproved: e.markdownApproved,
     references: e.references,
     type: e.type,
+    group: e.type === "article" ? e.group : undefined,
     title: e.title,
     language: e.language,
     route: e.route,

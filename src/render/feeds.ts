@@ -1,6 +1,7 @@
 import { origin } from "../content/routes.ts";
 import type { Entry } from "../content/types.ts";
 import { escape } from "./html.ts";
+import { writesDescription } from "./layout.ts";
 
 type Item = Pick<Entry, "title" | "route" | "summary" | "publishedAt">;
 
@@ -28,9 +29,7 @@ export function rss(route: string, title: string, items: Item[]) {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
 <title>${escape(name)}</title><link>${link}</link>
 <description>${
-    main
-      ? "Articles about leading teams and making software, including with AI."
-      : escape(title) + " by Dolfo"
+    main ? writesDescription : escape(title) + " by Dolfo"
   }</description>
 <atom:link href="${link}index.xml" rel="self" type="application/rss+xml"/>
 ${rows.join("\n")}

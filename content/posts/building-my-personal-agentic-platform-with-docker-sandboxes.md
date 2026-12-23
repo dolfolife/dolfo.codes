@@ -11,6 +11,7 @@
   "language": "en",
   "author": "dolfo",
   "type": "article",
+  "group": "building",
   "markdownApproved": false,
   "status": "published",
   "visibility": "public",

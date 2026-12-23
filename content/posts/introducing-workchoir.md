@@ -10,6 +10,7 @@
   "language": "en",
   "author": "dolfo",
   "type": "article",
+  "group": "building",
   "markdownApproved": true,
   "projects": [
     "workchoir"

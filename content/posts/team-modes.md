@@ -10,6 +10,7 @@
   "language": "en",
   "author": "dolfo",
   "type": "article",
+  "group": "leading-teams",
   "markdownApproved": false,
   "status": "published",
   "visibility": "public",

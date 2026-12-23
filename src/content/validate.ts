@@ -1,4 +1,4 @@
-import { authors, lifecycles, type Metadata, topics } from "./types.ts";
+import { authors, groups, lifecycles, type Metadata, topics } from "./types.ts";
 import { external, identifier } from "./routes.ts";
 export function ensure(condition: unknown, message: string): asserts condition {
   if (!condition) throw Error(message);
@@ -38,6 +38,8 @@ export function validate(m: unknown): asserts m is Metadata {
     ? ["lifecycle", "repository", "documentation", "website", "websitePurpose"]
     : kind === "experiment"
     ? ["limitations"]
+    : kind === "article"
+    ? ["group"]
     : [];
   fields(m, [
     "version",
@@ -106,6 +108,10 @@ export function validate(m: unknown): asserts m is Metadata {
       external(v);
     }
     if (k.endsWith("At")) instant(v);
+  }
+  if (m.group !== undefined) {
+    text(m.group);
+    ensure(Object.hasOwn(groups, m.group), "Unknown group " + m.group);
   }
   if (m.cover !== undefined) {
     fields(m.cover, ["image", "alt", "caption"]);

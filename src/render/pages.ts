@@ -1,11 +1,11 @@
 import { mirrorPath } from "../knowledge/markdown.ts";
-import { authors, type Entry } from "../content/types.ts";
+import { authors, type Entry, groups } from "../content/types.ts";
 import { escape } from "./html.ts";
 import { projectDetails } from "./projects.ts";
 import { limitations } from "./lab.ts";
 import { introduction, type Layout, profileLinks } from "./layout.ts";
 import { contents, related } from "./reading.ts";
-import { date, hubs, list, topicLinks } from "./topics.ts";
+import { articles, date, list, topicLinks } from "./topics.ts";
 import type { markdown } from "./markdown.ts";
 
 function picks(posts: Entry[], ids: string[]) {
@@ -61,21 +61,20 @@ ${
   );
 }
 export function writing(layout: Layout, posts: Entry[]) {
-  const selected = picks(posts, [
-    "delivery-modes",
-    "workchoir-origin",
-    "docker-sandboxes",
-    "mentoring",
-    "tdd",
-  ]);
-  const topics = topicLinks(hubs(posts).map((g) => g.id));
+  const section = (title: string, entries: Entry[]) =>
+    entries.length
+      ? `<section><h2>${escape(title)}</h2>${articles(entries)}</section>`
+      : "";
+  const grouped = (id?: string) =>
+    posts.filter((e) => e.type === "article" && e.group === id);
   return layout(
     "/posts/",
     "Dolfo Writes",
-    `<h1>Dolfo Writes</h1>
- <p><a href="/posts/archive/">Chronological archive →</a></p>
- <h2>Start here</h2>${list(selected.length ? selected : posts.slice(0, 3))}
- ${topics ? `<h2>Browse by topic</h2>${topics}` : ""}`,
+    `<h1 class="name">Dolfo <b>Writes</b></h1>
+<div class="groups">${
+      Object.entries(groups).map(([id, title]) => section(title, grouped(id)))
+        .join("")
+    }${section("No group yet", grouped())}</div>`,
   );
 }
 export function archive(layout: Layout, posts: Entry[]) {

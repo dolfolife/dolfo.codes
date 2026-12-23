@@ -32,6 +32,8 @@ FONTS = ["/assets/fonts/" + name for name in (
 ARTIFACTS = ["/assets/theme.js", "/assets/reading.js", "/assets/search.js", "/assets/site.css", *FONTS, "/index.json", *DISCOVERY]
 DATA = Path(__file__).parent.parent / "data"
 AUTHORS = json.loads((DATA / "authors.json").read_text())
+GROUPS = json.loads((DATA / "groups.json").read_text())
+FEATURED = json.loads((DATA / "featured.json").read_text())
 TOPICS = json.loads((DATA / "topics.json").read_text())
 
 
@@ -105,6 +107,7 @@ class Page(HTMLParser):
         self.footer = []
         self.in_footer = False
         self.theme_buttons = 0
+        self.featured = []
         self.current = []
         self.styles = []
         self.scripts = []
@@ -155,6 +158,8 @@ class Page(HTMLParser):
             self.topic_links.append(attrs.get("href"))
         if tag == "h1":
             self.h1_count += 1
+        if tag == "h3":
+            self.featured.append(False)
         if tag == "nav":
             self.nav = attrs.get("aria-label")
         if tag == "footer":
@@ -215,6 +220,8 @@ class Page(HTMLParser):
         if self.in_footer and self.footer:
             self.footer[-1][1] += data
         self.text.append(data)
+        if data == "Featured" and self.featured:
+            self.featured[-1] = True
         if self.paragraph == "meta" and " min read" in data:
             self.reading_time = True
         if self.paragraph == "lead":
@@ -315,7 +322,7 @@ def check_knowledge(root, resources, expected):
     rows = []
     projects = []
     for entry in resources:
-        row = {k: v for k, v in entry.items() if k not in ("route", "markdownApproved", "references", "tags", "summaryOnly")}
+        row = {k: v for k, v in entry.items() if k not in ("route", "markdownApproved", "references", "tags", "summaryOnly", "group")}
         row["canonical"] = ORIGIN + entry["route"]
         row["author"] = {"id": entry["author"], "name": AUTHORS[entry["author"]]["name"]}
         rows.append(row)
@@ -466,7 +473,12 @@ def check_site(root, manifest):
     if resources != sorted(resources, key=order):
         yield "incorrect chronology"
     generated = {"/agents/", "/", "/posts/", "/posts/archive/", "/topics/", *groups}
-    listings = {**groups, "/posts/archive/": articles, "/search/": routes}
+    writes = [r["route"] for group in GROUPS for r in resources
+              if r["type"] == "article" and r.get("group") == group]
+    if sorted(writes) != sorted(articles):
+        yield "article without a known group"
+    marks = [r["id"] in FEATURED for route in writes for r in resources if r["route"] == route]
+    listings = {**groups, "/posts/": writes, "/posts/archive/": articles, "/search/": routes}
     if projects:
         generated.add("/projects/")
         listings["/projects/"] = projects
@@ -561,6 +573,8 @@ def check_site(root, manifest):
             linked = [ref for ref in page.main_links if ref in routes or (route == "/tags/" and ref.startswith("/tags/") and ref.endswith("/"))]
             if linked != listings[route]:
                 yield f"{route}: incorrect resource listing"
+        if route == "/posts/" and page.featured != marks:
+            yield "incorrect featured articles"
         if route == "/topics/":
             if {ref for _, ref in page.references if ref in groups} != set(groups):
                 yield "incomplete topic directory"

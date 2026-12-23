@@ -2,13 +2,15 @@
 
 Keep each body in one Markdown file under `content/`. For the TypeScript
 pipeline, put a JSON object between two lines containing three hyphens. This
-synthetic draft shows all required article fields.
+synthetic draft shows all the fields a published article needs, except its
+publication date.
 
 ```markdown
 ---
 {
   "version": 1,
   "type": "article",
+  "group": "building",
   "id": "sample-note",
   "slug": "a-working-example",
   "author": "dolfo",
@@ -33,7 +35,7 @@ drafts. Review route changes for redirects before merging.
 
 | Type       | Path under https://dolfo.codes | Additional fields                                              |
 | ---------- | ------------------------------ | -------------------------------------------------------------- |
-| article    | /posts/{slug}/                 |                                                                |
+| article    | /posts/{slug}/                 | `group`, required to publish                                   |
 | project    | /projects/{slug}/              | Required lifecycle, optional repository, documentation and website URLs |
 | experiment | /lab/{slug}/                   | Optional limitations text                                      |
 | playbook   | /lab/playbooks/{slug}/         |                                                                |
@@ -44,6 +46,16 @@ Project lifecycle values are `idea`, `exploring`, `prototype`, `beta`, `active`,
 The last three appear as “early pre-release”, “private beta” and “in development”.
 A public project may describe an archived codebase.
 Editorial archive status withdraws the page itself.
+
+## Groups and featured articles
+
+Every published article belongs to one group on Dolfo Writes. Set `group` to
+`leading-teams` or `building`. A draft may leave it out, but the build fails
+when a published article has no group, and names the article.
+[Groups](../data/groups.json) holds the names readers see.
+
+[Featured](../data/featured.json) lists the IDs of featured articles in
+order. It is the only place to change them, and only the owner decides.
 
 ## Attribution and links
 

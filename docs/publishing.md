@@ -6,9 +6,12 @@ Never commit secrets or confidential drafts to a shared repository.
 1. Prepare a [versioned record](content-model.md) locally with draft status,
    private visibility and Markdown approval false. Check claims, project
    lifecycle, source rights, personal details, links and media with the owner.
-   AI-assisted changes need the same review.
+   AI-assisted changes need the same review. For an article, choose its
+   [group](content-model.md#groups-and-featured-articles) with the owner.
 2. After human approval set status to `published`, visibility to `public` and
-   supply `publishedAt` for dated material. Only set `markdownApproved` to true
+   supply `publishedAt` for dated material. An article also needs `group`, or
+   the build fails. It is featured only if the owner adds its ID to
+   [the featured list](../data/featured.json). Only set `markdownApproved` to true
    with separate owner approval and redistribution rights. For withdrawal set
    status to `archived`, visibility to `private` and Markdown approval to false.
    Remove incoming public relationships and links before withdrawal.
@@ -91,7 +94,7 @@ and rebuild before promotion. Deployment requires separate authorization.
    The server accepts one private draft. Public, archived and unknown IDs
    fail. Only eligible public targets can satisfy its editorial relationships.
 3. Review the page, image descriptions, code, sources, dates and related
-   links. Check the archive at `/posts/archive/`, Dolfo Codes or Lab as appropriate. Search for
+   links. Check Dolfo Writes, the archive at `/posts/archive/`, Dolfo Codes or Lab as appropriate. Search for
    a distinctive phrase at `/search/` and inspect `/index.json`. Follow
    `/agents/` to the local resource, topic and project catalogs. Verify the
    ID and connected records. Use the draft's `previewPath` on this server.

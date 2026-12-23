@@ -1,3 +1,5 @@
+import { featured } from "../src/content/types.ts";
+import { escape } from "../src/render/html.ts";
 import { loadCollection } from "../src/content/collection.ts";
 import { selectPublic } from "../src/content/eligibility.ts";
 import { generate } from "../src/build.ts";
@@ -262,19 +264,55 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     );
   }
   const writing = await get("/posts/").text();
-  const starts = writing.split("<h2>Start here</h2>")[1].split("</ol>")[0];
+  const groups = writing.split("<section>").slice(1).map((section) => ({
+    title: section.match(/<h2>(.*?)<\/h2>/)![1],
+    ids: [...section.matchAll(/<h3><a href="([^"]+)"/g)].map((m) =>
+      expected.find((e) => e.route === m[1])!.id
+    ),
+    featured: [
+      ...section.matchAll(
+        /<h3><a href="([^"]+)"(?:(?!<h3>).)*<strong>Featured/g,
+      ),
+    ]
+      .map((m) => expected.find((e) => e.route === m[1])!.id),
+  }));
   ensure(
-    [...starts.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).join() ===
-        [
+    JSON.stringify(groups) === JSON.stringify([
+      {
+        title: "Leading teams",
+        ids: [
           "delivery-modes",
-          "workchoir-origin",
-          "docker-sandboxes",
+          "hiring",
+          "delegation",
           "mentoring",
-          "tdd",
-        ].map((id) => expected.find((e) => e.id === id)!.route).join() &&
-      starts.includes(docker.title) &&
-      writing.includes('href="/posts/archive/"'),
-    "Writing preserves curated starts and includes the featured title once",
+          "weakness",
+          "cohesion",
+        ],
+        featured: ["delivery-modes", "mentoring"],
+      },
+      {
+        title: "Building",
+        ids: ["workchoir-origin", "docker-sandboxes", "tdd"],
+        featured: ["workchoir-origin", "docker-sandboxes"],
+      },
+    ]),
+    "Groups " + JSON.stringify(groups),
+  );
+  ensure(
+    featured.join() ===
+      "delivery-modes,workchoir-origin,mentoring,docker-sandboxes",
+    "Featured order",
+  );
+  ensure(
+    writing.includes(
+      '<meta name="description" content="Articles about leading teams and making software, including with AI.">',
+    ) &&
+      writing.includes('<h1 class="name">Dolfo <b>Writes</b></h1>') &&
+      writing.includes(
+        '<time datetime="2026-01-29T16:19:43+01:00">January 29, 2026</time>',
+      ) &&
+      expected.every((e) => writing.includes(`<p>${escape(e.summary!)}</p>`)),
+    "Dolfo Writes title, description, dates and summaries",
   );
   ensure(
     source.includes('id="three-attempts-for-one-editorial-decision"') &&

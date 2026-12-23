@@ -1,6 +1,9 @@
 import authors from "../../data/authors.json" with { type: "json" };
+import featured from "../../data/featured.json" with { type: "json" };
+import groups from "../../data/groups.json" with { type: "json" };
 import topics from "../../data/topics.json" with { type: "json" };
-export { authors, topics };
+export { authors, featured, groups, topics };
+export type Group = keyof typeof groups;
 export type Topic = keyof typeof topics;
 interface Common {
   version: 1;
@@ -52,7 +55,7 @@ export function lifecycleLabel(value: typeof lifecycles[number]) {
 export type Metadata =
   & Common
   & (
-    | { type: "article" }
+    | { type: "article"; group?: Group }
     | {
       type: "project";
       lifecycle: typeof lifecycles[number];
