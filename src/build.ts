@@ -2,6 +2,7 @@ import { mirror, mirrorPath } from "./knowledge/markdown.ts";
 import { catalogs } from "./knowledge/catalog.ts";
 import { agents, discovery } from "./knowledge/discovery.ts";
 import { loadCollection } from "./content/collection.ts";
+import { resolveEvidence } from "./content/evidence.ts";
 import { selectPreview, selectPublic } from "./content/eligibility.ts";
 import { isSummaryOnlyProject } from "./content/types.ts";
 import { ensure } from "./content/validate.ts";
@@ -40,6 +41,7 @@ async function render(
   robots?: RobotsPolicy,
   local?: Awaited<ReturnType<typeof selectPreview>>,
 ) {
+  const evidence = await resolveEvidence(published);
   const records = local?.records ?? published.records;
   const assets = local ? [...local.media.keys()] : published.assets;
   const page = records.find((e) => e.route === "/search/");
@@ -178,6 +180,7 @@ async function render(
   }));
   return {
     files,
+    evidence,
     manifest: {
       resources,
       generated,

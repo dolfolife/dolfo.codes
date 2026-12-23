@@ -2,7 +2,11 @@ import edits from "../docs/migration-edits.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { loadCollection } from "../src/content/collection.ts";
 import { parseSource } from "../src/content/metadata.ts";
-import { selectDraft, selectPublic } from "../src/content/eligibility.ts";
+import {
+  selectDraft,
+  selectPreview,
+  selectPublic,
+} from "../src/content/eligibility.ts";
 import { ensure, instant } from "../src/content/validate.ts";
 import type { Entry } from "../src/content/types.ts";
 const clock = new Date("2026-12-22T00:00:00Z");
@@ -181,4 +185,14 @@ Deno.test("reject unsafe and unauthorized destinations", async () => {
     ...example,
     body: "![alt][ref]\n\n[ref]: /images/year-building-ai/workbench.svg",
   }], "Unapproved image");
+});
+
+Deno.test("preview keeps evidence selection separate from local records", async () => {
+  const draft = { ...fixture, body: "Preview only" };
+  const preview = await selectPreview([example, draft], clock, draft.id);
+  ensure(
+    preview.records.includes(draft) && preview.published.records.length === 1 &&
+      preview.published.records[0] === example,
+    "Preview contaminated public evidence inputs",
+  );
 });
