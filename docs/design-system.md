@@ -164,7 +164,8 @@ column in `src/render/pages.ts`.
   keyboards can reach.
 - **Code** is a tinted box without syntax colors. `assets/reading.js` adds
   the Copy button, which says when it has copied. If copying fails, it asks
-  the reader to select the code. Without scripts there is no button.
+  the reader to select the code. Without scripts there is no button. Below
+  48rem the button sits above the code, so it never covers a line.
 - **Keep reading** holds up to three entries: the article's projects, then
   `related` entries in source order, then entries that link to it, then its
   group, newest first. Relationships past the third are left out here and
@@ -277,13 +278,13 @@ under budget. Fonts have their own limit and do not count as media.
 | --- | ---: | ---: |
 | HTML across 17 pages | 154,733 | 220,000 |
 | Largest HTML page | 31,687 | 40,000 |
-| Stylesheet | 10,477 | 14,000 |
+| Stylesheet | 10,578 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
 | JavaScript across three files | 7,895 | 8,000 |
 | Search index at `/index.json` | 117,464 | 150,000 |
 | Media including icons, without fonts | 609,984 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 1,084,638 | 1,200,000 |
+| Entire public tree | 1,084,739 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache
