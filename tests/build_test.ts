@@ -102,6 +102,16 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     "focusable approach heading",
   );
   const docker = expected.find((e) => e.id === "docker-sandboxes")!;
+  const homepage = await get("/").text();
+  ensure(
+    homepage.match(/<h1\b/g)?.length === 1 &&
+      homepage.includes('href="/posts/">Browse writing') &&
+      homepage.includes('href="/lab/">Explore the Lab') &&
+      homepage.includes(docker.route) &&
+      !/a-year-of-building-with-ai|A Year of Building With AI|private design study|recommendation|prototype|engineering leader|Featured example|How I approach platform engineering/i
+        .test(homepage),
+    "Empty public registry keeps discovery and withholds unapproved content",
+  );
   const discovery = get("/llms.txt");
   ensure(
     discovery.headers.get("content-type") === "text/plain; charset=utf-8",

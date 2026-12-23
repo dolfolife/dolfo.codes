@@ -124,7 +124,7 @@ async function render(
   }
   if (work.length) write("/projects/index.html", projects(layout, work));
   if (practical.length) write("/lab/index.html", lab(layout, practical));
-  write("/index.html", home(layout, posts, work, practical));
+  write("/index.html", home(layout, posts, work, practical, evidence));
   write("/posts/index.html", writing(layout, posts));
   write("/search/index.html", search(layout, page, editorial));
   const index = [];
