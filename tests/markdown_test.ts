@@ -1,5 +1,3 @@
-import edits from "../docs/migration-edits.json" with { type: "json" };
-import { loadCollection } from "../src/content/collection.ts";
 import { markdown } from "../src/render/markdown.ts";
 import { layout } from "../src/render/layout.ts";
 import { ensure } from "../src/content/validate.ts";
@@ -59,26 +57,6 @@ Deno.test("reject unsafe destinations including references", async () => {
     }
     ensure(rejected, body);
   }
-});
-
-Deno.test("TDD renders the approved Markdown image and rejects the old HTML", async () => {
-  const tdd = loadCollection().find((entry) => entry.id === "tdd");
-  ensure(tdd, "Missing TDD article");
-  const assets = ["/absolutes.jpg"];
-  const { html } = await markdown(tdd.id, tdd.body, assets);
-  ensure(
-    html.includes(
-      '<img src="/absolutes.jpg" alt="Only a Sith deals in absolutes."',
-    ),
-    "Missing TDD image or alternative text",
-  );
-  try {
-    await markdown(tdd.id, edits[0].before, assets);
-  } catch (error) {
-    if (String(error).includes("Raw markup")) return;
-    throw error;
-  }
-  throw Error("Accepted legacy TDD markup");
 });
 
 Deno.test("highlighting preserves multiline code and TOCs use unique plain labels", async () => {

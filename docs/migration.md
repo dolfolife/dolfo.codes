@@ -28,17 +28,27 @@ excluded. The header conversion preserved all twelve bodies, including
 Search's trailing newline. The [migration tests](../tests/migration_test.ts)
 also check the original dates, cover, attribution, routes, tags and ordering.
 
-## Reviewed TDD image edit
+## Reviewed article edits
 
-The owner approved reuse of `/absolutes.jpg` in the TDD article with the
-alternative text “Only a Sith deals in absolutes.” The [edit record](migration-edits.json)
-stores the exact HTML and Markdown and both body fingerprints. This approval
-does not authorize redistribution of the article as Markdown.
+Seven articles have small edits, approved in the redesign spec: fixed typos,
+the shared series opening cut from three articles, and the meme image removed
+from the TDD article. The other bodies match their originals exactly.
 
-Inventory tests allow only this edit and pin the resulting hash. Migration
-tests reverse exactly one Markdown image and compare the reconstructed body
-with the frozen hash. The other eleven bodies must match directly. Regenerating
-the current map changed only the TDD body fingerprint.
+The [edit record](migration-edits.json) lists each edit in order, with the
+text before, the text after and the reason. It also holds the fingerprint of
+each body before and after. The frozen baseline never changes. Migration
+tests undo the recorded edits, last first, and must arrive at the original
+fingerprint, so an edit that is not in the record fails the check.
+
+To edit one of these articles, get the owner's review, add the edit to the
+end of its list, update `afterSha256` and run `deno task inventory`. The text
+after each edit must appear only once in the article. For a cut, include some
+text beside it.
+
+`/absolutes.jpg` was deleted because nothing else used it. The
+[removal record](migration-removed.json) holds the reason, and the address
+returns 404. The edits do not authorize redistribution of any article as
+Markdown.
 
 ## Retired article
 
@@ -65,6 +75,7 @@ Paths are relative to the configured origin `https://dolfo.codes`. A saved index
 - **verify-taxonomy** projects six tag feeds from dated source tags. The tag pages are aliases. Verify spellings, case, pagination and additional terms externally.
 - **review** leaves the four fingerprinted theme bundles unresolved. Check inbound dependencies before retiring them.
 - **exclude-archived** withholds a private archived record that has no redirect.
+- **exclude-removed** withholds a deleted file listed in the removal record.
 - **exclude-draft** withholds private drafts and associated files. A null destination never authorizes deletion.
 
 ## Evidence required before sign-off
@@ -88,10 +99,11 @@ items with the public manifest. The historical decisions remain unchanged.
 
 | Current map outcome | Paths | Local expectation |
 | --- | ---: | --- |
-| Preserve | 33 | 200 except for the error document, which returns 404 |
+| Preserve | 32 | 200 except for the error document, which returns 404 |
 | Inferred taxonomy | 6 | Six tag RSS feeds return 200 |
 | Permanent alias | 20 | Page one, Hello World, Lab, the archive, categories, and the topic and tag pages return 308 directly to `/posts/` with the query intact |
 | Draft exclusions | 10 | 404 for both product drafts, the retrospective and its seven files |
+| Removed file | 1 | `/absolutes.jpg` returns 404 |
 | Theme review | 4 | 404 pending inbound-link evidence |
 | Pending crawler policy | 1 | `/robots.txt` stays absent |
 
@@ -158,7 +170,7 @@ this argument. The CLI has no policy configured and the release checks
 reject robots output until the owner approves actual directives and the
 checks are updated for that reviewed policy.
 
-Keep the nine published historical articles, the retired one, twelve assets and 82 saved heading IDs
+Keep the nine published historical articles, the retired one, eleven assets and 79 of the 82 saved heading IDs
 anchored to the migration evidence. Real project tests read each page’s
 editorial state and date independently. Product availability and waitlist
 access do not establish a page publication date.

@@ -34,7 +34,7 @@ We cannot deny that it's human nature to feel safer in spaces where there are pe
 
 The phrase "just hire the most qualified person" reveals to me a fundamental misunderstanding of the hiring process. Hiring is a very vague journey where the goal is to find a qualified person who can successfully do the job in a reasonable time, not magically identify the single "best" employee, particularly when the decision is filtered through a few hours of conversation with a handful of biased teammates.
 
-This vague hiring process is where DEI plays a crucial role to eliminate biases as much as we can so that any candidate with the right skills is not disadvantaged by characteristics that might make them less appealing to the hiring team's unconscious preferences. Since minorities are more likely to encounter this bias as problematic, DEI addresses this by reducing bias during the process.
+This vague hiring process is where DEI plays a crucial role in eliminating biases as much as we can so that any candidate with the right skills is not disadvantaged by characteristics that might make them less appealing to the hiring team's unconscious preferences. Since minorities are more likely to encounter this bias as problematic, DEI addresses this by reducing bias during the process.
 
 ## The Business of Hiring: Acknowledging the Grey
 
@@ -49,7 +49,7 @@ But let's be honest—a normal hiring process looks more like the [secretary pro
 
 Most people would agree that when we talk about fighting for more representation, we're not talking about entry-level jobs but those roles that can really steer the ship of an organization. For the past few decades in tech, we have seen many of these positions filled by a specific group of people, leaving us with the question: "Is there a more diverse way to lead?"
 
-To answer this, we need to dive deeper into the representation of individuals who studied tech 30 years ago, which was not very diverse. That distribution is compounded by the level of stress and endurance someone needs to have to rise to that level of leadership. These positions are not something I would be able to take on. In my opinion, these positions are too much for one person, but there are people willing to take them on and absorb the responsibilities that entail.
+To answer this, we need to dive deeper into the representation of individuals who studied tech 30 years ago, which was not very diverse. That distribution is compounded by the level of stress and endurance someone needs to have to rise to that level of leadership. These positions are not something I would be able to take on. In my opinion, these positions are too much for one person, but there are people willing to take them on and absorb the responsibilities that they entail.
 
 I am hopeful that more diverse groups are coming out of universities and entering the job market, and we will see in 30 years a more diverse group of C-level executives and directors than we see today, improving the representation people are hoping for.
 

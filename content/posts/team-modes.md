@@ -22,17 +22,17 @@
 
 As engineering leaders, we are constantly juggling competing priorities. We want to deliver value to our customers, but we also need to maintain the health of our systems and the wellbeing of our teams. It's a delicate balancing act, and it's easy to feel like we're always falling short in one area or another. I decided to break down patterns I've encountered over the years building teams, and I've realized that there are two distinct modes that teams operate in: Delivery Mode and Rescue Mode. 
 
-The idea of spliting the team modes into two came from reading the book *The Hard Thing About Hard Things* by Ben Horowitz. In the book, Horowitz talks about the difference between running a company during good times and running a company during bad times. He argues that management techniques must flip entirely depending on the context.
+The idea of splitting the team modes into two came from reading the book *The Hard Thing About Hard Things* by Ben Horowitz. In the book, Horowitz talks about the difference between running a company during good times and running a company during bad times. He argues that management techniques must flip entirely depending on the context.
 *   **Peacetime CEO:** Focuses on culture, fostering creativity, and minimizing conflict. They have the luxury of time to build consensus.
 *   **Wartime CEO:** Focuses on the prime directive (market survival). They care little about feelings or consensus; they care about the strict adherence to the path that leads to safety.
 
 An engineering manager must similarly toggle their style, being an empathetic coach in Peace (Delivery Mode) and a directive commander in War (Rescue Mode).
 
-Trying to apply the same tools, processes, and leadership style to every situation leads to frustration: sprint planning feels bureaucratic during a production outage, and incident style urgency burns people out when applied to routine feature work. The reality is that each mode demands a different point of view and a different set of levers.
+Trying to apply the same tools, processes, and leadership style to every situation leads to frustration: sprint planning feels bureaucratic during a production outage, and incident-style urgency burns people out when applied to routine feature work. The reality is that each mode demands a different point of view and a different set of levers.
 
 By explicitly naming **Delivery Mode** and **Rescue Mode**, you gain clarity:
 
-- **Right tool for the job:** Instead of forcing one process to cover all scenarios, you can adopt tools and rituals purpose built for each context. OKRs and sprint planning for Delivery, incident command and war rooms for Rescue.
+- **Right tool for the job:** Instead of forcing one process to cover all scenarios, you can adopt tools and rituals purpose-built for each context. OKRs and sprint planning for Delivery, incident command and war rooms for Rescue.
 - **Faster mode recognition:** Once you learn to identify which mode you're in, you stop wasting time applying the wrong playbook. The question shifts from "why isn't this working?" to "which mode are we in, and what does that mode require?"
 - **Reduced cognitive load:** Your team can relax into the current mode's expectations instead of constantly renegotiating how to work.
 
@@ -68,7 +68,7 @@ In Delivery Mode, the backlog is clear, and the environment is predictable. Lead
 
 *The exception state. High operational intensity, unknown territories, and immediate survival.*
 
-In Rescue Mode, the team faces perceived chaos due toincidents, security threats, or existential business deadlines. The path is unclear or obstructed, and the standard process is often too slow.
+In Rescue Mode, the team faces perceived chaos due to incidents, security threats, or existential business deadlines. The path is unclear or obstructed, and the standard process is often too slow.
 
 | Aspect | Description |
 |--------|-------------|
@@ -333,7 +333,7 @@ A mature team in Delivery Mode operates predictably and sustainably. They're not
 
 ## Common Pitfalls and Anti-Patterns
 
-####  Attempting to Budget Rescue Mode Work
+###  Attempting to Budget Rescue Mode Work
 - "Ops days" or "on-call effort" percentages are estimates at best
 - Rescue Mode work cannot be cut due to time constraints
 - Attempting to time-box critical incidents leads to poor outcomes

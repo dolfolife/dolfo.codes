@@ -11,7 +11,9 @@ type Source = Pick<
 >;
 // Probe the same withheld inventory on the host as in local reconciliation.
 export const withheldPaths = current.routes.filter(({ decision }) =>
-  ["exclude-draft", "exclude-archived", "review"].includes(decision)
+  ["exclude-draft", "exclude-archived", "exclude-removed", "review"].includes(
+    decision,
+  )
 ).map(({ from }) => from);
 
 export function reconcile(
@@ -87,6 +89,7 @@ export function reconcile(
         break;
       case "exclude-draft":
       case "exclude-archived":
+      case "exclude-removed":
         ensure(
           to === null && response.status === 404,
           "Excluded route " + from,

@@ -12,8 +12,8 @@ Keep these questions outside public output. The [frozen inventory](migration-bas
 - [ ] Confirm the Monara page go-live date before publication on dolfo.codes.
 - [ ] Confirm the AI Hub House page go-live date independently. Keep only the approved website link.
 - [ ] Review the nine new summaries, including Search. Confirm substantive update dates, translation links and redistribution rights individually.
-- [x] Converted the TDD image to Markdown with owner-approved reuse and alternative text. The [edit record](migration-edits.json) and migration tests preserve both fingerprints.
+- [x] Fixed typos in seven articles, cut the shared series opening from three, and removed the TDD meme image. The [edit record](migration-edits.json) lists every change with its reason.
 - [ ] Review asset licenses and SVG safety across the collection. Automated SVG inspection alone cannot establish usage rights.
-- [ ] Review the Teamwork series links among cohesion, mentoring and delegation. Each article names the other two. WorkChoir links back to the Docker Sandboxes handoff, so the pair now carries reciprocal links and shares the orchestration topic. Lab links directly to the Docker article under From Writing.
+- [ ] Review the links among cohesion, mentoring and delegation. Each article lists the other two under Keep reading. WorkChoir links back to the Docker Sandboxes handoff, so the pair now carries reciprocal links and shares the orchestration topic.
 - [ ] Obtain the dated crawl, mobile and desktop baselines, comparison research and current official references listed in the [external audit checklist](migration.md). The saved localhost pages cannot establish live parity.
 - [ ] Confirm public crawler policy and reconcile missing routes and fragments using the [migration checklist](migration.md).

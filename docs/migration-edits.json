@@ -1,10 +1,286 @@
 [
   {
+    "id": "hiring",
+    "beforeSha256": "c0ca61715cd1ccf3ab89bbc07cbaf966e726e4439ba742996a8dfcdd76ec0d33",
+    "afterSha256": "f4d73d2c6c572419980349dc4c6e7ccca0c575b24ea567b067ac1131f5742bb3",
+    "edits": [
+      {
+        "before": "plays a crucial role to eliminate biases",
+        "after": "plays a crucial role in eliminating biases",
+        "reason": "Fix the grammar."
+      },
+      {
+        "before": "the responsibilities that entail",
+        "after": "the responsibilities that they entail",
+        "reason": "Add a missing word."
+      }
+    ]
+  },
+  {
+    "id": "delegation",
+    "beforeSha256": "08f8f7a9b888e379ef21897aa83a1563b949bc06d88a178d0e2766153cee7e38",
+    "afterSha256": "796e020ac0ccbadab6e26079b252d5da4b166147b9fde5e0bb5e6345ec24ed1d",
+    "edits": [
+      {
+        "before": "Many times as a Software Engineer you might have realized you grown your toolset of skills and feel you deserve a promotion. However, during the promotion cycle, your manager gave you feedback that for you to get promoted you need to grow others around you. This statement might have puzzled you, since when has your performance as an individual contributor had anything to do with other people? It is called the Individual Contributor path for a reason, no?\n\nWhile you may excel in your technical skills and abilities, it's important to remember that most software engineering positions involve working with a team. Collaboration between developers, product managers, and designers can lead to better products and make you a valuable member of the team.\n\n## Teamwork Series\n\nWe can define Software Engineering as the union of people, processes, and products to enable the continuous delivery of value to our end users. There can be no promotion if the team does not grow with it.\n\n\"Teamwork\" is a series of posts where I will be sharing my learnings from topics surrounding working with teams like [Team Cohesion](/posts/teamwork-collaboration), [Coaching and Mentoring](/posts/mentoring-coaching-sponsorship), [Delegating and Sponsoring](/posts/delegating-sponsoring), and others from the perspective of an Engineering Manager. These tools will allow you to support and lead your tech team grow with you.\n\n## Delegating and Sponsoring\n",
+        "after": "## Delegating and Sponsoring\n",
+        "reason": "Cut the opening and “Teamwork Series” section that three articles shared. The owner approved this in the redesign spec."
+      },
+      {
+        "before": "leadership transcends beyond just managing",
+        "after": "leadership goes beyond just managing",
+        "reason": "Remove a repeated idea: “transcends” already means “goes beyond”."
+      },
+      {
+        "before": "sponsorship -- two pivotal",
+        "after": "sponsorship—two pivotal",
+        "reason": "Use a dash instead of two hyphens."
+      },
+      {
+        "before": "\nMonitor Progress and Provide Feedback: Check in",
+        "after": "\n- **Monitor Progress and Provide Feedback:** Check in",
+        "reason": "Restore the missing bullet, so this point is not joined to the one above."
+      },
+      {
+        "before": "and often involves a personal commitment to their success",
+        "after": "and often involving a personal commitment to their success",
+        "reason": "Fix the grammar."
+      }
+    ]
+  },
+  {
+    "id": "mentoring",
+    "beforeSha256": "22c20a555da2855847c9d31fa2a464d4ec2ecbc308fe208d01da47c411a2085f",
+    "afterSha256": "3e4feaec5e3eb863318aeafff5909337184b78487ac3ac8b7e420110b4f56f2d",
+    "edits": [
+      {
+        "before": "Many times as a Software Engineer you might have realized you grown your toolset of skills and feel you deserve a promotion. However, during the promotion cycle, your manager gave you feedback that for you to get promoted you need to grow others around you. This statement might have puzzled you, since when has your performance as an individual contributor had anything to do with other people? It is called the Individual Contributor path for a reason, no?\n\nWhile you may excel in your technical skills and abilities, it's important to remember that most software engineering positions involve working with a team. Collaboration between developers, product managers, and designers can lead to better products and make you a valuable member of the team.\n\n## Teamwork Series\n\nWe can define Software Engineering as the union of people, processes, and products to enable the continuous delivery of value to our end users. There can be no promotion if the team does not grow with it.\n\n\"Teamwork\" is a series of posts where I will be sharing my learnings from topics surrounding working with teams like [Team Cohesion](/posts/teamwork-collaboration), [Coaching and Mentoring](/posts/mentoring-coaching-sponsorship), [Delegating and Sponsoring](/posts/delegating-sponsoring), and others from the perspective of an Engineering Manager. These tools will allow you to support and lead your tech team grow with you.\n\n## Mentoring and Coaching\n",
+        "after": "## Mentoring and Coaching\n",
+        "reason": "Cut the opening and “Teamwork Series” section that three articles shared. The owner approved this in the redesign spec."
+      },
+      {
+        "before": "the differences and practical approach to mentor and coach.",
+        "after": "the differences and practical approaches to mentoring and coaching.",
+        "reason": "Fix the grammar."
+      },
+      {
+        "before": "but your own experience and needs of the individual",
+        "after": "but also on your own experience and the needs of the individual",
+        "reason": "Fix the grammar."
+      },
+      {
+        "before": "guiding someone  with open question to find",
+        "after": "guiding someone with open questions to find",
+        "reason": "Fix a typo."
+      },
+      {
+        "before": "During early times as an engineering manager",
+        "after": "During my early times as an engineering manager",
+        "reason": "Add a missing word."
+      },
+      {
+        "before": "what was the tradeoff you observed",
+        "after": "what tradeoff you observed",
+        "reason": "Fix the grammar."
+      },
+      {
+        "before": "This is why if you are an expert of the domain you might lean the questions to your past experiences and deviate from the individual experience and thoughts.",
+        "after": "This is why, if you are an expert in the domain, you might lean the questions toward your past experiences and deviate from the individual's experience and thoughts.",
+        "reason": "Fix the grammar."
+      },
+      {
+        "before": "key points to pay attention to ensure the process is",
+        "after": "key points to pay attention to in order to ensure the process is",
+        "reason": "Add missing words."
+      },
+      {
+        "before": "This might the best situation",
+        "after": "This might be the best situation",
+        "reason": "Add a missing word."
+      },
+      {
+        "before": "offer advice based on their expertise",
+        "after": "offer advice based on your expertise",
+        "reason": "Correct the pronoun. In this case the reader is the expert."
+      },
+      {
+        "before": "you are advice to utilize",
+        "after": "you are advised to utilize",
+        "reason": "Fix a typo."
+      },
+      {
+        "before": "the importance of Delegating and Sponsoring in",
+        "after": "the importance of [Delegating and Sponsoring](/posts/delegating-sponsoring/) in",
+        "reason": "Keep a link between the three articles after the cut."
+      }
+    ]
+  },
+  {
+    "id": "delivery-modes",
+    "beforeSha256": "89847942b2bba2bb84f0636fa732f2c329e3333e5886218ab3e88f467826235a",
+    "afterSha256": "8626b6cbc3bfc97c60efc60c3a96bad6a2804c4138a6e2c81d5005d81e418ba2",
+    "edits": [
+      {
+        "before": "The idea of spliting the",
+        "after": "The idea of splitting the",
+        "reason": "Fix a typo."
+      },
+      {
+        "before": "incident style urgency",
+        "after": "incident-style urgency",
+        "reason": "Add a missing hyphen."
+      },
+      {
+        "before": "rituals purpose built for",
+        "after": "rituals purpose-built for",
+        "reason": "Add a missing hyphen."
+      },
+      {
+        "before": "chaos due toincidents",
+        "after": "chaos due to incidents",
+        "reason": "Fix a typo."
+      },
+      {
+        "before": "####  Attempting to Budget Rescue Mode Work",
+        "after": "###  Attempting to Budget Rescue Mode Work",
+        "reason": "Give this heading the same level as the three beside it. Its link does not change."
+      }
+    ]
+  },
+  {
+    "id": "cohesion",
+    "beforeSha256": "60964c8986a41f9c9590bd9b18435ef3705df918d4310a97645bb4c24564c7ca",
+    "afterSha256": "2bb005546ea9a0bccb92d75855a2739d53637b17c0f3e70031064da9c268c6ca",
+    "edits": [
+      {
+        "before": "Many times as a Software Engineer you might have realized you grown your toolset of skills and feel you deserve a promotion. However, during the promotion cycle, your manager gave you feedback that for you to get promoted you need to grow others around you. This statement might have puzzled you, since when has your performance as an individual contributor had anything to do with other people? It is called the Individual Contributor path for a reason, no?\n\nWhile you may excel in your technical skills and abilities, it's important to remember that most software engineering positions involve working with a team. Collaboration between developers, product managers, and designers can lead to better products and make you a valuable member of the team.\n\n## Teamwork Series\n\nWe can define Software Engineering as the union of people, processes, and products to enable the continuous delivery of value to our end users. There can be no promotion if the team does not grow with it.\n\n\"Teamwork\" is a series of posts where I will be sharing my learnings from topics surrounding working with teams like [Team Cohesion](/posts/teamwork-collaboration), [Coaching and Mentoring](/posts/mentoring-coaching-sponsorship), [Delegating and Sponsoring](/posts/delegating-sponsoring), and others from the perspective of an Engineering Manager. These tools will allow you to support and lead your tech team grow with you.\n\n## Team Cohesion\n",
+        "after": "## Team Cohesion\n",
+        "reason": "Cut the opening and “Teamwork Series” section that three articles shared. The owner approved this in the redesign spec."
+      },
+      {
+        "before": "In my first post, I will be talking about Team Cohesion especially working on agile development.",
+        "after": "In this post, I will be talking about Team Cohesion, especially when working on agile development.",
+        "reason": "Fix the grammar, and drop “my first post” because the series introduction is gone."
+      },
+      {
+        "before": "teamwork and collaboration are one of the top skills",
+        "after": "teamwork and collaboration are among the top skills",
+        "reason": "Fix the grammar."
+      },
+      {
+        "before": "But, we need to find a way",
+        "after": "But we need to find a way",
+        "reason": "Remove an extra comma."
+      },
+      {
+        "before": "strengths and weaknesses including unique ways",
+        "after": "strengths and weaknesses, including unique ways",
+        "reason": "Add a missing comma."
+      },
+      {
+        "before": "improved, and It is shared with all team members and stakeholders. It is a document",
+        "after": "improved, and it is shared with all team members and stakeholders. It is a document",
+        "reason": "Fix a capital letter."
+      },
+      {
+        "before": "improved, and It is shared with all team members and stakeholders. The team charter",
+        "after": "improved, and it is shared with all team members and stakeholders. The team charter",
+        "reason": "Fix a capital letter."
+      },
+      {
+        "before": "It should describe who are the customers and",
+        "after": "It should describe who the customers are and",
+        "reason": "Fix the grammar."
+      },
+      {
+        "before": "[Object Key Results methodology]",
+        "after": "[Objectives and Key Results methodology]",
+        "reason": "Correct the name of the method."
+      },
+      {
+        "before": "Something worst than not collaborating",
+        "after": "Something worse than not collaborating",
+        "reason": "Fix a typo."
+      },
+      {
+        "before": "what are the most valuable objectives to work on, and how are we going to communicate",
+        "after": "what the most valuable objectives to work on are, and how we are going to communicate",
+        "reason": "Fix the grammar."
+      },
+      {
+        "before": "I will be talking about Coaching and Mentoring and how",
+        "after": "I will be talking about [Coaching and Mentoring](/posts/mentoring-coaching-sponsorship/) and how",
+        "reason": "Keep a link between the three articles after the cut."
+      }
+    ]
+  },
+  {
     "id": "tdd",
     "beforeSha256": "e47d846b9685b3b060a5223409e81f463b74d882b277a0832412eadc42e19964",
-    "afterSha256": "47cfc5c5593cc13d2718ed5e6203d4424f30b24a7c93eb10464f09579ae4f2e4",
-    "before": "<div align=\"center\">\n    <img src=\"/absolutes.jpg\">\n</div>",
-    "after": "![Only a Sith deals in absolutes.](/absolutes.jpg)",
-    "reason": "Replace the HTML image with portable Markdown. The owner approved reuse of /absolutes.jpg and the alternative text for this article."
+    "afterSha256": "d32c6a5b84a20a984cfcdad64b0e9c6b4bd390850f1af5dad5ab42e8832ea5ca",
+    "edits": [
+      {
+        "before": "<div align=\"center\">\n    <img src=\"/absolutes.jpg\">\n</div>",
+        "after": "![Only a Sith deals in absolutes.](/absolutes.jpg)",
+        "reason": "Replace the HTML image with portable Markdown. The owner approved reuse of /absolutes.jpg and the alternative text for this article."
+      },
+      {
+        "before": "we are not Sith.\n\n![Only a Sith deals in absolutes.](/absolutes.jpg)\n\nMy journey",
+        "after": "we are not Sith.\n\nMy journey",
+        "reason": "Remove the meme image. The owner approved this in the redesign spec."
+      },
+      {
+        "before": "to think in absolutes, we are",
+        "after": "to think in absolutes; we are",
+        "reason": "Fix the punctuation between two sentences."
+      },
+      {
+        "before": "what users care about not how",
+        "after": "what users care about, not how",
+        "reason": "Add a missing comma."
+      },
+      {
+        "before": "Testing a tool that helps you",
+        "after": "Testing is a tool that helps you",
+        "reason": "Add a missing word."
+      },
+      {
+        "before": "Effective Refactoring should",
+        "after": "Effective refactoring should",
+        "reason": "Fix a capital letter."
+      },
+      {
+        "before": "effective TDD focus on",
+        "after": "effective TDD focuses on",
+        "reason": "Fix the grammar."
+      },
+      {
+        "before": "TDD is closely linked with system design more than the implmentation details",
+        "after": "TDD is linked more closely with system design than with the implementation details",
+        "reason": "Fix a typo and the grammar."
+      },
+      {
+        "before": "Artificial Inteligence",
+        "after": "Artificial Intelligence",
+        "reason": "Fix a typo."
+      },
+      {
+        "before": "Test Driven Development is not",
+        "after": "Test-Driven Development is not",
+        "reason": "Add a missing hyphen."
+      }
+    ]
+  },
+  {
+    "id": "weakness",
+    "beforeSha256": "ae191486735bbcd4eb194575cb8a9afadc5f518a8fe226c9061db25b2e473e7a",
+    "afterSha256": "118161b4ec888523f4ef3b9551e1952c14744fbf4145ca96033b05f345292e86",
+    "edits": [
+      {
+        "before": "this question during interview to",
+        "after": "this question during interviews to",
+        "reason": "Fix a typo."
+      }
+    ]
   }
 ]
