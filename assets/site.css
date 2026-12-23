@@ -133,6 +133,7 @@ button:hover{border-color:var(--accent);text-decoration:underline}
 button:active{color:var(--canvas);background:var(--accent)}
 .code button{position:absolute;top:.35rem;right:.35rem;padding:0 .8rem;border:0;font-size:1rem}
 .code button:not(:active){background:var(--surface)}
+.code:has(button) pre{padding-top:3.25rem}
 form[role=search]:not([hidden]){display:flex;flex-wrap:wrap;align-items:end;gap:var(--md)}
 form[role=search] label{flex:1 1 100%;min-width:0}
 
@@ -148,7 +149,8 @@ main:has(.intro)>:not(.intro,.contact){max-width:42rem}
 .contact h2{font-size:var(--name);line-height:1;letter-spacing:-.045em;margin:0}
 .contact p{margin:1.25rem 0 0;font-size:1.25rem}
 
-@media (min-width:48rem){.entries li:not([hidden]){grid-template-columns:8rem minmax(0,1fr);column-gap:var(--lg)}
+@media (min-width:48rem){.code:has(button) pre{padding:1.1rem 6rem 1.1rem 1.25rem}
+.entries li:not([hidden]){grid-template-columns:8rem minmax(0,1fr);column-gap:var(--lg)}
 form[role=search] label:not(:first-child){flex-basis:auto}
 }
 @media (min-width:62rem){.groups{grid-template-columns:1fr 1fr}
