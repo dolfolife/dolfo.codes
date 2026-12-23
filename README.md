@@ -45,9 +45,7 @@ The check runs strict type checking, lint and read-only tests including map fres
 
 ## Deployment
 
-See [Vercel project settings](docs/vercel.md#vercel-project-settings) for the dashboard settings and how to view a release.
-
-A [protected Vercel preview](docs/vercel.md#approve-a-preview) requires a manual dispatch with a reviewed candidate ID and archive digest, then separate environment approval. The [manual production workflow](docs/vercel.md#promote-or-restore) requires fresh owner approval, an explicit crawler decision and a verified recovery deployment. Host-side automation remains unverified. Each release needs separate owner approval. See [release and recovery](docs/migration.md#release-and-recovery).
+Merging a pull request into `main` publishes the site after every check passes. If the live site fails its checks, the previous version comes back. See [publishing to dolfo.codes](docs/vercel.md).
 
 ## License
 

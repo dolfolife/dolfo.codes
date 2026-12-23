@@ -28,7 +28,7 @@ Never commit secrets or confidential drafts to a shared repository.
    before adding paths. Symlinks and missing selected files fail. Keep the
    retrospective directory quarantined. No directory copy is authorized.
 5. Run the offline checks below from the repository root. Review the diff and
-   selection before any release decision.
+   selection before merging, because merging [publishes the site](vercel.md).
 
 ## Consumer contract
 

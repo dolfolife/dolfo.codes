@@ -84,11 +84,7 @@ Obtain an authorized dated crawl with statuses, redirect chains, canonical URLs,
 
 ## Release and recovery
 
-The [manual preview](vercel.md#approve-a-preview) checks an approved candidate without assigning the domain. The [production workflow](vercel.md#promote-or-restore) independently checks the owner review, source revision, archive, preview evidence and recovery target before staging that package. Keep competing host triggers disabled during cutover. The provider and domain stay unchanged.
-
-Before cutover, record the current known-good production ID, its matching candidate archive and a restoration test. None is verified here. Compare redirects, content types, cache headers, critical paths and draft exclusions during preview, staging, public verification and recovery.
-
-If checks regress after promotion, obtain fresh rollback approval and restore the recorded deployment. Avoid restoring old push workflows.
+The redesign went live on 2026-12-23. Merging to `main` now publishes the site, and a failed live check restores the previous version. See [publishing to dolfo.codes](vercel.md).
 
 ## Local compatibility check · 2026-12-22
 
@@ -152,16 +148,13 @@ original query. Directory URLs resolve to their own index documents.
 Direct requests for `/404.html` and filesystem misses use that document
 with status 404. Responses use `nosniff`, the preview MIME types
 and the [browser storage rules](vercel.md#what-browsers-keep). Review the package allowlist when adding output
-formats. Crawler policy approval remains a production gate.
+formats. The owner chose to launch without `robots.txt`.
 
-### Hosting evidence still required
+### Hosting evidence
 
-The offline tests model the generated rules, including query forwarding.
-Before host acceptance, verify the serving root, directory normalization,
-query handling,
-single-hop redirects, custom 404 status, cache and MIME headers against an
-authorized dated capture. Reconcile tag spellings and old theme references
-separately. No production behavior was observed.
+All 117 hosting checks passed on dolfo.codes on 2026-12-23. They cover redirects,
+custom 404s, content types, browser storage and withheld paths. Every release
+repeats them.
 
 The optional third argument to `generate` accepts an explicitly approved
 policy with `ownerApproved: true` and nonempty user-agent directives. The

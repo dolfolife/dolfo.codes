@@ -189,64 +189,15 @@ export async function verifyDeployment(
   return checks;
 }
 
-export async function verifyProtectedPreview(
-  url: string,
-  revision: string,
-  files: ReadonlyMap<string, Uint8Array>,
-  secret: string | undefined,
-  request: (url: string, init: RequestInit) => Promise<Response> = fetch,
-  allowPublic = false,
-) {
-  ensure(
-    secret && /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(url),
-    "Expected protected preview and automation secret",
-  );
-  const challenge = await request(url + "/revision.json", {
-    redirect: "manual",
-    credentials: "omit",
-    signal: AbortSignal.timeout(15000),
-  });
-  await challenge.body?.cancel();
-  if (allowPublic && challenge.status === 200) {
-    return verifyDeployment(url, revision, files, request);
-  }
-  ensure(
-    [401, 403].includes(challenge.status),
-    "Preview protection not confirmed",
-  );
-  return verifyDeployment(
-    url,
-    revision,
-    files,
-    (address, init) =>
-      request(address, {
-        ...init,
-        headers: { "x-vercel-protection-bypass": secret },
-      }),
-  );
-}
-
 if (import.meta.main) {
-  const [url, revision, mode, root = ".build/candidate"] = Deno.args;
+  const [url, revision] = Deno.args;
   try {
     ensure(
-      Deno.args.length === 2 ||
-        (Deno.args.length === 3 && mode === "--protected-preview") ||
-        (Deno.args.length === 4 && ["--staged", "--public"].includes(mode) &&
-          [".build/candidate", ".build/rollback"].includes(root)),
+      Deno.args.length === 2,
       "Usage: deno task deployment:verify <origin> <full-sha>",
     );
-    const files = await candidateFiles(root, revision);
-    const count = mode === "--protected-preview" || mode === "--staged"
-      ? await verifyProtectedPreview(
-        url,
-        revision,
-        files,
-        Deno.env.get("VERCEL_AUTOMATION_BYPASS_SECRET"),
-        fetch,
-        mode === "--staged",
-      )
-      : await verifyDeployment(url, revision, files);
+    const files = await candidateFiles(".build/candidate", revision);
+    const count = await verifyDeployment(url, revision, files);
     console.log(
       new Date().toISOString(),
       url,
