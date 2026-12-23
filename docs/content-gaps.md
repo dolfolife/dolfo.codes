@@ -5,7 +5,7 @@ Keep these questions outside public output. The [frozen inventory](migration-bas
 - [ ] Obtain live URLs, dates and heading fragments for the WorkChoir and Docker Sandboxes articles. Both sources exist locally and both are absent from the saved pages and sitemap.
 
 - [ ] Reconcile the retrospective with live evidence and obtain owner confirmation of publication intent, date and media rights. Withhold the draft and its seven associated files.
-- [x] The owner approved the About name, role, profiles and email. Omit employer details and retain the Dolfo byline.
+- [x] The owner approved the About copy in the redesign spec. Never name the current employer, and retain the Dolfo byline.
 - [x] Added the approved WorkChoir project dated 2026-12-19. Only its origin article has Markdown approval. The project has no update date or tagged release.
 - [x] Staged both approved product descriptions as undated private drafts for [individual preview](publishing.md#product-review).
 - [x] The owner confirmed Monara is in private beta and approved [Join the waitlist](https://dev.monara.live/) as its only external project link.

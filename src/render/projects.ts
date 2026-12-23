@@ -2,7 +2,7 @@ import { type Entry, lifecycleLabel, projectOrder } from "../content/types.ts";
 import type { Layout } from "./layout.ts";
 import { escape } from "./html.ts";
 import type { markdown } from "./markdown.ts";
-import { connections, cover, references } from "./reading.ts";
+import { connections, cover, references, rows } from "./reading.ts";
 import { articles } from "./topics.ts";
 
 type Project = Extract<Entry, { type: "project" }>;
@@ -63,16 +63,6 @@ export function projects(layout: Layout, entries: Project[]) {
     undefined,
     codesDescription(entries),
   );
-}
-
-// Puts each main heading beside its own text on wide screens.
-function rows(html: string) {
-  return html.split(/(?=<h2[ >])/).filter((part) => part.trim()).map((part) => {
-    const end = part.startsWith("<h2") ? part.indexOf("</h2>") + 5 : 0;
-    return `<section class="row">${part.slice(0, end)}<div class="prose">${
-      part.slice(end)
-    }</div></section>`;
-  }).join("");
 }
 
 export function project(

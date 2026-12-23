@@ -289,7 +289,7 @@ Deno.test("summary-only projects have one visible description and searchable tex
   );
 });
 
-Deno.test("Home selects three projects and About lists every eligible project alongside writing", async () => {
+Deno.test("Home selects three projects and About lists no projects or articles", async () => {
   const mentoring = example("article", "mentoring");
   const pages = [
     example("page", "about", { topics: [] }),
@@ -323,9 +323,8 @@ Deno.test("Home selects three projects and About lists every eligible project al
     ensure(
       home.includes("<h2>Building in public</h2>") === !count &&
         home.includes("<h2>Selected projects</h2>") === (count > 0) &&
-        about.includes("<h2>Projects</h2>") === (count > 0) &&
-        about.includes("<h2>Selected writing</h2>") &&
-        about.includes(mentoring.route),
+        !about.includes(mentoring.route) &&
+        about.includes(">Explore Dolfo Codes</a>") === (count > 0),
       "Portfolio sections",
     );
     for (
@@ -340,9 +339,10 @@ Deno.test("Home selects three projects and About lists every eligible project al
         path,
       );
       projects.forEach((project, index) => {
-        const occurrences = index < count && (path !== "/" || index < 3)
-          ? 1
-          : 0;
+        const occurrences =
+          index < count && path !== "/about/" && (path !== "/" || index < 3)
+            ? 1
+            : 0;
         ensure(
           page.split(project.summary!).length - 1 === occurrences &&
             page.split('href="' + project.route + '"').length - 1 ===

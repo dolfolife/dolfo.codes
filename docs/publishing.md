@@ -78,8 +78,8 @@ The approved copy comes from the
 [redesign spec](https://github.com/dolfolife/dolfo.codes/issues/66). Omit
 update dates and Markdown mirrors. If the AI Hub House website does not work on
 launch day, remove its `website` field and the page shows no link. Both public paths must return 404 while
-the records remain private drafts. Review each separately on Home, About,
-Projects, Search and in the local catalogs.
+the records remain private drafts. Review each separately on Home,
+Dolfo Codes, Search and in the local catalogs.
 
 For each activation, obtain that page’s confirmed go-live date from the owner.
 Set only that record to published and public with the confirmed calendar date

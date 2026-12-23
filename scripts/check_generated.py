@@ -597,8 +597,8 @@ def check_site(root, manifest):
         if route in routes:
             targets = ["#" + (h or "") for tag, h in page.headings if tag == "h2"]
             # Articles carry the list twice: beside the text and folded above it.
-            # A project page is short and has none.
-            copies = 2 if route in articles else 0 if route in projects else 1
+            # Project pages and Dolfo About are short and have none.
+            copies = 2 if route in articles else 0 if route in projects or route == "/about/" else 1
             if not all(h for _, h in page.headings) or page.toc != (targets * copies if len(targets) >= 3 else []):
                 yield f"{route}: invalid table of contents"
         if route in listings:
@@ -638,10 +638,11 @@ def check_site(root, manifest):
             yield f"{route}: expected resource title and body"
             continue
         project = entry["type"] == "project"
+        about = route == "/about/"
         if (page.metadata != [structured(entry)] or page.languages != [entry["language"]]
-                or not project and not any(re.split(" · | on ", t)[0] == "By " + AUTHORS[entry["author"]]["name"] for t in page.text)
+                or not (project or about) and not any(re.split(" · | on ", t)[0] == "By " + AUTHORS[entry["author"]]["name"] for t in page.text)
                 or page.topic_links
-                or (entry.get("summary") and entry["summary"] not in page.text)):
+                or (entry.get("summary") and not about and entry["summary"] not in page.text)):
             yield f"{route}: inconsistent JSON-LD or visible metadata"
         # Project dates stay in the page's structured data.
         if page.dates != ([] if project else [entry[key] for key in ("publishedAt", "updatedAt") if entry.get(key)]):
@@ -655,7 +656,7 @@ def check_site(root, manifest):
             if (not original or original["route"] not in page.main_links or original["type"] != entry["type"]
                     or original["language"] == entry["language"] or "translationOf" in original):
                 yield f"{route}: invalid translation"
-        if (project or entry["type"] == "article") and page.descriptions != (
+        if (project or about or entry["type"] == "article") and page.descriptions != (
                 [entry["summary"]] if entry.get("summary") else []):
             yield f"{route}: description differs from summary"
         if entry["type"] == "article":
@@ -668,6 +669,10 @@ def check_site(root, manifest):
                     or (entry["type"] != "article" and dest not in page.main_links)
                     or (by_id[target]["type"] != "article" and route not in pages[dest].main_links)):
                 yield f"{route}: invalid relationship"
+
+    named = {route for route, page in pages.items() if "Rodolfo" in " ".join(page.text)}
+    if named - {"/about/"}:
+        yield "full name outside Dolfo About"
 
     if "/index.json" in files:
         index = json.loads((root / "index.json").read_text(encoding="utf-8"))
