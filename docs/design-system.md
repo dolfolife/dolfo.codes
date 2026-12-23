@@ -1,5 +1,36 @@
 # Writing and reading on dolfo.codes
 
+## Approach and example on Home (AC1–AC3)
+
+`src/build.ts` passes the resolved public registry to Home, including
+during draft preview. In `src/render/approach.ts`, ApproachIntro reserves
+`#approach` for the single H1. Approved claims get `#claim-<id>` targets
+to avoid collisions with page headings. Each names its attribution and
+links to the supporting heading or shows the supporting excerpt.
+
+Registry order selects the first article for EvidenceCard. The example
+action targets the focusable H2 at `#example`. The H3 carries the full
+title. SourceNote follows it and the summary in reading order. Its
+observation date describes the source check, separate from publication
+and update dates. An index entry links only to the index. An unavailable
+original retains its title and offers Writing. Neither state links to an
+unchecked original. Related writing uses only the selected article’s
+verified references. ProfileSummary omits absent optional fields.
+The lower lists exclude featured and related IDs and retain the Lab link
+even when all its entries already appear above.
+
+The initial `data/evidence.json` has no approval reference. The public
+page therefore leads with a topic heading and Writing. The example,
+diagram, approach claims and profile require approved data. The local
+article `content/posts/building-my-personal-agentic-platform-with-docker-sandboxes.md`
+describes research, proposals and social drafts in “Three attempts for
+one editorial decision”. The owner assignment gap appears in its summary.
+The proposed handoff is a separate section. Neither this source nor
+`content/posts/introducing-workchoir.md` establishes a measured improvement.
+Confirm profile wording, claims, illustration labels, reuse and exact
+live originals before populating the registry. Decision details and
+assistance remain outside this homepage change.
+
 ## Finding a piece
 
 Home shows up to three recent public projects. Until one qualifies, the
@@ -83,15 +114,15 @@ colors must reach 4.5:1, including on large text. Borders require 3:1.
   alerts use the error role and a thicker border. Keep errors in words.
   Existing search and copy status messages retain normal text.
 - Code uses surface with link for keywords, focus for strings and muted for
-  comments. For future illustrations use surface, border and link strokes,
-  canvas labels on solid link fills and text labels on surface. Check
-  adjacent colors again when the illustration exists.
+  comments. The handoff uses a surface background and link strokes,
+  canvas labels on solid link fills and link lettering on surface.
 
 ### Layout and interaction (AC5, AC9)
 
 Use system UI with a sans-serif fallback, 1rem body text, 1.6 line height
 and 1.2 for headings. The content frame caps at 72rem with 1rem gutters,
-increasing to 2.5rem at 48rem. Current pages center a 65ch reading column.
+increasing to 2.5rem at 48rem. Reading pages center a 65ch column. Home uses the frame for the hero and
+example with 65ch prose.
 Entry metadata stacks above titles and search fields stack below 48rem.
 The spacing scale runs from xs through xl at 0.25, 0.5, 1, 1.5 and 2.5rem.
 Long words wrap. Wide tables and preformatted code scroll locally.
@@ -197,24 +228,55 @@ This checks frame state and sampled geometry. Actual screen-reader speech,
 native text and 400% browser zoom, cold-load paint timing, layout shift
 metrics and other browsers remain unverified.
 
+### Homepage review on 2026-12-23 (AC2, AC3, AC5, AC6)
+
+Offline Chromium 160 rendered the verified **test fixture** from
+`tests/approach_test.ts` with the local stylesheet and page scripts omitted.
+The selected desktop and mobile views guided the hierarchy. The fixture
+uses test copy, visible attribution and a direct article link. Study notes
+and the private retrospective are excluded.
+
+| Width in CSS px | Title lines at default size | Diagram | Source note | Actions |
+| ---: | ---: | --- | --- | --- |
+| 320 | 4 | Hidden | Below | Stacked |
+| 390 | 3 | Hidden | Below | Together |
+| 1280 | 2 | Visible | Beside | Together |
+
+At all three widths in both system palettes and at 100% and 200% root
+font size, document width matched the viewport. Journey links had no
+horizontal overflow and measured at least 44 × 44 CSS px. Enter on the
+example link focused the example heading. The primary fill matched the
+link, focus and text tokens at rest, on hover and on press in both
+palettes. The keyboard outline and offset each measured 3px. The shared contrast tests cover its inverse
+canvas lettering and the illustration’s link on surface. Native zoom,
+screen-reader announcements, browser Back, all interaction states and
+the complete decision journey remain unverified. The fixture citation
+fragment matched the generated Docker article heading. Local validation
+passed 5 inventory, 65 content and 13 Python tests and produced identical
+builds with the empty registry.
+
+The generator ships the CSS source directly. Compact rules preserve the
+6,500-byte ceiling. The file opts out of automatic reformatting to retain
+that spacing. Review CSS changes with the palette, reflow and payload checks.
+
 ## Static payload budgets
 
 The [reproduction build](engineering.md#reproducing-release-checks) at
-2026-12-23T12:00:00Z produced the following uncompressed byte counts.
+2026-12-23T08:25:58Z produced the following uncompressed byte counts.
 Limits allow roughly 25% growth, rounded up for incremental changes.
 Individual limits catch a single large page or asset even when the
 collection stays under budget.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 36 pages | 178,672 | 220,000 |
+| HTML across 36 pages | 178,721 | 220,000 |
 | Largest HTML page | 32,049 | 40,000 |
-| CSS | 6,273 | 6,500 |
+| CSS | 6,462 | 6,500 |
 | JavaScript across three files | 7,420 | 8,000 |
 | Search index at `/index.json` | 118,281 | 150,000 |
 | Media including icons | 609,984 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 952,414 | 1,200,000 |
+| Entire public tree | 952,652 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

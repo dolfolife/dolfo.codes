@@ -1,6 +1,6 @@
 import { external } from "../content/routes.ts";
 import { mirrorPath } from "../knowledge/markdown.ts";
-import { authors, type Entry } from "../content/types.ts";
+import { authors, type Entry, type PublicEvidence } from "../content/types.ts";
 import { escape } from "./html.ts";
 import { projectDetails } from "./projects.ts";
 import { limitations } from "./lab.ts";
@@ -8,6 +8,7 @@ import type { Layout } from "./layout.ts";
 import { contents, related } from "./reading.ts";
 import { date, hubs, list, topicLinks } from "./topics.ts";
 import type { markdown } from "./markdown.ts";
+import { approach } from "./approach.ts";
 
 function picks(posts: Entry[], ids: string[]) {
   return ids.flatMap((id) => posts.filter((e) => e.id === id));
@@ -17,20 +18,21 @@ export function home(
   posts: Entry[],
   projects: Entry[],
   lab: Entry[],
+  evidence: PublicEvidence,
 ) {
+  const { html, used } = approach(evidence);
+  const remaining = posts.filter((e) => !used.has(e.id));
   const selected = projects.length
     ? projects.slice(0, 3)
-    : picks(posts, ["workchoir-origin"]);
-  const practical = lab.slice(0, 2);
-  const recent = posts.filter((e) =>
+    : picks(remaining, ["workchoir-origin"]);
+  const practical = lab.filter((e) => !used.has(e.id)).slice(0, 2);
+  const recent = remaining.filter((e) =>
     !selected.includes(e) && !practical.includes(e)
   ).slice(0, 3);
   return layout(
     "/",
     "Home",
-    `<p class="eyebrow">Dolfo / Engineering notes</p>
- <h1 id="approach" tabindex="-1">Building software and leading teams</h1>
- <p class="lead">I’m Dolfo. I write about the way teams deliver software, from coaching engineers to coordinating work with AI agents.</p>
+    `${html}
  ${
       selected.length
         ? `<h2>${
@@ -41,9 +43,9 @@ export function home(
  ${recent.length ? `<h2>Recent writing</h2>${list(recent, true)}` : ""}
  <a href="/posts/">Explore writing →</a>
  ${
-      practical.length
+      lab.length
         ? `<h2>From the Lab</h2>${
-          list(practical)
+          practical.length ? list(practical) : ""
         }<a href="/lab/">Explore the Lab →</a>`
         : ""
     }`,
