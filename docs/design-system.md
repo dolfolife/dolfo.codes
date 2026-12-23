@@ -172,6 +172,22 @@ line height.
 Keep the skip link targeting main. Keep images within the column and retain
 keyboard focus on scrollable code and tables.
 
+## Site icon
+
+The icon is the D logo with code brackets, white on black.
+`static/favicon.svg` is the drawing, made of shapes only. The other icon files
+are made from it:
+
+- `favicon.ico` (16, 32 and 48px) and `favicon-96x96.png` keep the rounded
+  corners.
+- `apple-touch-icon.png` and the two `web-app-manifest` images fill the whole
+  square, because phones cut their own corners. The logo is 10% smaller there
+  so none of it is cut off.
+
+Every page links the ICO, the SVG, the Apple icon and the web manifest, which
+is named "Dolfo". `favicon-96x96.png` stays for older links. After changing the
+drawing, make all the files again.
+
 ## Article components
 
 `src/render/article.ts` renders articles. The other types keep the plain
@@ -302,15 +318,15 @@ under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 17 pages | 151,138 | 220,000 |
-| Largest HTML page | 31,740 | 40,000 |
+| HTML across 17 pages | 154,827 | 220,000 |
+| Largest HTML page | 31,957 | 40,000 |
 | Stylesheet | 12,161 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
 | JavaScript across three files | 6,904 | 8,000 |
 | Search index at `/index.json` | 111,102 | 150,000 |
-| Media including icons, without fonts | 540,580 | 770,000 |
-| Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 1,006,008 | 1,200,000 |
+| Media including icons, without fonts | 161,690 | 770,000 |
+| Largest media file, `/images/workchoir/library.png` | 117,885 | 200,000 |
+| Entire public tree | 630,802 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

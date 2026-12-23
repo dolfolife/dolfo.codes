@@ -24,6 +24,10 @@ FOOTER = [(EMAIL, "Email"), ("https://github.com/dolfolife", "GitHub"),
           ("https://www.linkedin.com/in/dolfolife", "LinkedIn"),
           ("/search/", "Search"), ("/posts/index.xml", "RSS"), ("/agents/", "For Agents")]
 
+ICONS = [dict(rel="icon", href="/favicon.ico", sizes="32x32"),
+         dict(rel="icon", href="/favicon.svg", type="image/svg+xml"),
+         dict(rel="apple-touch-icon", href="/apple-touch-icon.png"),
+         dict(rel="manifest", href="/site.webmanifest")]
 
 CATALOGS = ["/knowledge/index.json", "/knowledge/topics.json", "/knowledge/projects.json"]
 DISCOVERY = [*CATALOGS, "/llms.txt"]
@@ -140,6 +144,7 @@ class Page(HTMLParser):
         self.metadata = []
         self.languages = []
         self.indexes = []
+        self.icons = []
         self.topic_links = []
         self.in_script = False
         self.code = False
@@ -181,6 +186,8 @@ class Page(HTMLParser):
             self.languages.append(attrs.get("lang"))
         if tag == "link" and attrs.get("type") == "text/markdown":
             self.markdown.append(attrs.get("href"))
+        elif tag == "link" and attrs.get("rel") in ("icon", "apple-touch-icon", "manifest"):
+            self.icons.append(attrs)
         elif tag == "link" and attrs.get("rel") != "canonical" and attrs.get("rel") != "stylesheet":
             self.indexes.append(attrs)
         if tag == "meta" and attrs.get("name") == "description":
@@ -589,6 +596,8 @@ def check_site(root, manifest):
                 or ("link", "#site:main") not in page.references or page.h1_count != 1
                 or page.styles != [STYLES]):
             yield f"{route}: invalid navigation or stylesheet"
+        if page.icons != ICONS:
+            yield f"{route}: missing or unexpected site icon"
         if (page.indexes != [
                 dict(rel="index", type="application/json", href=CATALOGS[0]),
                 dict(rel="alternate", type="application/rss+xml", title="Dolfo Writes", href="/index.xml")]

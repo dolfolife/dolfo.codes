@@ -9,7 +9,7 @@ const budgets = {
   javascript: 8000,
   search: 150000,
   media: 770000,
-  largestMedia: 385000,
+  largestMedia: 200000,
   total: 1200000,
 };
 

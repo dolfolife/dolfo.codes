@@ -96,6 +96,10 @@ export function createLayout(routes: ReadonlySet<string>) {
     }
 <script src="${asset("theme.js")}"></script>
 <link rel="stylesheet" href="${asset("site.css")}">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="index" type="application/json" href="/knowledge/index.json">
 <link rel="alternate" type="application/rss+xml" title="Dolfo Writes" href="/index.xml">${
       markdown
