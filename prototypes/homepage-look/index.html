@@ -156,6 +156,7 @@ footer{display:flex;flex-wrap:wrap;gap:0 1.5rem;color:var(--muted)}
 #bar output{min-width:9.5em;text-align:center}
 #phone{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#777}
 #phone iframe{width:390px;height:min(844px,calc(100vh - 100px));border:0;border-radius:24px;margin-bottom:60px}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.18s}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}}
 </style>
 </head>
 <body>
@@ -183,7 +184,7 @@ const icon = `<button id="theme" type="button" aria-label="Dark mode"><svg viewB
 const header = `<header><nav class="top" aria-label="Main"><a class="brand" href="#top">Dolfo</a><a href="#writes" aria-label="Dolfo Writes">Writes</a><a href="#codes" aria-label="Dolfo Codes">Codes</a><a href="${site}/about/" aria-label="Dolfo About">About</a>${icon}</nav></header>`;
 const lead = `<p class="lead">I’m Dolfo, a software engineering manager. I write about leading teams and building with AI, including the parts that don’t go to plan.</p>
 <p class="go"><a href="#writes">Read Dolfo Writes</a><a href="#codes">Explore Dolfo Codes</a><a href="#touch">Get in touch</a></p>`;
-const writing = `<ul class="items">${articles.map(([n, s, d]) => `<li><h3><a href="${site}/posts/${s}/">${n}</a></h3><p class="sum">${d}</p></li>`).join("")}</ul>`;
+const writing = `<ul class="items">${articles.map(([n, s, d]) => `<li><h3><a href="${s === "team-modes" ? "/article.html?body=two&theme=" + t : `${site}/posts/${s}/`}">${n}</a></h3><p class="sum">${d}</p></li>`).join("")}</ul>`;
 const all = `<a class="more" href="${site}/posts/">See all writing</a>`;
 const work = `<ul class="items">${projects.map(([n, s, d, l, u]) => `<li><div><h3><a href="#codes">${n}</a></h3><p class="status">${s}</p></div><p class="sum">${d}</p>${l ? `<a class="out" href="${u}">${l}</a>` : ""}</li>`).join("")}</ul>`;
 const touch = `<section class="touch" id="touch"><h2>Get in touch</h2><p>Email me at <a href="mailto:me@dolfo.codes">me@dolfo.codes</a>, or find me on <a href="https://github.com/dolfolife">GitHub</a> and <a href="https://www.linkedin.com/in/dolfolife">LinkedIn</a>.</p><p>More about me in <a href="${site}/about/">Dolfo About</a>.</p></section>`;
