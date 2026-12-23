@@ -132,7 +132,7 @@ deno task inventory:check
 deno task validate
 ```
 
-The regression test uses 2026-12-22 at 00:00 UTC. It checks ten historical articles,
-Search and twelve historical assets in identical order across reversed inputs. It also
+The regression test uses 2026-12-22 at 00:00 UTC. It checks the nine original
+articles, Search and eleven original files in the same order across reversed inputs. It also
 checks exclusions using a synthetic private article. Review these baseline
 counts when the corpus intentionally changes.

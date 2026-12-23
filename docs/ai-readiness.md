@@ -1,12 +1,12 @@
 # AI-readiness assessment
 
-## Offline discovery evidence · 2026-12-22
+## Offline discovery evidence
 
-The [knowledge interface](knowledge-interface.md) exposes three v1 catalogs, a For Agents guide and experimental `/llms.txt`. The local build has nine articles, one undated About page, seven populated topics and zero public projects. Structured metadata uses the author registry’s ID and display name. External profiles remain unverified and are omitted.
+The [knowledge interface](knowledge-interface.md) exposes three v1 catalogs, a For Agents guide and experimental `/llms.txt`. The local build has nine articles, one undated About page and one public project, WorkChoir. Monara and AI Hub House join when they are published. Structured metadata uses the author registry’s ID and display name. It leaves out external profiles.
 
 The in-memory preview test follows discovery through the AI topic to Docker Sandboxes and checks the canonical URL, byline and date. Synthetic tests cover project relationships, translations, private entries and hostile text in JSON-LD. Independent checks compare the catalogs and rendered HTML with the private build manifest. Run `deno task inventory:check` and `deno task validate` offline.
 
-Real project retrieval and Markdown redistribution await owner-approved material. Feeds, sitemap, crawler policy, live headers, browser checks and external indexing remain unverified here. The [inventory](migration.md) records the historical snapshot limitations.
+Only the WorkChoir origin article has approval for a Markdown copy. Crawler policy, live headers and external indexing remain unverified. The [inventory](migration.md) records the historical snapshot limitations.
 
 ## Human review of assisted drafts
 

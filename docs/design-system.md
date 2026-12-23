@@ -4,7 +4,7 @@
 
 `home` in `src/render/pages.ts` renders the approved introduction with three
 links, the featured articles, up to three projects and a tinted contact
-section. **Read Dolfo Writes** is the only filled button. **Get in touch**
+section. **Read Dolfo Writes** is the only filled button on the page. **Get in touch**
 moves focus to the contact heading at `#contact`. The browser title and search
 description live in `src/render/layout.ts`, and the description reuses the
 introduction. Tests in `tests/build_test.ts` hold the copy word for word.
@@ -103,7 +103,7 @@ source for their values.
   semibold with tight spacing. The homepage headline scales from 44px to
   108px and the contact heading from 40px to 80px.
 
-### Header and appearance (AC3–AC6, AC9)
+### Header and appearance
 
 The skip link targets main content. The header has one row: **Dolfo**, which
 leads home, then Writes, Codes, About and the theme icon. Codes and About
@@ -132,7 +132,7 @@ All three sit inside one `prefers-reduced-motion:no-preference` rule, so they
 are off when a visitor asks for less motion. Browsers without page
 transitions change pages normally.
 
-### Color and contrast (AC6)
+### Color and contrast
 
 Each ratio pair gives contrast against the background first and the panel
 second. `tests/design_test.ts` holds the values and computes the ratios.
@@ -152,12 +152,13 @@ decorative and exempt.
 - Links use the text color with a thin underline. Hover changes them to the
   accent and thickens the line. The current page has a thicker line, and a
   pressed link has a double one. The focus outline is 3px with a 3px gap.
-- **Read Dolfo Writes** is the only filled button. Other buttons have a
-  border and accent lettering, and fill with the accent while pressed.
+- **Read Dolfo Writes** and each project page's main link are the only filled
+  buttons. Other buttons have a border and accent lettering, and fill with the
+  accent while pressed.
 - Code uses the panel background in the system monospace font, without
   syntax colors. Its Copy button has no border.
 
-### Layout and interaction (AC5, AC9)
+### Layout and interaction
 
 Pages are up to 1440px wide, with side margins that grow from 1.25rem to
 5rem. Text sits in a column 42rem (672px) wide.
@@ -165,8 +166,7 @@ Entry metadata stacks above titles below 48rem.
 The spacing scale runs from xs through xl at 0.25, 0.5, 1, 1.5 and 2.5rem.
 Long words wrap. Wide tables and preformatted code scroll locally.
 
-Navigation, topic and artifact controls, disclosure summaries and form
-controls target at least 44px per side. Inline reading links follow the text
+Navigation, buttons, folded lists and the search box target at least 44px per side. Inline reading links follow the text
 line height.
 
 Keep the skip link targeting main. Keep images within the column and retain
@@ -249,63 +249,31 @@ those filters are gone and have no effect.
 ## Review
 
 Run `deno task validate` for offline checks. The independent HTML check
-compares the stylesheet and both browser modules with their sources and
+compares the stylesheet and all three scripts with their sources and
 checks which pages load each module.
 
 During browser review, open a shared search URL, search by keyboard,
 check the no-matches announcement and clear the box. Repeat with the index
 request blocked and with JavaScript disabled to verify static navigation.
 
-Further browser review remains pending. At phone and desktop widths, check the
-Docker Sandboxes title, the Team Modes contents list, the mentoring table
-and WorkChoir code. Tab through the skip link and disclosure, follow a
-heading fragment, and compare copied text with the visible code. Repeat
-with clipboard permission denied, reduced motion and both system palettes.
+### Browser review on 2026-12-23
 
-### Local review on 2026-12-23
+The finished site was checked with Monara and AI Hub House public, as on
+launch day: all 18 pages and the error page.
 
-This review and the header review below predate the new fonts, colors and header.
+| Check | Result |
+| --- | --- |
+| Chrome, light and dark, at 320, 390, 992, 1280 and 1440px | Nothing runs off the side, every image loads, and controls are at least 44px |
+| Chrome at 200% zoom on 1280px and 1440px screens, and with text at 200% on a phone width | Nothing runs off the side |
+| Tab key at 390 and 1440px | Reaches every link and control in view, each with a 3px outline |
+| Skip link, theme icon with Space and Enter, remembered theme, Copy button, contents highlight | Work |
+| Less motion | Nothing animates |
+| Without scripts | Every page has its text, navigation and one main heading |
+| WebKit, Safari's engine, at the same five widths in both themes | Nothing runs off the side, and fonts and images load |
 
-Headless Chromium 160 rendered generated Writing, Team Modes, Introducing
-WorkChoir and Search HTML with the stylesheet inlined and external loads
-blocked. The probe exposed the hidden search form directly and added a
-250-character code sample. It did not run page scripts.
-
-- Across 48 combinations of page, system theme, 320/390/1280 CSS px and
-  100%/200% root text size, no page exceeded its viewport. Heading and
-  entry link bounds fit. Links retained underlines. Sampled header, footer,
-  topic, summary and form targets measured at least 44 × 44 CSS px.
-  Overflowing code and tables scrolled within their containers.
-- With reduced motion emulated, sampled styles had zero transition duration.
-  In both themes Chromium showed the expected button colors and 3px focus
-  ring and offset, thicker hover and double active link underlines, error
-  input and dashed disabled select. Hover and press used forced browser
-  states. Invalid and disabled attributes were set for inspection.
-- Root scaling approximates enlarged text. Native 200% text zoom, 400%
-  browser zoom, a full keyboard and screen-reader walkthrough, media loading
-  and other browsers remain unverified.  These checks do not establish accessibility compliance.
-
-### Header review on 2026-12-23
-
-Headless Chromium 160 loaded all 36 generated HTML files from disk with
-local stylesheet and theme script paths, omitting images and other executable
-modules. Both stored overrides were present at the first animation frame
-against opposite system preferences. Across 432 combinations of page,
-override, 320/390/1280 CSS px and 100%/200% root text size, header links
-and buttons fit horizontally with room for focus and measured at least
-44 × 44 CSS px.
-
-On Home, Tab reached skip, identity, the primary links and Dark mode in
-order. Skip moved focus to main. Enter and Space toggled the setting,
-the keyboard outline measured 3px and the accessibility tree exposed
-Dark mode as a button with changing pressed state. The button and main
-bounds stayed stable during activation and toggling at all three widths.
-With storage denied, system changes and local toggling worked. With scripts
-disabled the button stayed hidden and both system palettes applied.
-
-This checks frame state and sampled geometry. Actual screen-reader speech,
-native text and 400% browser zoom, cold-load paint timing, layout shift
-metrics and other browsers remain unverified.
+These were automated checks in windows on a Mac. They do not cover a real
+screen reader, a real phone, Firefox or the Safari app itself. Repeat them
+after changing layout, type or scripts.
 
 The generator ships the CSS source directly. The file opts out of automatic reformatting to retain
 that spacing. Review CSS changes with the palette, reflow and payload checks.

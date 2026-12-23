@@ -60,8 +60,7 @@ order. It is the only place to change them, and only the owner decides.
 ## Attribution and links
 
 - Author ID, display name and profiles come from
-  [authors](../data/authors.json). No live verification of
-  the two profile URLs was performed.
+  [authors](../data/authors.json). Both profile links opened on 2026-12-23.
 - Use [controlled topics](../data/topics.json) and optional free-form `tags`.
   Empty topics are allowed. Add a faithful `summary` when available.
 - Use arrays of IDs for `related` and `projects`. The latter must reference
