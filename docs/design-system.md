@@ -28,15 +28,37 @@ one editorial decision”. The owner assignment gap appears in its summary.
 The proposed handoff is a separate section. Neither this source nor
 `content/posts/introducing-workchoir.md` establishes a measured improvement.
 Confirm profile wording, claims, illustration labels, reuse and exact
-live originals before populating the registry. Decision details and
-assistance remain outside this homepage change.
+live originals before populating the registry. Assistance remains separate.
+
+## Decision and recovery (AC2–AC6, AC8)
+
+The example links to the focusable heading at `#decision`. DecisionSummary
+uses a definition list in reading order. Situation, choice, alternatives,
+benefit, cost and outcome share the same row styling. At 48rem the label
+moves beside its value. Each claim group takes its accessible name from
+the statement. Its adjacent attribution, original link, observation date
+and exact fragment or excerpt come from the same resolved evidence as the
+intro. The original link after the list requires a verified canonical URL.
+Back to approach and Browse writing remain ordinary links in every state.
+
+On 2026-12-23 an offline Chromium 160 check used a temporary decision
+fixture and intercepted requests served from local output. With page
+scripts disabled, following the example and decision links focused the
+decision heading. The choice citation opened the generated Docker article
+at `#the-handoff-im-designing`. Browser Back restored `#decision`, then
+Back to approach and Browse writing led to the index with the full title.
+In both system themes at 320, 390 and 1280 CSS px, the fixture fit the
+viewport and journey link heights were at least 44px. Rows stacked at
+the two narrow widths. Screen-reader announcements, keyboard traversal,
+native zoom, all target widths and live source correspondence remain open.
+The palette tests check token contrast. No AI comparison was run.
 
 ## Finding a piece
 
 Home shows up to three recent public projects. Until one qualifies, the
 WorkChoir origin article can appear under Building in public. From the Lab
 shows up to two recent entries. Recent writing excludes both selections.
-Writing at `/posts/` offers four starting points across delivery, agents,
+Writing at `/posts/` offers five starting points across delivery, agents,
 coaching and testing. About lists all eligible projects using the same
 summary rows as Home and Projects, followed by selected writing. It omits
 the project section when empty. The undated About page keeps the full name,
@@ -166,7 +188,12 @@ The address reflects `q`, `type`, `topic` and `language`. For example,
 `/search/?q=Docker&type=article&language=en` restores a filtered view.
 Edits replace the current history entry. Empty fields drop out of the URL.
 Use Tab to reach filters and result links. Enter in the search field moves
-focus to the first match. Clear all restores the list and focuses the field.
+focus to the first match or, with no matches, to Browse writing. The link
+sits outside the form, status and replaceable list. Clear all restores
+the list and focuses the field. The same offline Chromium check restored
+a no-match URL, submitted the form, checked recovery focus, cleared the
+URL and results filters, then simulated an index 503 and confirmed the
+static listing and Writing link remained available.
 
 ## Review
 
@@ -249,10 +276,10 @@ example link focused the example heading. The primary fill matched the
 link, focus and text tokens at rest, on hover and on press in both
 palettes. The keyboard outline and offset each measured 3px. The shared contrast tests cover its inverse
 canvas lettering and the illustration’s link on surface. Native zoom,
-screen-reader announcements, browser Back, all interaction states and
-the complete decision journey remain unverified. The fixture citation
+screen-reader announcements and a complete interaction review remain
+open. The later decision check above covers browser Back. The fixture citation
 fragment matched the generated Docker article heading. Local validation
-passed 5 inventory, 65 content and 13 Python tests and produced identical
+passed 5 inventory, 67 content and 13 Python tests and produced identical
 builds with the empty registry.
 
 The generator ships the CSS source directly. Compact rules preserve the
@@ -262,22 +289,23 @@ that spacing. Review CSS changes with the palette, reflow and payload checks.
 ## Static payload budgets
 
 The [reproduction build](engineering.md#reproducing-release-checks) at
-2026-12-23T08:25:58Z produced the following uncompressed byte counts.
+2026-12-23T08:30:39Z produced the following uncompressed byte counts.
 Limits allow roughly 25% growth, rounded up for incremental changes.
 Individual limits catch a single large page or asset even when the
 collection stays under budget.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 36 pages | 178,721 | 220,000 |
+| HTML across 36 pages | 179,200 | 220,000 |
 | Largest HTML page | 32,049 | 40,000 |
-| CSS | 6,462 | 6,500 |
-| JavaScript across three files | 7,420 | 8,000 |
+| CSS | 6,464 | 6,500 |
+| JavaScript across three files | 7,476 | 8,000 |
 | Search index at `/index.json` | 118,281 | 150,000 |
 | Media including icons | 609,984 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 952,652 | 1,200,000 |
+| Entire public tree | 953,189 | 1,200,000 |
 
+These measurements use the empty registry. Recheck the budget with approved claims.
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache
 behavior and user experience require separate measurements. Investigate

@@ -44,3 +44,19 @@ fingerprints, attribution, review date and a dated owner approval reference
 for the shared revision. Select stronger evidence if no meaningful trade-off
 or rejected alternative is supported. Exclude the private retrospective at
 `content/posts/a-year-of-building-with-ai.md` even during preview.
+
+### Decision rendering review, 2026-12-23
+
+The local build retained the Docker publication date of 2026-12-18 and
+the fragments `#three-attempts-for-one-editorial-decision` and
+`#the-handoff-im-designing`. The latter contains “I want to make choosing
+a topic a separate action.” This supports a proposal. It does not show
+that the change shipped. The Docker title is now in Writing’s Start here
+list independently of evidence approval. If another example is selected,
+check that its eligible ID also appears there.
+
+The decision fixtures in `tests/approach_test.ts` exercise attribution,
+alternatives, benefit, cost and outcomes. Their wording and observation
+dates are test data. Keep missing fields unknown. Use “Not reported in
+the original article” only after checking the original for an outcome.
+An index-only or unavailable source cannot establish that distinction.

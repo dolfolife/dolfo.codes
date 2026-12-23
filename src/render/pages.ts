@@ -55,6 +55,7 @@ export function writing(layout: Layout, posts: Entry[]) {
   const selected = picks(posts, [
     "delivery-modes",
     "workchoir-origin",
+    "docker-sandboxes",
     "mentoring",
     "tdd",
   ]);

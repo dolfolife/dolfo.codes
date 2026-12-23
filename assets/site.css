@@ -15,7 +15,7 @@ a:active,summary:active{text-decoration-style:double}
 :focus-visible {outline: 3px solid var(--focus);outline-offset: 3px;}
 .skip:focus{margin-top:var(--sm)}
 .skip:not(:focus){position:absolute;clip-path:inset(100%)}
-body>header nav,footer,.topics{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sm) var(--lg);font-size:1rem}
+body>header nav,footer,.topics,.artifacts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sm) var(--lg);font-size:1rem}
 body>header,footer{padding:var(--md) 0;border-bottom:1px solid var(--border)}
 header nav + nav{justify-content:end;margin-top:var(--sm)}
 footer{border-bottom:none;border-top:1px solid var(--border)}
@@ -30,8 +30,8 @@ h2{font-size:1.55rem;margin:var(--xl) 0 var(--md)}
 .lead{font-size:clamp(1.15rem,2vw,1.5rem)}
 .meta,time,figcaption,.directory span{font-size:.94rem;color:var(--muted)}
 .entries,.directory,details ul{list-style:none;padding:0}
-.entries li,.directory li{border-top:1px solid var(--border);padding:var(--md) 0}
-.entries li:not([hidden]){display:grid;gap:var(--xs)}
+.decision>div,.entries li,.directory li{border-top:1px solid var(--border);padding:var(--md) 0}
+.decision>div,.entries li:not([hidden]){display:grid;gap:var(--xs)}
 .entries time{padding-top:var(--xs);font-variant-numeric:tabular-nums}
 .entries a,.directory a{font-size:1.2rem;font-weight:680;line-height:1.35}
 .entries p{margin:var(--sm) 0 0}
@@ -64,12 +64,12 @@ code .co{color:var(--muted);font-style:italic}
 .entries strong,.entries time{display:block}
 .entries strong{text-transform:capitalize;color:var(--focus)}
 .lifecycle{font-weight:700;color:var(--focus)}
-.artifacts{display:flex;flex-wrap:wrap;gap:var(--sm) var(--lg)}
-form[role="search"]:not([hidden]){display:flex;flex-wrap:wrap;align-items:end;gap:var(--md)}
-form[role="search"] label{flex:1 1 100%;min-width:0}
+form[role=search]:not([hidden]){display:flex;flex-wrap:wrap;align-items:end;gap:var(--md)}
+form[role=search] label{flex:1 1 100%;min-width:0}
 main:has(.journey){max-width:none}
 main:has(.journey)>:not(.journey),.journey p{max-width:65ch}
 .journey{border-bottom:1px solid var(--border);padding-bottom:var(--xl)}
+.decision dd,.decision p{margin:0}
 .intro{margin-bottom:var(--xl)}
 .intro:last-child{margin:0}
 .feature{border-top:1px solid var(--border);padding-top:var(--xl)}
@@ -83,11 +83,11 @@ main:has(.journey)>:not(.journey),.journey p{max-width:65ch}
 .journey .eyebrow{color:var(--link)}
 @media (min-width:48rem){.intro:has(.handoff),.feature{display:grid;grid-template-columns:5fr 3fr;gap:var(--xl);align-items:center}
 .handoff{border-radius:var(--sm);display:flex;flex-direction:column;align-items:center;color:var(--link)}
-.handoff b,.handoff strong{padding:var(--sm);cursor:auto}
+.handoff>*{padding:var(--sm);cursor:auto}
 .handoff b:first-child{align-self:flex-start}
 .handoff b:last-child{align-self:flex-end}
 .handoff strong{border:2px dashed;text-align:center}
 body{padding:0 var(--xl)}
-.entries li:not([hidden]){grid-template-columns:7.5rem minmax(0,1fr)}
-form[role="search"] label:not(:first-child){flex-basis:auto}
+.decision>div,.entries li:not([hidden]){grid-template-columns:7.5rem minmax(0,1fr)}
+form[role=search] label:not(:first-child){flex-basis:auto}
 }

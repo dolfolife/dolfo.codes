@@ -108,7 +108,7 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
       homepage.includes('href="/posts/">Browse writing') &&
       homepage.includes('href="/lab/">Explore the Lab') &&
       homepage.includes(docker.route) &&
-      !/a-year-of-building-with-ai|A Year of Building With AI|private design study|recommendation|prototype|engineering leader|Featured example|How I approach platform engineering/i
+      !/a-year-of-building-with-ai|A Year of Building With AI|private design study|recommendation|prototype|engineering leader|Featured example|Decision record|How I approach platform engineering/i
         .test(homepage),
     "Empty public registry keeps discovery and withholds unapproved content",
   );
@@ -203,6 +203,28 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
       article.route,
     );
   }
+  const writing = await get("/posts/").text();
+  const starts = writing.split("<h2>Start here</h2>")[1].split("</ol>")[0];
+  ensure(
+    [...starts.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).join() ===
+        [
+          "delivery-modes",
+          "workchoir-origin",
+          "docker-sandboxes",
+          "mentoring",
+          "tdd",
+        ].map((id) => expected.find((e) => e.id === id)!.route).join() &&
+      starts.includes(docker.title) &&
+      writing.includes('href="/posts/archive/"'),
+    "Writing preserves curated starts and includes the featured title once",
+  );
+  ensure(
+    source.includes('id="three-attempts-for-one-editorial-decision"') &&
+      source.includes('id="the-handoff-im-designing"') &&
+      source.includes("I want to make choosing a topic a separate action.") &&
+      source.includes('datetime="2026-12-18"'),
+    "Local decision locators and publication date",
+  );
   const archive = await get("/posts/archive/").text();
   const links = [...archive.matchAll(/href="(\/posts\/[a-z0-9-]+\/)"/g)].map(
     (m) => m[1],

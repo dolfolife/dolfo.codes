@@ -136,7 +136,8 @@ async function enhance() {
     form.addEventListener("input", update);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      list.querySelector("a")?.focus();
+      (list.querySelector("a") ?? document.getElementById("search-writing"))
+        ?.focus();
     });
     form.addEventListener("reset", (event) => {
       event.preventDefault();

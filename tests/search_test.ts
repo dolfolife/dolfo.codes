@@ -174,3 +174,20 @@ Deno.test("Monara and AI Hub House queries follow their independent page dates",
     }
   }
 });
+
+Deno.test("Writing remains outside the replaceable search results and hidden form", async () => {
+  const { files } = await generate(new Date("2026-12-22"));
+  const html = new TextDecoder().decode(files.get("/search/index.html"));
+  const recovery = html.split("</form>")[1].split("<ol")[0];
+  ensure(
+    recovery.includes('role="status"') &&
+      recovery.includes(
+        '<a id="search-writing" href="/posts/">Browse writing</a>',
+      ) && !recovery.includes("hidden"),
+    "Visible through load failure, empty results and reset",
+  );
+  ensure(
+    order("q=missing") === "" && order("") === "0,1,2,3",
+    "Empty then clear",
+  );
+});

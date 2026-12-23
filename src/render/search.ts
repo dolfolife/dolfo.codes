@@ -27,7 +27,9 @@ export function search(layout: Layout, entry: Entry, entries: Entry[]) {
     }</select></label>
 <button type="reset">Clear all</button>
 </form>
-<p role="status">Browse all entries below.</p>${list(entries)}
+<p role="status">Browse all entries below.</p>
+<div class="topics"><a id="search-writing" href="/posts/">Browse writing</a></div>
+${list(entries)}
 <script type="module" src="/assets/search.js"></script>`,
     entry.language,
   );
