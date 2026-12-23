@@ -12,8 +12,9 @@
       Hub House's website do not establish page publication dates.
 - [ ] Before any separately authorized release, confirm browser and
       accessibility evidence, external destinations, hosting headers,
-      redirects, crawler policy and a tested rollback artifact. Only
-      `www/` belongs in the serving root. Keep the manifest private.
+      redirects, crawler policy and a tested rollback artifact. Serve
+      only the packaged public files from `www/` plus the revision marker.
+      Keep the manifest private.
 
 Offline validation leaves deployment approval and external checks open.
 
@@ -29,3 +30,16 @@ Offline validation leaves deployment approval and external checks open.
 - [ ] Record study authorization and adoption separately. Require distinct
       decisions for AI/privacy, code acceptance, opening a PR and publishing.
       Preserve the deployment freeze until separately authorized.
+
+## Hosting evidence
+
+- [ ] Complete the [Vercel settings audit](vercel.md). Record the Actions run
+      and attempt, approved SHA, UTC build clock, public and output digests,
+      deployment ID and rollback ID. Keep the candidate metadata private.
+- [ ] After separate preview authorization, retain the verifier result for the
+      protected deployment URL. Treat blocked access as incomplete evidence.
+- [ ] Keep production gated on an explicit owner decision about crawler policy.
+      Expect a custom 404 for `/robots.txt` while it remains omitted.
+- [ ] After separate production approval and promotion, verify `https://dolfo.codes`
+      against the same candidate. Record UTC time and domain assignment.
+      On mismatch, withhold sign-off and follow the [escalation procedure](vercel.md#diagnose-and-escalate).

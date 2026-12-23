@@ -9,6 +9,11 @@ type Source = Pick<
   typeof current.sources[number],
   "kind" | "route" | "status" | "visibility" | "date"
 >;
+// Probe the same withheld inventory on the host as in local reconciliation.
+export const withheldPaths = current.routes.filter(({ decision }) =>
+  ["exclude-draft", "exclude-archived", "review"].includes(decision)
+).map(({ from }) => from);
+
 export function reconcile(
   files: Map<string, Uint8Array>,
   rows: Row[] = current.routes,
