@@ -47,6 +47,8 @@ The check runs strict type checking, lint and read-only tests including map fres
 
 ## Deployment
 
+If Vercel still shows Hugo, see [Switch from Hugo on Vercel](docs/vercel.md#switch-from-hugo-on-vercel) for the dashboard settings and how to view the new site.
+
 A [protected Vercel preview](docs/vercel.md#approve-a-preview) requires a manual dispatch with a reviewed candidate ID and archive digest, then separate environment approval. The [manual production workflow](docs/vercel.md#promote-or-restore) requires fresh owner approval, an explicit crawler decision and a verified recovery deployment. Host-side automation remains unverified. Each release needs separate owner approval. See [release and recovery](docs/migration.md#release-and-recovery).
 
 ## License

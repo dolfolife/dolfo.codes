@@ -1,5 +1,40 @@
 # Checking a Vercel release
 
+## Switch from Hugo on Vercel
+
+**To see the new site first, open the protected preview URL** from an
+[approved preview](#approve-a-preview). You can do this before changing the
+dashboard. Saving framework settings alone won't update `dolfo.codes`.
+
+GitHub Actions runs the Deno and Pandoc build and packages the pages and
+routing rules in `.vercel/output/`. The deployment workflows upload that
+package with `vercel deploy --prebuilt`, bypassing Vercel's build step.
+There is no replacement dashboard build command. Even `deno task build`
+writes to a fresh directory on each run and skips the release packaging step.
+
+After the [settings audit](#read-only-settings-audit), use these values for
+the approved cutover. First ensure the replacement workflow is ready and
+disable competing Vercel Git deployments. Otherwise a generic static build
+could serve the old tracked `public/` directory.
+
+| Vercel setting | Attached screenshot | Target for prebuilt releases |
+| --- | --- | --- |
+| Framework Preset | Hugo | Other |
+| Build Command | Override on, `hugo -D --gc` | Clear the command and turn Override off |
+| Output Directory | Hugo default, Override off | Keep Override off. Leave the field unset |
+| Install Command | Override off | Keep off |
+| Development Command | Hugo default, Override off | Keep off |
+| Root Directory | `./` | Keep `./` and both root toggles as shown |
+
+Save the framework settings. In the authenticated preview, open
+`/revision.json` and compare `revision` with the full reviewed commit SHA.
+Check the homepage and `/projects/` against the candidate. If the preview
+matches but the public domain still shows Hugo, check which deployment owns
+the domain. Only [separately approved promotion](#promote-or-restore) moves
+the domain to the reviewed release.
+
+## Release status
+
 GitHub Actions builds a candidate when the configured production branch and
 isolated runner gates pass. Candidate upload does not publish the site. Preview and
 production require independent manual approval. The active Vercel configuration, deployment
