@@ -24,8 +24,11 @@ const x = 1;
   );
   ensure(
     !html.includes("<script>") && html.includes("&lt;script&gt;") &&
-      html.includes('<table tabindex="0"') &&
-      html.includes('<pre tabindex="0"') && html.includes("sourceCode") &&
+      html.includes(
+        '<div class="scroll" role="group" aria-label="Table" tabindex="0"><table',
+      ) &&
+      html.includes('<pre tabindex="0"') && html.includes("</pre></div>") &&
+      !html.includes("sourceCode") &&
       html.includes('id="whats-next"') &&
       html.includes("/posts/example/#section") && content.includes("const x"),
     html,
@@ -87,7 +90,7 @@ Deno.test("highlighting preserves multiline code and TOCs use unique plain label
   const code = rendered.html.match(/<pre[^>]*><code[^>]*>([\s\S]*?)<\/code>/)
     ?.[1];
   ensure(
-    rendered.hasCode && code?.includes("<span") &&
+    rendered.hasCode && code !== undefined && !code.includes("<span") &&
       code.replaceAll(/<[^>]*>/g, "").replaceAll("&lt;", "<").replaceAll(
           "&gt;",
           ">",

@@ -1,3 +1,4 @@
+import { mirrorPath } from "../knowledge/markdown.ts";
 import { metadata } from "./metadata.ts";
 import { authors, type Entry } from "../content/types.ts";
 import { external, origin } from "../content/routes.ts";
@@ -62,6 +63,9 @@ export function createLayout(routes: ReadonlySet<string>) {
       `<a href="${href}" aria-label="Dolfo ${name}"${current(href)}>${name}</a>`
     ).join("");
     const head = heads.get(route);
+    const description = head?.description ??
+      (entry?.type === "article" ? entry.summary : undefined);
+    const markdown = entry && mirrorPath(entry);
     return `<!doctype html>
 <html lang="${escape(language)}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -70,8 +74,8 @@ export function createLayout(routes: ReadonlySet<string>) {
         head?.title ?? (sectionPages.has(route) ? title : title + " · Dolfo"),
       )
     }</title>${
-      head
-        ? `<meta name="description" content="${escape(head.description)}">`
+      description
+        ? `<meta name="description" content="${escape(description)}">`
         : ""
     }${
       route === "/404.html"
@@ -81,7 +85,11 @@ export function createLayout(routes: ReadonlySet<string>) {
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="index" type="application/json" href="/knowledge/index.json">
-<link rel="alternate" type="application/rss+xml" title="Dolfo Writes" href="/index.xml">
+<link rel="alternate" type="application/rss+xml" title="Dolfo Writes" href="/index.xml">${
+      markdown
+        ? `\n<link rel="alternate" type="text/markdown" href="${markdown}">`
+        : ""
+    }
 ${entry ? metadata(entry) : ""}
 </head><body><a class="skip" href="#site:main">Skip to content</a>
 <header><nav aria-label="Main"><a class="brand" href="/"${

@@ -129,7 +129,7 @@ decorative and exempt.
 - **Read Dolfo Writes** is the only filled button. Other buttons have a
   border and accent lettering, and fill with the accent while pressed.
 - Code uses the panel background in the system monospace font, without
-  syntax colors.
+  syntax colors. Its Copy button has no border.
 
 ### Layout and interaction (AC5, AC9)
 
@@ -148,22 +148,40 @@ keyboard focus on scrollable code and tables.
 
 ## Article components
 
-- Use the source synopsis, author and publication date. Show an update only
-  when supplied. Estimate reading time from Pandoc plain text at 220 words
-  per minute, rounded up.
-- Use one page title. Pandoc headings retain their generated IDs when a
-  body heading moves from level one to two. At two or more headings, native
-  disclosure shows the full contents list on demand. The frozen snapshot
-  tests protect 82 historical targets on their original routes.
-- Keep figures, captions and references with the article. Pandoc highlights
-  recognized fenced languages. The checked reading module loads only on
-  pages with code blocks and copies the code element's text on request.
-  Without clipboard support the code remains selectable.
-- Show all explicit connections, starting with projects, then related IDs
-  in source order, then incoming links. Fill remaining places up to three
-  with topic matches. Break ties by shared topic count, newest publication
-  instant and stable ID.
-  Omit the section when there is no match.
+`src/render/article.ts` renders articles. The other types keep the plain
+column in `src/render/pages.ts`.
+
+- **Top:** a link back to Dolfo Writes, the title, the summary, then
+  "By Dolfo on January 29, 2026, 13 minute read". An update date appears only
+  when supplied. Reading time counts Pandoc plain text at 220 words per
+  minute, rounded up. The summary is also the description for search results.
+- **On this page** lists the main sections when there are at least three.
+  From 80rem (1280px) it sits beside the text, stays in view and marks the
+  current section. Below that it is a folded box above the text. Both lists
+  are in the page and CSS shows one, so neither needs scripts.
+- **Text** is 42rem wide. Tables, figures and images on their own line can
+  reach 56rem (896px). A wide table scrolls inside its own area, which
+  keyboards can reach.
+- **Code** is a tinted box without syntax colors. `assets/reading.js` adds
+  the Copy button, which says when it has copied. If copying fails, it asks
+  the reader to select the code. Without scripts there is no button.
+- **Keep reading** holds up to three entries: the article's projects, then
+  `related` entries in source order, then entries that link to it, then its
+  group, newest first. Relationships past the third are left out here and
+  stay in the catalogs.
+- Pandoc headings keep their generated IDs at every level, even when a body
+  heading moves from level one to two. The frozen snapshot tests protect 82
+  historical targets on their original routes.
+- `reading.js` loads only on articles with a contents list and pages with
+  code.
+
+An approved article advertises its Markdown copy with a `rel="alternate"`
+link in the page head. Nothing visible links to it.
+
+Projects, experiments, playbooks and pages end with **Related work**. It
+shows all explicit connections, starting with projects, then related IDs in
+source order, then incoming links. Topic matches fill the remaining places
+up to three.
 
 ## Search
 
@@ -257,15 +275,15 @@ under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 17 pages | 149,259 | 220,000 |
-| Largest HTML page | 32,265 | 40,000 |
-| Stylesheet | 8,304 | 14,000 |
+| HTML across 17 pages | 154,733 | 220,000 |
+| Largest HTML page | 31,687 | 40,000 |
+| Stylesheet | 10,477 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
-| JavaScript across three files | 7,368 | 8,000 |
+| JavaScript across three files | 7,895 | 8,000 |
 | Search index at `/index.json` | 117,464 | 150,000 |
 | Media including icons, without fonts | 609,984 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 1,076,464 | 1,200,000 |
+| Entire public tree | 1,084,638 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

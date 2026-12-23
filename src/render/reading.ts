@@ -2,15 +2,35 @@ import type { Entry } from "../content/types.ts";
 import { escape } from "./html.ts";
 
 export type Heading = { id: string; label: string; level: number };
-export function contents(headings: Heading[]) {
-  if (headings.length < 2) return "";
-  return `<nav aria-label="On this page"><details><summary>On this page</summary><ul>${
-    headings.map((h) =>
-      `<li class="level-${h.level}"><a href="#${escape(h.id)}">${
-        escape(h.label)
-      }</a></li>`
+// Main sections only, and only when there are enough to need a list.
+export function sections(headings: Heading[]) {
+  const main = headings.filter((h) => h.level === 2);
+  return main.length < 3 ? [] : main;
+}
+
+function links(headings: Heading[]) {
+  return `<ul>${
+    sections(headings).map((h) =>
+      `<li><a href="#${escape(h.id)}">${escape(h.label)}</a></li>`
     ).join("")
-  }</ul></details></nav>`;
+  }</ul>`;
+}
+
+// The folded list above the text. Wide screens show the rail instead.
+export function contents(headings: Heading[]) {
+  return sections(headings).length
+    ? `<nav class="toc" aria-label="On this page"><details><summary>On this page</summary>${
+      links(headings)
+    }</details></nav>`
+    : "";
+}
+
+export function rail(headings: Heading[]) {
+  return sections(headings).length
+    ? `<nav class="rail" aria-label="On this page"><p>On this page</p>${
+      links(headings)
+    }</nav>`
+    : "";
 }
 
 export function connections(e: Entry) {
@@ -33,4 +53,20 @@ export function related(current: Entry, posts: Entry[]) {
       (a.e.publishedAt ? Date.parse(a.e.publishedAt) : -Infinity) ||
     (a.e.id < b.e.id ? -1 : 1)
   ).filter((x, i) => i < 3 || x.priority > 0).map((x) => x.e);
+}
+
+// The article's project, then related entries, then its group, newest first.
+export function keepReading(current: Entry, entries: Entry[]) {
+  const others = entries.filter((e) => e.id !== current.id);
+  const pick = (id: string) => others.filter((e) => e.id === id);
+  return [
+    ...new Set([
+      ...connections(current).flatMap(pick),
+      ...others.filter((e) => connections(e).includes(current.id)),
+      ...others.filter((e) =>
+        e.type === "article" && current.type === "article" && e.group &&
+        e.group === current.group
+      ),
+    ]),
+  ].slice(0, 3);
 }

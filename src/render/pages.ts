@@ -1,5 +1,5 @@
-import { mirrorPath } from "../knowledge/markdown.ts";
 import { authors, type Entry, groups } from "../content/types.ts";
+import { article } from "./article.ts";
 import { escape } from "./html.ts";
 import { projectDetails } from "./projects.ts";
 import { limitations } from "./lab.ts";
@@ -95,19 +95,17 @@ export function resource(
   rendered: Awaited<ReturnType<typeof markdown>>,
   entries: Entry[],
 ) {
+  if (e.type === "article") return article(layout, e, rendered, entries);
   const { html, headings, content, hasCode } = rendered;
   const minutes = Math.ceil(content.trim().split(/\s+/).length / 220);
   const more = related(e, entries);
-  const parent = e.type === "article"
-    ? '<a href="/posts/">Dolfo Writes</a>'
-    : e.type === "project"
+  const parent = e.type === "project"
     ? '<a href="/projects/">Dolfo Codes</a>'
     : e.type === "page"
     ? ""
     : `<a href="/lab/">Lab</a> · ${
       e.type === "experiment" ? "Experiment" : "Playbook"
     }`;
-  const path = mirrorPath(e);
   const cover = e.cover;
   return layout(
     e.route,
@@ -129,11 +127,6 @@ export function resource(
     }${e.updatedAt ? " · Updated " + date(e.updatedAt) : ""}${
       e.type === "page" || !html ? "" : ` · ${minutes} min read`
     }</p>
- ${
-      path
-        ? `<p><a href="${path}" type="text/markdown">Read Markdown</a></p>`
-        : ""
-    }
 </header>
  ${
       cover
@@ -147,13 +140,7 @@ export function resource(
         : ""
     }
  ${contents(headings)}
- ${
-      html
-        ? `<section class="prose${
-          e.type === "article" ? " serif" : ""
-        }">${html}</section>`
-        : ""
-    }
+ ${html ? `<section class="prose">${html}</section>` : ""}
  ${limitations(e)}
  ${e.route === "/about/" ? aboutSections(e, entries) : ""}
  ${
