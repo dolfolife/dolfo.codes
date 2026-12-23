@@ -2,6 +2,7 @@ import { generate } from "../src/build.ts";
 import { checkIsolation } from "../scripts/check_pages.ts";
 import edits from "../docs/migration-edits.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
+import retired from "../docs/migration-retired.json" with { type: "json" };
 import { loadCollection } from "../src/content/collection.ts";
 import { parseSource } from "../src/content/metadata.ts";
 import {
@@ -49,7 +50,9 @@ Deno.test("fixed-clock selection is deterministic and excludes draft bodies and 
       JSON.stringify(await selectPublic(entries.reverse(), clock)),
     "Unstable selection",
   );
-  const cohort = baseline.sources.filter((s) => !s.draft);
+  const cohort = baseline.sources.filter((s) =>
+    !s.draft && !retired.some((r) => r.id === s.id)
+  );
   const articles = result.records.filter((e) =>
     e.type === "article" && cohort.some((s) => s.id === e.id)
   );
@@ -61,8 +64,8 @@ Deno.test("fixed-clock selection is deterministic and excludes draft bodies and 
     "Wrong public count",
   );
   ensure(
-    articles[0].id === "workchoir-origin" && articles.at(-1)?.id === "hello",
-    "Legacy weight affected order",
+    articles[0].id === "workchoir-origin" && articles.at(-1)?.id === "cohesion",
+    "Wrong article order",
   );
   ensure(
     baseline.assets.every((a) =>

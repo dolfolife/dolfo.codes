@@ -8,8 +8,8 @@
   "author": "dolfo",
   "type": "article",
   "markdownApproved": false,
-  "status": "published",
-  "visibility": "public",
+  "status": "archived",
+  "visibility": "private",
   "title": "Hello World",
   "publishedAt": "2022-07-25T20:10:50-05:00",
   "summary": "A short note on why I wanted to start writing about my work."

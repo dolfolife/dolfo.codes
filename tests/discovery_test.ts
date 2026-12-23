@@ -6,7 +6,7 @@ import { smoke, smokeReal } from "../scripts/smoke_discovery.ts";
 
 const clock = new Date("2026-12-22");
 const base = loadCollection().filter((e) =>
-  e.id === "search" || e.id === "hello"
+  e.id === "search" || e.id === "weakness"
 );
 function fixture(
   id: string,
@@ -100,7 +100,7 @@ Deno.test("topic, approved article, Markdown and linked project through preview"
       "pending",
       "stale",
       "hidden-note",
-      "hello",
+      "weakness",
     ]
   ) {
     ensure(get("/knowledge/content/" + id + ".md").status === 404, id);

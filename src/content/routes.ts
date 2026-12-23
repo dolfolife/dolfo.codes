@@ -72,7 +72,12 @@ export function generatedRoutes(entries: readonly Metadata[]) {
   return routes;
 }
 
-export const aliases = new Map([["/posts/page/1/", "/posts/"]]);
+// Permanent redirects. Retired articles also need an approved record in
+// docs/migration-retired.json.
+export const aliases = new Map([
+  ["/posts/page/1/", "/posts/"],
+  ["/posts/hello-world/", "/posts/"],
+]);
 
 export function tagGroups<T extends Metadata>(entries: readonly T[]) {
   const groups = new Map<string, { title: string; entries: T[] }>();

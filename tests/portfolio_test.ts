@@ -5,7 +5,9 @@ import { ensure } from "../src/content/validate.ts";
 import type { Entry } from "../src/content/types.ts";
 
 const clock = new Date("2026-12-22");
-const base = loadCollection().filter((e) => ["search", "hello"].includes(e.id));
+const base = loadCollection().filter((e) =>
+  ["search", "weakness"].includes(e.id)
+);
 function example(
   type: Entry["type"],
   id: string,

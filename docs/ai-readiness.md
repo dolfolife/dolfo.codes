@@ -2,7 +2,7 @@
 
 ## Offline discovery evidence · 2026-12-22
 
-The [knowledge interface](knowledge-interface.md) exposes three v1 catalogs, a For Agents guide and experimental `/llms.txt`. The local build has ten articles, one undated About page, seven populated topics and zero public projects. Structured metadata uses the author registry’s ID and display name. External profiles remain unverified and are omitted.
+The [knowledge interface](knowledge-interface.md) exposes three v1 catalogs, a For Agents guide and experimental `/llms.txt`. The local build has nine articles, one undated About page, seven populated topics and zero public projects. Structured metadata uses the author registry’s ID and display name. External profiles remain unverified and are omitted.
 
 The in-memory preview test follows discovery through the AI topic to Docker Sandboxes and checks the canonical URL, byline and date. Synthetic tests cover project relationships, translations, private entries and hostile text in JSON-LD. Independent checks compare the catalogs and rendered HTML with the private build manifest. Run `deno task inventory:check` and `deno task validate` offline.
 

@@ -11,7 +11,7 @@ import { searchRecord } from "../src/render/search_index.ts";
 import { loadCollection } from "../src/content/collection.ts";
 import { ensure } from "../src/content/validate.ts";
 
-const base = loadCollection().find((e) => e.id === "hello")!;
+const base = loadCollection().find((e) => e.id === "weakness")!;
 const rows = [
   searchRecord({
     ...base,

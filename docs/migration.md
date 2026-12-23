@@ -40,6 +40,20 @@ tests reverse exactly one Markdown image and compare the reconstructed body
 with the frozen hash. The other eleven bodies must match directly. Regenerating
 the current map changed only the TDD body fingerprint.
 
+## Retired article
+
+The owner retired Hello World in the redesign spec. Its source stays in the
+repository as a private archived record, so the original fingerprint is still
+checked. `/posts/hello-world/` redirects permanently to `/posts/`. The
+[retirement record](migration-retired.json) holds the ID, both addresses and
+the reason. Inventory tests allow only this retirement, and the frozen
+baseline does not change.
+
+To retire another article, get the owner's approval, follow
+[withdrawal](publishing.md), add its redirect to `aliases` in
+`src/content/routes.ts` and its record to the retirement file, then regenerate
+the map and update the tests that list what is approved.
+
 ## Reading the [generated map](migration-map.json)
 
 Version 2 reports current metadata including publication and expiry dates, visibility and editorial status. Search is a page. Historical paths remain in scope even when tags change. The historical totals above apply only to the baseline. Inventory tests compare each original source by ID and check saved evidence, asset membership and historical route decisions. New records can increase totals. Record externally verified exceptions with dated evidence separately from generated observations.
@@ -47,10 +61,10 @@ Version 2 reports current metadata including publication and expiry dates, visib
 Paths are relative to the configured origin `https://dolfo.codes`. A saved index.html maps to its directory. Each row gives the old path, proposed destination and decision.
 
 - **preserve** keeps the path, subject to eligibility and asset review. Includes the root, posts, search, tags, categories, their existing feeds, JSON search, sitemap, robots and 404. Preserve the robots endpoint pending a policy decision.
-- **alias** keeps the observed page-one behavior. Saved HTML refreshes from `/posts/page/1/` to `/posts/`. HTTP behavior is unknown. Use single-hop permanent redirects for confirmed URL changes and test for loops.
+- **alias** redirects a retired article, and keeps the observed page-one behavior. Saved HTML refreshes from `/posts/page/1/` to `/posts/`. HTTP behavior is unknown. Use single-hop permanent redirects for confirmed URL changes and test for loops.
 - **verify-taxonomy** projects six tag slugs and corresponding feeds from dated source tags. Verify spellings, case, pagination and additional terms externally.
 - **review** leaves the four fingerprinted theme bundles unresolved. Check inbound dependencies before retiring them.
-- **exclude-archived** withholds a private archived record.
+- **exclude-archived** withholds a private archived record that has no redirect.
 - **exclude-draft** withholds private drafts and associated files. A null destination never authorizes deletion.
 
 ## Evidence required before sign-off
@@ -74,9 +88,9 @@ items with the public manifest. The historical decisions remain unchanged.
 
 | Current map outcome | Paths | Local expectation |
 | --- | ---: | --- |
-| Preserve | 36 | 200 except for the error document, which returns 404 |
+| Preserve | 35 | 200 except for the error document, which returns 404 |
 | Inferred taxonomy | 12 | Six tag directories and their RSS feeds return 200 |
-| Permanent alias | 1 | `/posts/page/1/` returns 308 directly to `/posts/` with the query intact |
+| Permanent alias | 2 | `/posts/page/1/` and `/posts/hello-world/` return 308 directly to `/posts/` with the query intact |
 | Draft exclusions | 10 | 404 for both product drafts, the retrospective and its seven files |
 | Theme review | 4 | 404 pending inbound-link evidence |
 | Pending crawler policy | 1 | `/robots.txt` stays absent |
@@ -119,7 +133,7 @@ contains just the full Git SHA in a `revision` field. Like the export, this
 marker identifies HEAD and cannot identify uncommitted changes.
 
 Alias rules precede directory normalization. Both forms of
-`/posts/page/1/` redirect directly to `/posts/` with 308. Directory
+`/posts/page/1/` and `/posts/hello-world/` redirect directly to `/posts/` with 308. Directory
 redirects also use 308. Locations omit a query so the host can forward the
 original query. Directory URLs resolve to their own index documents.
 Direct requests for `/404.html` and filesystem misses use that document
@@ -143,7 +157,7 @@ this argument. The CLI has no policy configured and the release checks
 reject robots output until the owner approves actual directives and the
 checks are updated for that reviewed policy.
 
-Keep the ten historical articles, twelve assets and 82 saved heading IDs
+Keep the nine published historical articles, the retired one, twelve assets and 82 saved heading IDs
 anchored to the migration evidence. Real project tests read each page’s
 editorial state and date independently. Product availability and waitlist
 access do not establish a page publication date.

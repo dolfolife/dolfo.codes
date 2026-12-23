@@ -17,7 +17,7 @@ Deno.test("historical redirects, statuses, headers and withheld routes", async (
   ) => reconcile(files, rows, redirects, clock);
   const counts = checkRoutes();
   ensure(
-    counts.alias === 1 && counts["pending-policy"] === 1 &&
+    counts.alias === 2 && counts["pending-policy"] === 1 &&
       counts["verify-taxonomy"] === 12,
     "missing exceptions",
   );
@@ -26,7 +26,15 @@ Deno.test("historical redirects, statuses, headers and withheld routes", async (
     (await get("/#approach").text()).includes("<h1>I lead software teams"),
     "Old homepage links must still open the homepage",
   );
-  for (const path of ["/posts/page/1/", "/posts/page/1", "/posts"]) {
+  for (
+    const path of [
+      "/posts/page/1/",
+      "/posts/page/1",
+      "/posts/hello-world/",
+      "/posts/hello-world",
+      "/posts",
+    ]
+  ) {
     const res = get(path + "?tag=ai");
     ensure(
       res.status === 308 && res.headers.get("location") === "/posts/?tag=ai",
@@ -46,6 +54,12 @@ Deno.test("historical redirects, statuses, headers and withheld routes", async (
       res.status === 404 &&
         (await res.text()).includes("<h1>Page not found</h1>"),
       path,
+    );
+  }
+  for (const [path, bytes] of files) {
+    ensure(
+      !/hello-world|Hello World/.test(path + new TextDecoder().decode(bytes)),
+      "Retired article in " + path,
     );
   }
   for (const path of files.keys()) {
@@ -84,6 +98,7 @@ Deno.test("historical redirects, statuses, headers and withheld routes", async (
         current.routes,
         new Map([[alias, "/posts/"], ["/posts/", alias]]),
       ),
+    () => checkRoutes(current.routes, new Map([["/posts/page/1/", "/posts/"]])),
     () => {
       files.delete("/posts/index.html");
       checkRoutes();
@@ -106,9 +121,9 @@ Deno.test("historical redirects, statuses, headers and withheld routes", async (
 
 Deno.test("synthetic approved policy and meaningful update, escaped feed", async () => {
   const entries = loadCollection().filter((e) =>
-    ["hello", "search"].includes(e.id)
+    ["weakness", "search"].includes(e.id)
   );
-  const article = entries.find((e) => e.id === "hello")!;
+  const article = entries.find((e) => e.id === "weakness")!;
   article.updatedAt = "2026-01-02";
   article.title = "A & B <test>";
   article.tags = ["One Tag"];
@@ -135,7 +150,7 @@ Deno.test("synthetic approved policy and meaningful update, escaped feed", async
 });
 
 Deno.test("ambiguous tag paths and invalid crawler input fail closed", () => {
-  const article = loadCollection().find((e) => e.id === "hello")!;
+  const article = loadCollection().find((e) => e.id === "weakness")!;
   const checks = [
     () => tagGroups([{ ...article, tags: ["One Tag", "one-tag"] }]),
     () =>
@@ -190,7 +205,7 @@ Deno.test("future projects require 404 until each publication and 200 thereafter
   ];
   const sources = [
     ...current.sources,
-    ...[first, second, "/posts/hello-world/"].map((route, i) => ({
+    ...[first, second, "/posts/weakness/"].map((route, i) => ({
       kind: "project",
       route,
       status: "published",
@@ -216,6 +231,6 @@ Deno.test("future projects require 404 until each publication and 200 thereafter
   expectFailure("Premature target " + second);
   check(next);
   check();
-  files.delete("/posts/hello-world/index.html");
-  expectFailure("Missing target /posts/hello-world/");
+  files.delete("/posts/weakness/index.html");
+  expectFailure("Missing target /posts/weakness/");
 });

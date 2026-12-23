@@ -242,15 +242,15 @@ under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 36 pages | 192,459 | 220,000 |
+| HTML across 35 pages | 189,127 | 220,000 |
 | Largest HTML page | 32,417 | 40,000 |
 | Stylesheet | 7,698 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
 | JavaScript across three files | 7,368 | 8,000 |
-| Search index at `/index.json` | 118,281 | 150,000 |
+| Search index at `/index.json` | 117,464 | 150,000 |
 | Media including icons, without fonts | 609,984 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 1,121,993 | 1,200,000 |
+| Entire public tree | 1,116,831 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

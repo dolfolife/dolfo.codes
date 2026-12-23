@@ -1,0 +1,8 @@
+[
+  {
+    "id": "hello",
+    "from": "/posts/hello-world/",
+    "to": "/posts/",
+    "reason": "The owner approved retiring this article in the redesign spec. The source and its original fingerprint stay."
+  }
+]
