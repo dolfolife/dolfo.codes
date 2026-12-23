@@ -86,7 +86,7 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
     repository: "https://example.org/code?a=1&b=2",
     documentation: "https://example.org/docs",
     updatedAt: "2026-02-02",
-    cover: { image: "/absolutes.jpg", alt: "Sample cover" },
+    cover: { image: "/images/workchoir/library.png", alt: "Sample cover" },
   });
   const experiment = example("experiment", "trial", {
     projects: [work.id],
@@ -110,7 +110,7 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
     minimal,
   ]);
   ensure(
-    files.has("/absolutes.jpg") &&
+    files.has("/images/workchoir/library.png") &&
       html(work.route).includes('alt="Sample cover"'),
     "cover",
   );

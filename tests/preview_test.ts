@@ -11,7 +11,7 @@ const base = "http://127.0.0.1:8001";
 const source = Deno.readTextFileSync("tests/fixtures/private-article.md");
 const article = parseLiveSource(
   "article.md",
-  source.replace("/private-image.svg", "/absolutes.jpg"),
+  source.replace("/private-image.svg", "/images/workchoir/library.png"),
 );
 const project = parseLiveSource(
   "project.md",
@@ -201,7 +201,8 @@ Deno.test("article, project revision and Lab review stay in memory and leave pub
     }
     if (draft === article) {
       ensure(
-        html.includes('src="/absolutes.jpg"') && get("/absolutes.jpg").ok,
+        html.includes('src="/images/workchoir/library.png"') &&
+          get("/images/workchoir/library.png").ok,
         "Article media",
       );
     }

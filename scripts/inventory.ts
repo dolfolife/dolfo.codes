@@ -1,4 +1,5 @@
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
+import removed from "../docs/migration-removed.json" with { type: "json" };
 import { parseSource } from "../src/content/metadata.ts";
 import { checkCollection } from "../src/content/collection.ts";
 import { inLab, redirects, tagGroups } from "../src/content/routes.ts";
@@ -108,6 +109,9 @@ export async function inventory(
     const target = targets.get(from);
     if (target && (!item || item.status === "archived")) {
       return { ...evidence, to: target, decision: "alias" };
+    }
+    if (!asset && removed.some((r) => r.route === from)) {
+      return { ...evidence, to: null, decision: "exclude-removed" };
     }
     if (item?.status === "archived") {
       return { ...evidence, to: null, decision: "exclude-archived" };

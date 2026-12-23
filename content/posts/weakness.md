@@ -23,7 +23,7 @@
 
 People struggle to provide good answers to this question because they don’t often take the time to sit and think about their weaknesses. Growing involves being aware of these weaknesses, which is part of the path to becoming a better person.
 
-I ask this question during interview to understand if people are aware of the challenging aspects of working with them and, more importantly, if they are actively working to improve those situations. However, let me share mine.
+I ask this question during interviews to understand if people are aware of the challenging aspects of working with them and, more importantly, if they are actively working to improve those situations. However, let me share mine.
 
 When I feel frustrated, my lack of trust and patience becomes evident in my work relationships, sometimes to the extent that it can affect the teams I work with and my leadership. In extreme cases, this frustration manifests as cynical behavior, typically directed at leadership after prolonged frustration from stagnation. I often mask it with dark humor, but I find relief through meditation and running to clear my mind of these thoughts. I encourage those working with me to call me out if they notice such behavior.
 

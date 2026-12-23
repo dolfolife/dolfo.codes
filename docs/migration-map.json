@@ -73,7 +73,7 @@
       "visibility": "public",
       "status": "published",
       "tags": [],
-      "bodySha256": "c0ca61715cd1ccf3ab89bbc07cbaf966e726e4439ba742996a8dfcdd76ec0d33"
+      "bodySha256": "f4d73d2c6c572419980349dc4c6e7ccca0c575b24ea567b067ac1131f5742bb3"
     },
     {
       "path": "content/posts/delegating-sponsoring.md",
@@ -89,7 +89,7 @@
       "visibility": "public",
       "status": "published",
       "tags": [],
-      "bodySha256": "08f8f7a9b888e379ef21897aa83a1563b949bc06d88a178d0e2766153cee7e38"
+      "bodySha256": "796e020ac0ccbadab6e26079b252d5da4b166147b9fde5e0bb5e6345ec24ed1d"
     },
     {
       "path": "content/posts/hello-world.md",
@@ -142,7 +142,7 @@
       "visibility": "public",
       "status": "published",
       "tags": [],
-      "bodySha256": "22c20a555da2855847c9d31fa2a464d4ec2ecbc308fe208d01da47c411a2085f"
+      "bodySha256": "3e4feaec5e3eb863318aeafff5909337184b78487ac3ac8b7e420110b4f56f2d"
     },
     {
       "path": "content/posts/team-modes.md",
@@ -158,7 +158,7 @@
       "visibility": "public",
       "status": "published",
       "tags": [],
-      "bodySha256": "89847942b2bba2bb84f0636fa732f2c329e3333e5886218ab3e88f467826235a"
+      "bodySha256": "8626b6cbc3bfc97c60efc60c3a96bad6a2804c4138a6e2c81d5005d81e418ba2"
     },
     {
       "path": "content/posts/teamwork-collaboration.md",
@@ -174,7 +174,7 @@
       "visibility": "public",
       "status": "published",
       "tags": [],
-      "bodySha256": "60964c8986a41f9c9590bd9b18435ef3705df918d4310a97645bb4c24564c7ca"
+      "bodySha256": "2bb005546ea9a0bccb92d75855a2739d53637b17c0f3e70031064da9c268c6ca"
     },
     {
       "path": "content/posts/test-drive-development.md",
@@ -190,7 +190,7 @@
       "visibility": "public",
       "status": "published",
       "tags": [],
-      "bodySha256": "47cfc5c5593cc13d2718ed5e6203d4424f30b24a7c93eb10464f09579ae4f2e4"
+      "bodySha256": "d32c6a5b84a20a984cfcdad64b0e9c6b4bd390850f1af5dad5ab42e8832ea5ca"
     },
     {
       "path": "content/posts/weakness.md",
@@ -206,7 +206,7 @@
       "visibility": "public",
       "status": "published",
       "tags": [],
-      "bodySha256": "ae191486735bbcd4eb194575cb8a9afadc5f518a8fe226c9061db25b2e473e7a"
+      "bodySha256": "118161b4ec888523f4ef3b9551e1952c14744fbf4145ca96033b05f345292e86"
     },
     {
       "path": "content/projects/ai-hub-house.md",
@@ -274,11 +274,6 @@
     }
   ],
   "assets": [
-    {
-      "path": "static/absolutes.jpg",
-      "route": "/absolutes.jpg",
-      "draftAssociated": false
-    },
     {
       "path": "static/apple-touch-icon.png",
       "route": "/apple-touch-icon.png",
@@ -652,8 +647,8 @@
       "from": "/absolutes.jpg",
       "inSnapshot": true,
       "inSavedSitemap": false,
-      "to": "/absolutes.jpg",
-      "decision": "preserve"
+      "to": null,
+      "decision": "exclude-removed"
     },
     {
       "from": "/apple-touch-icon.png",

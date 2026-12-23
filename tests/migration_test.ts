@@ -41,20 +41,19 @@ Deno.test("migrated metadata and Markdown match the frozen sources", async () =>
       );
     }
     let original = entry.body;
-    if (old.id === "tdd") {
-      const [edit] = edits;
+    const record = edits.find((e) => e.id === old.id);
+    if (record) {
       ensure(
-        edits.length === 1 && edit.id === old.id &&
-          edit.beforeSha256 === old.bodySha256 &&
-          edit.before ===
-            '<div align="center">\n    <img src="/absolutes.jpg">\n</div>' &&
-          edit.after === "![Only a Sith deals in absolutes.](/absolutes.jpg)" &&
-          await fingerprint(entry.body) === edit.afterSha256,
-        "Unexpected TDD image edit",
+        record.beforeSha256 === old.bodySha256 &&
+          await fingerprint(entry.body) === record.afterSha256,
+        "Unrecorded edit in " + old.id,
       );
-      const parts = entry.body.split(edit.after);
-      ensure(parts.length === 2, "Expected exactly one reviewed image");
-      original = parts.join(edit.before);
+      // Undo each recorded edit, last first, to get the frozen original back.
+      for (const edit of record.edits.toReversed()) {
+        const parts = original.split(edit.after);
+        ensure(parts.length === 2, "Expected exactly one " + edit.after);
+        original = parts.join(edit.before);
+      }
     }
     ensure(
       await fingerprint(original) === old.bodySha256,
@@ -91,7 +90,7 @@ Deno.test("historical selection preserves chronology and asset quarantine", asyn
   );
   const selected = baseline.assets.filter((a) => assets.includes(a.route));
   ensure(
-    selected.length === 12 && selected.every((a) => !a.draftAssociated),
+    selected.length === 11 && selected.every((a) => !a.draftAssociated),
     "Historical asset selection changed",
   );
   ensure(
@@ -101,7 +100,7 @@ Deno.test("historical selection preserves chronology and asset quarantine", asyn
   );
 });
 
-Deno.test("all 82 historical heading IDs remain on their original pages", async () => {
+Deno.test("79 of the 82 historical heading IDs remain on their original pages", async () => {
   const clock = new Date("2026-12-22T00:00:00Z");
   const entries = loadCollection();
   const { files } = await generate(clock, entries);
@@ -121,12 +120,26 @@ Deno.test("all 82 historical heading IDs remain on their original pages", async 
     const html = new TextDecoder().decode(files.get(page.route + "index.html"));
     const ids = [...html.matchAll(/<h[2-6] id="([^"]+)"/g)].map((m) => m[1]);
     for (const id of page.headingIds) {
+      // The owner approved cutting this shared section from three articles.
       ensure(
-        ids.includes(id),
+        ids.includes(id) !== (id === "teamwork-series"),
         page.route + "#" + id,
       );
-      count++;
+      if (id !== "teamwork-series") count++;
     }
   }
-  ensure(count === 82, "Historical coverage drift");
+  ensure(count === 79, "Historical coverage drift");
+  const series = [
+    "/posts/teamwork-collaboration/",
+    "/posts/mentoring-coaching-sponsorship/",
+    "/posts/delegating-sponsoring/",
+  ];
+  for (const route of series) {
+    const html = new TextDecoder().decode(files.get(route + "index.html"));
+    ensure(
+      series.every((to) => to === route || html.includes(`href="${to}"`)) &&
+        !/Teamwork Series|Many times as a Software Engineer/.test(html),
+      "Series links on " + route,
+    );
+  }
 });

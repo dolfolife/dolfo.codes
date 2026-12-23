@@ -171,8 +171,9 @@ column in `src/render/pages.ts`.
   group, newest first. Relationships past the third are left out here and
   stay in the catalogs.
 - Pandoc headings keep their generated IDs at every level, even when a body
-  heading moves from level one to two. The frozen snapshot tests protect 82
-  historical targets on their original routes.
+  heading moves from level one to two. The frozen snapshot tests protect 79
+  of the 82 historical targets on their original routes. The other three were
+  the “Teamwork Series” headings, cut with the owner's approval.
 - `reading.js` loads only on articles with a contents list and pages with
   code.
 
@@ -276,15 +277,15 @@ under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 17 pages | 154,733 | 220,000 |
-| Largest HTML page | 31,687 | 40,000 |
+| HTML across 17 pages | 150,035 | 220,000 |
+| Largest HTML page | 31,689 | 40,000 |
 | Stylesheet | 10,578 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
 | JavaScript across three files | 7,895 | 8,000 |
-| Search index at `/index.json` | 117,464 | 150,000 |
-| Media including icons, without fonts | 609,984 | 770,000 |
+| Search index at `/index.json` | 111,342 | 150,000 |
+| Media including icons, without fonts | 540,580 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 1,084,739 | 1,200,000 |
+| Entire public tree | 1,004,515 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

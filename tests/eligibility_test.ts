@@ -1,6 +1,5 @@
 import { generate } from "../src/build.ts";
 import { checkIsolation } from "../scripts/check_pages.ts";
-import edits from "../docs/migration-edits.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import retired from "../docs/migration-retired.json" with { type: "json" };
 import { loadCollection } from "../src/content/collection.ts";
@@ -71,8 +70,9 @@ Deno.test("fixed-clock selection is deterministic and excludes draft bodies and 
   );
   ensure(
     baseline.assets.every((a) =>
-      result.assets.includes(a.route) === !a.draftAssociated
-    ) && result.assets.includes("/absolutes.jpg"),
+      result.assets.includes(a.route) ===
+        (!a.draftAssociated && a.route !== "/absolutes.jpg")
+    ),
     "Wrong asset selection",
   );
   ensure(
@@ -171,7 +171,10 @@ Deno.test("public relationships cannot resolve through private records", async (
 Deno.test("reject unsafe and unauthorized destinations", async () => {
   const tdd = loadCollection().find((entry) => entry.id === "tdd");
   ensure(tdd, "Missing TDD article");
-  await rejects([{ ...tdd, body: edits[0].before }], "Raw markup");
+  await rejects(
+    [{ ...tdd, body: '<div><img src="/absolutes.jpg"></div>' }],
+    "Raw markup",
+  );
   await rejects(
     [{ ...example, body: '<img src="/private-image.svg">' }],
     "Raw markup",

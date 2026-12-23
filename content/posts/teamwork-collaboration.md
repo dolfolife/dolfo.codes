@@ -23,28 +23,18 @@
 }
 ---
 
-Many times as a Software Engineer you might have realized you grown your toolset of skills and feel you deserve a promotion. However, during the promotion cycle, your manager gave you feedback that for you to get promoted you need to grow others around you. This statement might have puzzled you, since when has your performance as an individual contributor had anything to do with other people? It is called the Individual Contributor path for a reason, no?
-
-While you may excel in your technical skills and abilities, it's important to remember that most software engineering positions involve working with a team. Collaboration between developers, product managers, and designers can lead to better products and make you a valuable member of the team.
-
-## Teamwork Series
-
-We can define Software Engineering as the union of people, processes, and products to enable the continuous delivery of value to our end users. There can be no promotion if the team does not grow with it.
-
-"Teamwork" is a series of posts where I will be sharing my learnings from topics surrounding working with teams like [Team Cohesion](/posts/teamwork-collaboration), [Coaching and Mentoring](/posts/mentoring-coaching-sponsorship), [Delegating and Sponsoring](/posts/delegating-sponsoring), and others from the perspective of an Engineering Manager. These tools will allow you to support and lead your tech team grow with you.
-
 ## Team Cohesion
-In my first post, I will be talking about Team Cohesion especially working on agile development. Teamwork plays a crucial role in agile, an approach to software development that emphasizes continuous delivery, iterative development, and the ability to quickly respond to change.
+In this post, I will be talking about Team Cohesion, especially when working on agile development. Teamwork plays a crucial role in agile, an approach to software development that emphasizes continuous delivery, iterative development, and the ability to quickly respond to change.
 
-In an agile team, everyone works together closely to create high-quality software products. According to the [Society for Human Resource Management](https://www.shrm.org), teamwork and collaboration are one of the top skills that employers look for in job candidates. Therefore, to achieve success as a Software Engineer, you need to work well with others.
+In an agile team, everyone works together closely to create high-quality software products. According to the [Society for Human Resource Management](https://www.shrm.org), teamwork and collaboration are among the top skills that employers look for in job candidates. Therefore, to achieve success as a Software Engineer, you need to work well with others.
 
-For everyone working together, team members need to click like pieces of a clock to move the arms in sync. But we are all different. We have different backgrounds, different personalities, and different ways of working. But, we need to find a way to coordinate our efforts in a direction that works for everyone despite our different strengths and weaknesses including unique ways of communicating, learning, and growing.
+For everyone working together, team members need to click like pieces of a clock to move the arms in sync. But we are all different. We have different backgrounds, different personalities, and different ways of working. But we need to find a way to coordinate our efforts in a direction that works for everyone despite our different strengths and weaknesses, including unique ways of communicating, learning, and growing.
 
 ## What can the team do?
 There are times when team members might not be able to work together as a team. This is where the role of an Engineering Manager comes in. The Engineering Manager is responsible for ensuring that the team is working together effectively and efficiently. One of the most important skills that an Engineering Manager needs to have is to build team cohesion. Team cohesion is the degree to which team members are attracted to, motivated by, and committed to the team. It is the glue that holds the team together, and the reason why people stay in a team and work together to achieve a common goal. Let's talk about some of the tools that could help you build team cohesion.
 
 ### Team user manual
-One of the tools that an Engineering Manager can use to build team cohesion is the team user manual. The team user manual is a document that describes the team's culture, values, and processes. It is a living document that is constantly updated and improved, and It is shared with all team members and stakeholders. It is a document that is used to onboard new team members and to help them understand the team's culture and processes.
+One of the tools that an Engineering Manager can use to build team cohesion is the team user manual. The team user manual is a document that describes the team's culture, values, and processes. It is a living document that is constantly updated and improved, and it is shared with all team members and stakeholders. It is a document that is used to onboard new team members and to help them understand the team's culture and processes.
 
 The process of building one requires the inclusion of all team members, and how do we achieve it? We need to start by asking all team members to write their user manuals. The manual describes the team member's preferred way of working, communicating, learning, and growing. If you want to see an example of one, [here](https://github.com/dolfolife/dolfolife/blob/main/user-manual/README.md) is mine.
 
@@ -53,11 +43,11 @@ Once all team members have written their user manuals, the Engineering Manager n
 We can describe the team user manual as the common set of rules that the team members follow to work together effectively and efficiently without stepping on each other's toes or forcing others to change their ways of working. It deletes bias from leadership and includes everyone in the process of building the team.
 
 ### Team Charter
-Another tool that an Engineering Manager can use to build team cohesion is the team charter. The team charter is a document that describes the team's mission, vision, and values. It is another living document that is constantly updated and improved, and It is shared with all team members and stakeholders. The team charter is built with the input of the 3 main users of a team: the team members, the stakeholders, and the customers.
+Another tool that an Engineering Manager can use to build team cohesion is the team charter. The team charter is a document that describes the team's mission, vision, and values. It is another living document that is constantly updated and improved, and it is shared with all team members and stakeholders. The team charter is built with the input of the 3 main users of a team: the team members, the stakeholders, and the customers.
 
-The sections of this document include the purpose of the team, the team's mission statement, the team's values, and the engineering principles to follow in the software engineering process. It should describe who are the customers and the market research done to understand their needs. You can also include the structure of the team and relevant information like the team user manual.
+The sections of this document include the purpose of the team, the team's mission statement, the team's values, and the engineering principles to follow in the software engineering process. It should describe who the customers are and the market research done to understand their needs. You can also include the structure of the team and relevant information like the team user manual.
 
-Finally, it roadmaps the strategy and the actions the team will take in the next 3 to 6 months to solve these needs. One of the most efficient ways to drive this effort is with the [Object Key Results methodology](https://rework.withgoogle.com/guides/set-goals-with-okrs/steps/introduction/).
+Finally, it roadmaps the strategy and the actions the team will take in the next 3 to 6 months to solve these needs. One of the most efficient ways to drive this effort is with the [Objectives and Key Results methodology](https://rework.withgoogle.com/guides/set-goals-with-okrs/steps/introduction/).
 
 This document is a living document that is constantly updated and improved when any of its parts pivots or there are new learnings from the customers. It is a document that is used to onboard new team members and to help them understand the team's mission, vision, and values. It is also used to communicate with stakeholders and customers about the team's strategy and the actions the team will take. The Team Charter connects the stakeholders, the customers, and the team members on a common goal.
 
@@ -72,7 +62,7 @@ At any given moment every team member can read the roadmap and understand the pr
 
 ### Effective Communication
 
-Something worst than not collaborating is collaborating poorly. Effective communication is the key to building team cohesion. It is the key to building trust and making sure that everyone is on the same page, and making sure that everyone is working on the most valuable thing to work on. 
+Something worse than not collaborating is collaborating poorly. Effective communication is the key to building team cohesion. It is the key to building trust and making sure that everyone is on the same page, and making sure that everyone is working on the most valuable thing to work on. 
 
 We need to communicate in a way that is clear, concise, and actionable. 
 
@@ -87,7 +77,7 @@ We need to communicate in a way that is clear, concise, and actionable.
 1. **Provide regular updates:** Regular check-ins can help to keep everyone informed of the team's progress and any changes in direction. This helps to avoid surprises and allows team members to adjust their work accordingly.
 
 ## Conclusion
-In this post, we talked about the importance of team cohesion in agile development. We also talked about the tools that you can use to build team cohesion and grow the team around you. To collaborate effectively we need to understand who we are, how we want to work, what are the most valuable objectives to work on, and how are we going to communicate to update each other. In my next post, I will be talking about Coaching and Mentoring and how to do it effectively. I will also be talking about the different types of coaching and mentoring and how to choose the right one for your team.
+In this post, we talked about the importance of team cohesion in agile development. We also talked about the tools that you can use to build team cohesion and grow the team around you. To collaborate effectively we need to understand who we are, how we want to work, what the most valuable objectives to work on are, and how we are going to communicate to update each other. In my next post, I will be talking about [Coaching and Mentoring](/posts/mentoring-coaching-sponsorship/) and how to do it effectively. I will also be talking about the different types of coaching and mentoring and how to choose the right one for your team.
 
 ## References
 - [The Agile Manifesto](https://agilemanifesto.org/)

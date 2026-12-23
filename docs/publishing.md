@@ -55,8 +55,8 @@ as their publication date and omit `updatedAt`.
 
 Pandoc reads eligible bodies from stdin using sandboxed CommonMark and emits
 JSON for destination checks. Asset selection and rendering reject raw HTML,
-including the former TDD image block. Use Markdown images with meaningful
-alternative text and an approved asset path. The [TDD image edit](migration.md#reviewed-tdd-image-edit)
+including HTML image blocks. Use Markdown images with meaningful
+alternative text and an approved asset path. The [article edits](migration.md#reviewed-article-edits)
 documents the review and preservation checks for that historical body.
 
 ## Product review

@@ -23,29 +23,19 @@
 }
 ---
 
-Many times as a Software Engineer you might have realized you grown your toolset of skills and feel you deserve a promotion. However, during the promotion cycle, your manager gave you feedback that for you to get promoted you need to grow others around you. This statement might have puzzled you, since when has your performance as an individual contributor had anything to do with other people? It is called the Individual Contributor path for a reason, no?
-
-While you may excel in your technical skills and abilities, it's important to remember that most software engineering positions involve working with a team. Collaboration between developers, product managers, and designers can lead to better products and make you a valuable member of the team.
-
-## Teamwork Series
-
-We can define Software Engineering as the union of people, processes, and products to enable the continuous delivery of value to our end users. There can be no promotion if the team does not grow with it.
-
-"Teamwork" is a series of posts where I will be sharing my learnings from topics surrounding working with teams like [Team Cohesion](/posts/teamwork-collaboration), [Coaching and Mentoring](/posts/mentoring-coaching-sponsorship), [Delegating and Sponsoring](/posts/delegating-sponsoring), and others from the perspective of an Engineering Manager. These tools will allow you to support and lead your tech team grow with you.
-
 ## Mentoring and Coaching
 
-In this post, I want to talk about the differences and practical approach to mentor and coach. Even though they are similar, they are situational depending not only on the person you are working with but your own experience and needs of the individual. We can define mentoring as the act of sharing your experience and knowledge with someone to create a learning environment. On the other hand, coaching is the act of guiding someone  with open question to find the answers to their own questions. 
+In this post, I want to talk about the differences and practical approaches to mentoring and coaching. Even though they are similar, they are situational depending not only on the person you are working with but also on your own experience and the needs of the individual. We can define mentoring as the act of sharing your experience and knowledge with someone to create a learning environment. On the other hand, coaching is the act of guiding someone with open questions to find the answers to their own questions. 
 
 ## My learnings
 
-During early times as an engineering manager at Pivotal, I had the opportunity to meet Lara Hogan, author of the book [Resilient Management](https://resilient-management.com/). In this book, she talks about the different tools you have as a leader to help your team grow.
+During my early times as an engineering manager at Pivotal, I had the opportunity to meet Lara Hogan, author of the book [Resilient Management](https://resilient-management.com/). In this book, she talks about the different tools you have as a leader to help your team grow.
 
 This book and her working sessions helped me understand the difference between mentoring and coaching, and the difference between being encouraging and being direct when it comes to the interactions you have with reports about their work. In this post I will focus on the first part, mentoring and coaching.
 
 ## What is mentorship?
 
-The goal of mentorship is to bring a different perspective to the subject of a topic you have experience with. Usually you explain by example what you did in their position and what was the tradeoff you observed and let the subject absorb and assimilate the situation they are in with your story. 
+The goal of mentorship is to bring a different perspective to the subject of a topic you have experience with. Usually you explain by example what you did in their position and what tradeoff you observed and let the subject absorb and assimilate the situation they are in with your story. 
 
 In order to mentor you need experience in the field of the mentee’s problem. If this is not a possibility, you might need to find someone in the team that could mentor the person. 
 
@@ -53,7 +43,7 @@ In order to mentor you need experience in the field of the mentee’s problem. I
 
 Coaching is when you navigate the subject in their own thoughts and help them ask the right questions so they map the path from the problem to the possible solutions. You create the environment so that the individual can get the right information from their own experience. 
 
-This is why if you are an expert of the domain you might lean the questions to your past experiences and deviate from the individual experience and thoughts. It is easier to coach when you do not know the domain of the person you are coaching.
+This is why, if you are an expert in the domain, you might lean the questions toward your past experiences and deviate from the individual's experience and thoughts. It is easier to coach when you do not know the domain of the person you are coaching.
 
 ## What to keep in mind while mentoring and coaching
 
@@ -71,7 +61,7 @@ When mentoring and coaching, it is important to keep in mind the following key p
 
 ## Coaching Key Points
 
-When coaching someone, particularly in a professional setting, there are several key points to pay attention to ensure the process is effective and beneficial for the individual being coached. Here are some crucial aspects to consider:
+When coaching someone, particularly in a professional setting, there are several key points to pay attention to in order to ensure the process is effective and beneficial for the individual being coached. Here are some crucial aspects to consider:
 
 **Active Listening**. This is the most important aspect of coaching. You need to listen to the person you are coaching and understand their perspective. This will help you ask the right questions and guide them in the right direction.
 
@@ -98,7 +88,7 @@ Like most problems of two variables, we can create a 2x2 table to help us unders
 
 ### You don't know the domain and the individual knows the domain
 
-The advice is to **coach**. This might the best situation for bias since you are not an expert in the domain they need help with.
+The advice is to **coach**. This might be the best situation for bias since you are not an expert in the domain they need help with.
 
 Even if the coachee is more knowledgeable in a certain area, a coach can still facilitate growth and development by asking powerful questions, providing feedback, and helping the coachee explore new perspectives and solutions.
 
@@ -106,7 +96,7 @@ Even if the coachee is more knowledgeable in a certain area, a coach can still f
 
 The advice is to **mentor**. You can share your experiences and knowledge with the individual to help them grow and develop in the domain they are not familiar with.
 
-You can provide specific guidance, share knowledge, and offer advice based on their expertise, which is particularly beneficial for someone less experienced in the domain.
+You can provide specific guidance, share knowledge, and offer advice based on your expertise, which is particularly beneficial for someone less experienced in the domain.
 
 ### You don't know the domain and the individual doesn't know the domain
 
@@ -116,7 +106,7 @@ When both parties are less experienced in a specific domain, you can still effec
 
 ### You know the domain and the individual knows the domain
 
-In this scenario you are advice to utilize **advanced mentoring or coaching** and **peer mentoring**.
+In this scenario you are advised to utilize **advanced mentoring or coaching** and **peer mentoring**.
 
 In scenarios where both parties are highly experienced, the relationship can focus on advanced or niche topics by coaching or mentoring the details, with the possibility of mutual learning (peer mentoring).
 
@@ -124,7 +114,7 @@ In scenarios where both parties are highly experienced, the relationship can foc
 
 Mentoring and coaching are both important tools for helping individuals grow and develop. They are similar in many ways, but they are also different and should be used in different situations. By understanding the differences between mentoring and coaching, and when to use each, you can effectively support the growth and development of the individuals you work with.
 
-In the next post, I will be talking about the importance of Delegating and Sponsoring in the growth of your team.
+In the next post, I will be talking about the importance of [Delegating and Sponsoring](/posts/delegating-sponsoring/) in the growth of your team.
 
 ## References
 - [Resilient Management](https://resilient-management.com/) by Lara Hogan.

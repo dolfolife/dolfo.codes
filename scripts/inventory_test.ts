@@ -2,6 +2,7 @@ import { inventory, serialize } from "./inventory.ts";
 
 import edits from "../docs/migration-edits.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
+import removed from "../docs/migration-removed.json" with { type: "json" };
 import retired from "../docs/migration-retired.json" with { type: "json" };
 import { redirects } from "../src/content/routes.ts";
 
@@ -26,14 +27,14 @@ Deno.test("legacy corpus and snapshot discrepancies", async () => {
   );
   assert(routes.length === 60, "historical paths");
   const current = await inventory();
-  const [edit] = edits;
   assert(
-    edits.length === 1 && edit.id === "tdd" &&
-      edit.beforeSha256 === sources.find((s) => s.id === "tdd")?.bodySha256 &&
-      edit.afterSha256 ===
-        "47cfc5c5593cc13d2718ed5e6203d4424f30b24a7c93eb10464f09579ae4f2e4" &&
-      edit.reason.trim(),
-    "Expected only the reviewed TDD image edit",
+    edits.map((e) => e.id).sort().join() ===
+        "cohesion,delegation,delivery-modes,hiring,mentoring,tdd,weakness" &&
+      edits.every((e) =>
+        e.beforeSha256 === sources.find((s) => s.id === e.id)?.bodySha256 &&
+        e.edits.length && e.edits.every((edit) => edit.reason.trim())
+      ),
+    "Expected only the reviewed article edits, each with a reason",
   );
   assert(
     retired.map((r) => r.id).join() === "hello" &&
@@ -51,7 +52,8 @@ Deno.test("legacy corpus and snapshot discrepancies", async () => {
         now.author === old.author &&
         now.title === old.title && now.date === old.date &&
         now.bodySha256 ===
-          (old.id === "tdd" ? edit.afterSha256 : old.bodySha256) &&
+          (edits.find((e) => e.id === old.id)?.afterSha256 ??
+            old.bodySha256) &&
         now.status ===
           (old.draft
             ? "draft"
@@ -62,21 +64,32 @@ Deno.test("legacy corpus and snapshot discrepancies", async () => {
       old.path,
     );
   }
+  assert(
+    removed.map((r) => r.route).join() === "/absolutes.jpg" &&
+      removed.every((r) =>
+        r.reason.trim() && assets.some((a) => a.route === r.route)
+      ),
+    "Expected only the approved removed image",
+  );
   for (const old of assets) {
+    const gone = removed.some((r) => r.route === old.route);
     assert(
       current.assets.some((a) =>
         a.path === old.path && a.draftAssociated === old.draftAssociated
-      ),
+      ) !== gone,
       old.path,
     );
   }
   for (const row of routes) {
     const moved = retired.some((r) => r.from === row.from) ||
       /^\/(?:tags|categories)\/(?:[a-z0-9-]+\/)?$/.test(row.from);
+    const gone = removed.some((r) => r.route === row.from);
     assert(
       current.routes.some((r) =>
-        r.from === row.from && r.to === (moved ? "/posts/" : row.to) &&
-        r.decision === (moved ? "alias" : row.decision)
+        r.from === row.from &&
+        r.to === (moved ? "/posts/" : gone ? null : row.to) &&
+        r.decision ===
+          (moved ? "alias" : gone ? "exclude-removed" : row.decision)
       ),
       row.from,
     );

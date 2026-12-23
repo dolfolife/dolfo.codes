@@ -23,19 +23,9 @@
 }
 ---
 
-Many times as a Software Engineer you might have realized you grown your toolset of skills and feel you deserve a promotion. However, during the promotion cycle, your manager gave you feedback that for you to get promoted you need to grow others around you. This statement might have puzzled you, since when has your performance as an individual contributor had anything to do with other people? It is called the Individual Contributor path for a reason, no?
-
-While you may excel in your technical skills and abilities, it's important to remember that most software engineering positions involve working with a team. Collaboration between developers, product managers, and designers can lead to better products and make you a valuable member of the team.
-
-## Teamwork Series
-
-We can define Software Engineering as the union of people, processes, and products to enable the continuous delivery of value to our end users. There can be no promotion if the team does not grow with it.
-
-"Teamwork" is a series of posts where I will be sharing my learnings from topics surrounding working with teams like [Team Cohesion](/posts/teamwork-collaboration), [Coaching and Mentoring](/posts/mentoring-coaching-sponsorship), [Delegating and Sponsoring](/posts/delegating-sponsoring), and others from the perspective of an Engineering Manager. These tools will allow you to support and lead your tech team grow with you.
-
 ## Delegating and Sponsoring
 
-In the dynamic world of software engineering, effective leadership transcends beyond just managing tasks and projects. It involves mastering the arts of delegation and sponsorship -- two pivotal skills that can significantly enhance team performance, foster professional growth, and drive innovation.
+In the dynamic world of software engineering, effective leadership goes beyond just managing tasks and projects. It involves mastering the arts of delegation and sponsorship—two pivotal skills that can significantly enhance team performance, foster professional growth, and drive innovation.
 
 Understanding when and how to delegate tasks, as well as how to sponsor and advocate for your team members, can set you apart as a leader in the tech industry. Delegation and sponsorship share some similarities in their focus on developing team members and enhancing team performance, but they also have distinct differences in their approach and objectives.
 
@@ -52,7 +42,7 @@ Effective delegation requires choosing the right tasks to delegate, selecting th
 - **Select the Right People:** Consider the skills, interests, and developmental needs of your team members when delegating tasks.
 - **Provide Clear Expectations:** Clearly communicate the task objectives, deadlines, and any relevant information to ensure understanding and alignment.
 - **Empower with Authority:** Ensure that team members have the authority and resources they need to complete the task successfully.
-Monitor Progress and Provide Feedback: Check in periodically to monitor progress, offer guidance, and provide constructive feedback.
+- **Monitor Progress and Provide Feedback:** Check in periodically to monitor progress, offer guidance, and provide constructive feedback.
 
 ## Sponsorship
 Sponsorship goes beyond mentorship; it involves actively advocating for and investing in the professional development of team members. A sponsor not only offers guidance and support but also uses their influence to open doors and create opportunities for those they sponsor.
@@ -74,7 +64,7 @@ This role is crucial for career development and often involves a personal commit
 ## Differences
 Though both delegation and sponsorship aim to develop team members and enhance team performance, they differ in several key aspects:
 
-- **Scope and Focus:** Delegation is task-oriented; it's about assigning specific tasks or projects to team members. Sponsorship is relationship-oriented, focusing on the long-term career development of the individual and often involves a personal commitment to their success.
+- **Scope and Focus:** Delegation is task-oriented; it's about assigning specific tasks or projects to team members. Sponsorship is relationship-oriented, focusing on the long-term career development of the individual and often involving a personal commitment to their success.
 
 - **Level of Involvement:** In delegation, once a task is assigned, the leader typically steps back, providing guidance and support as needed but allowing the team member to take ownership. In sponsorship, the leader is actively involved in advocating for the individual's career advancement, which includes creating opportunities and promoting their achievements within the organization.
 
