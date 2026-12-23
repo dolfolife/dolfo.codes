@@ -6,7 +6,7 @@ import {
 import { exportRelease } from "../scripts/export_release.ts";
 import { packageVercel } from "../scripts/package_vercel.ts";
 import { generate } from "../src/build.ts";
-import { origin } from "../src/content/routes.ts";
+import { origin, redirects } from "../src/content/routes.ts";
 import { ensure } from "../src/content/validate.ts";
 import { preview } from "../src/preview.ts";
 
@@ -118,8 +118,7 @@ Deno.test("v3 package preserves public bytes and preview routing", () =>
         ),
         "/posts/page/1",
         "/posts/page/1/",
-        "/posts/hello-world",
-        "/posts/hello-world/",
+        ...[...redirects(files).keys()].flatMap((p) => [p, p.slice(0, -1)]),
         "/posts/page/10/",
         "/missing",
         "/robots.txt",

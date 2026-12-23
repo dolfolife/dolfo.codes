@@ -1,7 +1,7 @@
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { parseSource } from "../src/content/metadata.ts";
 import { checkCollection } from "../src/content/collection.ts";
-import { aliases } from "../src/content/routes.ts";
+import { inLab, redirects, tagGroups } from "../src/content/routes.ts";
 import type { Entry } from "../src/content/types.ts";
 
 const read = Deno.readTextFileSync;
@@ -82,10 +82,18 @@ export async function inventory(
   const sitemap = baseline.routes.filter((r) => r.inSavedSitemap).map((r) =>
     r.from
   );
+  const shown = entries.filter((e) => e.status === "published");
+  const targets = redirects(
+    new Map([
+      ...[...tagGroups(shown).keys()].map((route) => [route + "index.xml", 1]),
+      ...(shown.some(inLab) ? [["/lab/index.html", 1]] : []),
+    ] as [string, number][]),
+  );
   const paths = new Set(
     [...sources, ...assets, ...saved].map((item) => item.route).concat(
       baseline.routes.map((r) => r.from),
       sitemap,
+      [...targets.keys()],
     ),
   );
   const routes = [...paths].sort().map((from) => {
@@ -97,7 +105,7 @@ export async function inventory(
       inSnapshot,
       inSavedSitemap: sitemap.includes(from),
     };
-    const target = aliases.get(from);
+    const target = targets.get(from);
     if (target && (!item || item.status === "archived")) {
       return { ...evidence, to: target, decision: "alias" };
     }

@@ -358,7 +358,7 @@ def check_knowledge(root, resources, expected):
                 yield f"{path}: inconsistent knowledge catalog"
         except (OSError, ValueError):
             yield f"{path}: missing or malformed knowledge catalog"
-    paths = ["/agents/", *catalogs, "/posts/", "/topics/", "/projects/", "/lab/", "/about/"]
+    paths = ["/agents/", *catalogs, "/posts/", "/projects/", "/lab/", "/about/"]
     if (root / "llms.txt").is_file():
         raw = (root / "llms.txt").read_text()
         urls = re.findall(r"^- \[[^\]\n]+\]\(([^)]+)\)$", raw, re.M)
@@ -450,17 +450,12 @@ def check_site(root, manifest):
 
     articles = of_type("article")
     projects = of_type("project")
-    lab = of_type("experiment") + of_type("playbook") + [
-        r["route"] for r in resources if r["type"] == "article" and r["id"] == "docker-sandboxes"]
+    lab = of_type("experiment") + of_type("playbook")
     if not articles:
         yield "missing articles"
-    groups = {}
-    for article in resources:
-        for topic in article["topics"]:
-            if topic not in TOPICS:
-                yield "invalid topic"
-                return
-            groups.setdefault(f"/topics/{topic}/", []).append(article["route"])
+    if any(topic not in TOPICS for r in resources for topic in r["topics"]):
+        yield "invalid topic"
+        return
 
     def order(article):
         if not article.get("publishedAt"):
@@ -472,13 +467,13 @@ def check_site(root, manifest):
 
     if resources != sorted(resources, key=order):
         yield "incorrect chronology"
-    generated = {"/agents/", "/", "/posts/", "/posts/archive/", "/topics/", *groups}
+    generated = {"/agents/", "/", "/posts/"}
     writes = [r["route"] for group in GROUPS for r in resources
               if r["type"] == "article" and r.get("group") == group]
     if sorted(writes) != sorted(articles):
         yield "article without a known group"
     marks = [r["id"] in FEATURED for route in writes for r in resources if r["route"] == route]
-    listings = {**groups, "/posts/": writes, "/posts/archive/": articles, "/search/": routes}
+    listings = {"/posts/": writes, "/search/": routes}
     if projects:
         generated.add("/projects/")
         listings["/projects/"] = projects
@@ -490,10 +485,6 @@ def check_site(root, manifest):
     feeds = compatibility(resources)
     feed_paths = {route + "index.xml" for route in feeds}
     artifacts += ["/404.html", "/sitemap.xml", *feed_paths]
-    for route, items in feeds.items():
-        if route.startswith(("/categories/", "/tags/")):
-            generated.add(route)
-            listings[route] = [item["route"] for item in items]
     expected = generated | {"/search/", *routes}
     if (sorted(generated) != sorted(manifest["generated"]) or manifest["utilities"] != ["/search/"]
             or set(routes) & {"/search/", "/projects/", "/lab/", "/lab/playbooks/", *generated}
@@ -570,14 +561,11 @@ def check_site(root, manifest):
             if not all(page.headings) or page.toc != (targets if len(targets) >= 2 else []):
                 yield f"{route}: invalid table of contents"
         if route in listings:
-            linked = [ref for ref in page.main_links if ref in routes or (route == "/tags/" and ref.startswith("/tags/") and ref.endswith("/"))]
+            linked = [ref for ref in page.main_links if ref in routes]
             if linked != listings[route]:
                 yield f"{route}: incorrect resource listing"
         if route == "/posts/" and page.featured != marks:
             yield "incorrect featured articles"
-        if route == "/topics/":
-            if {ref for _, ref in page.references if ref in groups} != set(groups):
-                yield "incomplete topic directory"
         if not page.title.strip() or page.landmarks or page.canonicals != ([] if route == "/404.html" else [ORIGIN + route]):
             yield f"{route}: invalid heading, landmarks or canonical"
         for error in page.errors:
@@ -610,7 +598,7 @@ def check_site(root, manifest):
             continue
         if (page.metadata != [structured(entry)] or page.languages != [entry["language"]]
                 or not any(t.split(" · ", 1)[0] == "By " + AUTHORS[entry["author"]]["name"] for t in page.text)
-                or page.topic_links != [f"/topics/{topic}/" for topic in entry["topics"]]
+                or page.topic_links
                 or (entry.get("summary") and entry["summary"] not in page.text)):
             yield f"{route}: inconsistent JSON-LD or visible metadata"
         if page.dates != [entry[key] for key in ("publishedAt", "updatedAt") if entry.get(key)]:

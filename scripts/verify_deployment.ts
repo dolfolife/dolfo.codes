@@ -1,7 +1,7 @@
 import {
-  aliases,
   contentType,
   origin,
+  redirects,
   responseHeaders,
 } from "../src/content/routes.ts";
 import { ensure } from "../src/content/validate.ts";
@@ -172,7 +172,7 @@ export async function verifyDeployment(
   ) {
     await check(path);
   }
-  for (const [from, to] of aliases) {
+  for (const [from, to] of redirects(files)) {
     await check(from, 308, to);
     await check(from.slice(0, -1), 308, to);
     await check(to);

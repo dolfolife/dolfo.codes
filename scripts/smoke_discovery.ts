@@ -46,11 +46,13 @@ export async function smoke(
       article.topics.includes(topic.id),
     "Missing topic article",
   );
+  const moved = preview(files, new Request(topic.canonical));
   ensure(
-    (await html(topic.canonical)).includes(
-      'href="' + new URL(article.canonical).pathname + '"',
-    ),
-    "Missing topic link",
+    moved.status === 308 && moved.headers.get("location") === "/posts/" &&
+      (await html("/posts/")).includes(
+        'href="' + new URL(article.canonical).pathname + '"',
+      ),
+    "Topic must lead to its article through Dolfo Writes",
   );
   const mirrors = guide.includes('href="/knowledge/markdown.json"')
     ? (await catalog("/knowledge/markdown.json", "mirrors")).mirrors

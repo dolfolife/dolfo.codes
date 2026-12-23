@@ -35,7 +35,8 @@ export function catalogs(entries: Entry[], groups: ReturnType<typeof hubs>) {
       topics: groups.map((g) => ({
         id: g.id,
         name: topics[g.id],
-        canonical: origin + g.route,
+        // These addresses redirect to Dolfo Writes. The v1 shape requires them.
+        canonical: `${origin}/topics/${g.id}/`,
         resourceIds: g.posts.map((e) => e.id),
       })),
     },

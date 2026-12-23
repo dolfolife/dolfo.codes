@@ -6,7 +6,7 @@ The static build exposes read-only discovery. HTML at each absolute `canonical` 
 | --- | --- | --- |
 | `/agents/` | HTML | Retrieval and attribution guide |
 | `/knowledge/index.json` | JSON | Ordered `resources` from the public editorial collection |
-| `/knowledge/topics.json` | JSON | Populated `topics` with IDs, names, canonical hubs and `resourceIds` |
+| `/knowledge/topics.json` | JSON | Populated `topics` with IDs, names, original addresses and `resourceIds` |
 | `/knowledge/projects.json` | JSON | `projects` with IDs, canonical URLs, lifecycle and linked `resourceIds` |
 | `/knowledge/markdown.json` | Optional JSON | Approved IDs and absolute Markdown URLs |
 | `/knowledge/content/<id>.md` | Optional Markdown | Approved text with attribution |
@@ -27,6 +27,9 @@ validators or fall back to canonical HTML for unfamiliar values. Follow the
 canonical URL for project links. Neither catalog includes `website` or
 `websitePurpose`. A `beta` lifecycle alone says nothing about waitlist availability. A project’s summary may be its entire description.
 
+- A topic’s `canonical` is its original address. It redirects permanently to
+  Dolfo Writes at `/posts/`, because topics no longer have pages. Use
+  `resourceIds` to find a topic’s entries.
 - `topics` contains controlled topic IDs. Topic membership follows resource order.
 - `related` and `projects` are outgoing explicit resource IDs. Each project’s `resourceIds` combines incoming and outgoing explicit links in resource order. Shared-topic suggestions on HTML pages do not establish an editorial relationship.
 - Optional `translationOf` points to the original resource in another language.
@@ -68,8 +71,9 @@ Keep quotations distinct from interpretation. Preserve the difference between pe
   Summaries, when available, are plain text escaped for HTML inside XML.
   RSS dates use GMT to whole seconds. A date-only publication uses midnight
   UTC for serialization. Cite the original precision from HTML or the catalog.
-- `/tags/index.xml` lists public article tag directories. Each supported
-  directory has an article feed, for example `/tags/ai/index.xml`.
+- `/tags/index.xml` lists public article tags. Each supported tag has an
+  article feed, for example `/tags/ai/index.xml`. The tag pages redirect to
+  `/posts/`, and the feeds keep their addresses.
   `/categories/index.xml` has no items because there are no category records.
 - `/sitemap.xml` lists canonical HTML, including Search and navigation.
   A resource uses its substantive update date or original publication date

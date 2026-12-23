@@ -694,8 +694,8 @@
       "from": "/categories/",
       "inSnapshot": true,
       "inSavedSitemap": true,
-      "to": "/categories/",
-      "decision": "preserve"
+      "to": "/posts/",
+      "decision": "alias"
     },
     {
       "from": "/categories/index.xml",
@@ -817,6 +817,13 @@
       "decision": "preserve"
     },
     {
+      "from": "/lab/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/posts/",
+      "decision": "alias"
+    },
+    {
       "from": "/posts/",
       "inSnapshot": true,
       "inSavedSitemap": true,
@@ -829,6 +836,13 @@
       "inSavedSitemap": false,
       "to": null,
       "decision": "exclude-draft"
+    },
+    {
+      "from": "/posts/archive/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/posts/",
+      "decision": "alias"
     },
     {
       "from": "/posts/building-my-personal-agentic-platform-with-docker-sandboxes/",
@@ -967,15 +981,15 @@
       "from": "/tags/",
       "inSnapshot": true,
       "inSavedSitemap": true,
-      "to": "/tags/",
-      "decision": "preserve"
+      "to": "/posts/",
+      "decision": "alias"
     },
     {
       "from": "/tags/ai/",
       "inSnapshot": false,
       "inSavedSitemap": false,
-      "to": "/tags/ai/",
-      "decision": "verify-taxonomy"
+      "to": "/posts/",
+      "decision": "alias"
     },
     {
       "from": "/tags/ai/index.xml",
@@ -988,8 +1002,8 @@
       "from": "/tags/docker/",
       "inSnapshot": false,
       "inSavedSitemap": false,
-      "to": "/tags/docker/",
-      "decision": "verify-taxonomy"
+      "to": "/posts/",
+      "decision": "alias"
     },
     {
       "from": "/tags/docker/index.xml",
@@ -1009,8 +1023,8 @@
       "from": "/tags/open-source/",
       "inSnapshot": false,
       "inSavedSitemap": false,
-      "to": "/tags/open-source/",
-      "decision": "verify-taxonomy"
+      "to": "/posts/",
+      "decision": "alias"
     },
     {
       "from": "/tags/open-source/index.xml",
@@ -1023,8 +1037,8 @@
       "from": "/tags/platform-engineering/",
       "inSnapshot": false,
       "inSavedSitemap": false,
-      "to": "/tags/platform-engineering/",
-      "decision": "verify-taxonomy"
+      "to": "/posts/",
+      "decision": "alias"
     },
     {
       "from": "/tags/platform-engineering/index.xml",
@@ -1037,8 +1051,8 @@
       "from": "/tags/software-engineering/",
       "inSnapshot": false,
       "inSavedSitemap": false,
-      "to": "/tags/software-engineering/",
-      "decision": "verify-taxonomy"
+      "to": "/posts/",
+      "decision": "alias"
     },
     {
       "from": "/tags/software-engineering/index.xml",
@@ -1051,8 +1065,8 @@
       "from": "/tags/workflows/",
       "inSnapshot": false,
       "inSavedSitemap": false,
-      "to": "/tags/workflows/",
-      "decision": "verify-taxonomy"
+      "to": "/posts/",
+      "decision": "alias"
     },
     {
       "from": "/tags/workflows/index.xml",
@@ -1060,6 +1074,62 @@
       "inSavedSitemap": false,
       "to": "/tags/workflows/index.xml",
       "decision": "verify-taxonomy"
+    },
+    {
+      "from": "/topics/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/posts/",
+      "decision": "alias"
+    },
+    {
+      "from": "/topics/ai/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/posts/",
+      "decision": "alias"
+    },
+    {
+      "from": "/topics/building/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/posts/",
+      "decision": "alias"
+    },
+    {
+      "from": "/topics/delivery/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/posts/",
+      "decision": "alias"
+    },
+    {
+      "from": "/topics/leadership/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/posts/",
+      "decision": "alias"
+    },
+    {
+      "from": "/topics/orchestration/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/posts/",
+      "decision": "alias"
+    },
+    {
+      "from": "/topics/platform/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/posts/",
+      "decision": "alias"
+    },
+    {
+      "from": "/topics/quality/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/posts/",
+      "decision": "alias"
     },
     {
       "from": "/web-app-manifest-192x192.png",

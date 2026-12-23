@@ -13,8 +13,7 @@ export function lab(layout: Layout, entries: Entry[]) {
     "Lab",
     `<h1>Lab</h1>
     ${section("experiment", "Experiments")}
-    ${section("playbook", "Playbooks")}
-    ${section("article", "From Dolfo Writes")}`,
+    ${section("playbook", "Playbooks")}`,
   );
 }
 

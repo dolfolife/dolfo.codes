@@ -1,6 +1,6 @@
 import current from "../docs/migration-map.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
-import { aliases, origin } from "../src/content/routes.ts";
+import { origin, redirects as redirectsFor } from "../src/content/routes.ts";
 import { ensure, instant } from "../src/content/validate.ts";
 import { preview } from "../src/preview.ts";
 
@@ -17,7 +17,7 @@ export const withheldPaths = current.routes.filter(({ decision }) =>
 export function reconcile(
   files: Map<string, Uint8Array>,
   rows: Row[] = current.routes,
-  redirects: ReadonlyMap<string, string> = aliases,
+  redirects: ReadonlyMap<string, string> = redirectsFor(files),
   clock?: Date,
   sources: Source[] = current.sources,
 ) {
@@ -124,6 +124,6 @@ if (import.meta.main) {
   const clock = Deno.args[1] === undefined ? undefined : new Date(Deno.args[1]);
   console.log(
     "Local route reconciliation",
-    reconcile(files, current.routes, aliases, clock),
+    reconcile(files, current.routes, undefined, clock),
   );
 }

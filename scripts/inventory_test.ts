@@ -3,7 +3,7 @@ import { inventory, serialize } from "./inventory.ts";
 import edits from "../docs/migration-edits.json" with { type: "json" };
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import retired from "../docs/migration-retired.json" with { type: "json" };
-import { aliases } from "../src/content/routes.ts";
+import { redirects } from "../src/content/routes.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -38,7 +38,8 @@ Deno.test("legacy corpus and snapshot discrepancies", async () => {
   assert(
     retired.map((r) => r.id).join() === "hello" &&
       retired.every((r) =>
-        r.reason.trim() && r.from !== r.to && aliases.get(r.from) === r.to &&
+        r.reason.trim() && r.from !== r.to &&
+        redirects(new Map()).get(r.from) === r.to &&
         sources.some((s) => s.id === r.id && s.route === r.from)
       ),
     "Expected only the approved retired article, with its redirect",
@@ -70,11 +71,12 @@ Deno.test("legacy corpus and snapshot discrepancies", async () => {
     );
   }
   for (const row of routes) {
-    const retirement = retired.find((r) => r.from === row.from);
+    const moved = retired.some((r) => r.from === row.from) ||
+      /^\/(?:tags|categories)\/(?:[a-z0-9-]+\/)?$/.test(row.from);
     assert(
       current.routes.some((r) =>
-        r.from === row.from && r.to === (retirement?.to ?? row.to) &&
-        r.decision === (retirement ? "alias" : row.decision)
+        r.from === row.from && r.to === (moved ? "/posts/" : row.to) &&
+        r.decision === (moved ? "alias" : row.decision)
       ),
       row.from,
     );

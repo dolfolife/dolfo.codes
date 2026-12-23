@@ -1,7 +1,6 @@
 import { origin, tagGroups } from "../content/routes.ts";
 import type { Entry } from "../content/types.ts";
 import type { Layout } from "./layout.ts";
-import { escape } from "./html.ts";
 import { rss } from "./feeds.ts";
 
 export type RobotsPolicy = { ownerApproved: true; directives: string };
@@ -14,31 +13,11 @@ export function compatibility(
   const outputs = new Map<string, string>();
   const groups = tagGroups(posts);
   const tags = [...groups].map(([route, { title }]) => ({ route, title }));
-  function listing(
-    route: string,
-    title: string,
-    items: { title: string; route: string }[],
-  ) {
-    const links = items.map((e) =>
-      `<li><a href="${e.route}">${escape(e.title)}</a></li>`
-    ).join("");
-    outputs.set(
-      route + "index.html",
-      layout(
-        route,
-        title,
-        `<h1>${escape(title)}</h1>
-<p>Browse <a href="/topics/">Topics</a> or subscribe via <a href="${route}index.xml">RSS</a>.</p>${
-          links ? `<ul>${links}</ul>` : "<p>No entries yet.</p>"
-        }`,
-      ),
-    );
-    outputs.set(route + "index.xml", rss(route, title, items));
-  }
-  listing("/tags/", "Tags", tags);
-  listing("/categories/", "Categories", []);
+  // Subscribers keep these feeds. The pages beside them redirect.
+  outputs.set("/tags/index.xml", rss("/tags/", "Tags", tags));
+  outputs.set("/categories/index.xml", rss("/categories/", "Categories", []));
   for (const [route, { title, entries }] of groups) {
-    listing(route, title, entries);
+    outputs.set(route + "index.xml", rss(route, title, entries));
   }
   outputs.set("/index.xml", rss("/", "Dolfo Writes", posts));
   outputs.set("/posts/index.xml", rss("/posts/", "Dolfo Writes", posts));

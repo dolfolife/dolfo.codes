@@ -1,3 +1,4 @@
+import { redirects } from "../src/content/routes.ts";
 import { rank, readState } from "../assets/search.js";
 import { generate } from "../src/build.ts";
 import { loadCollection, parseLiveSource } from "../src/content/collection.ts";
@@ -61,7 +62,7 @@ Deno.test("private portfolio entries create no hubs, links, search hits or manif
   const { files, manifest, html, read } = await render(drafts);
   ensure(
     !files.has("/projects/index.html") && !files.has("/lab/index.html") &&
-      !files.has("/topics/ai/index.html"),
+      redirects(files).get("/lab/") === "/posts/",
     "empty hub",
   );
   ensure(
@@ -96,7 +97,7 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
     "playbook",
     "guide",
     { related: [experiment.id] },
-    "[More](/topics/quality/) and [projects](/projects/)",
+    "[More](/posts/) and [projects](/projects/)",
   );
   const page = example("page", "about", {}, "[Lab](/lab/)");
   const minimal = example("project", "second", { lifecycle: "idea" });
@@ -151,7 +152,7 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
     "selections",
   );
   ensure(
-    html("/lab/").includes(guide.route) &&
+    !redirects(files).has("/lab/") && html("/lab/").includes(guide.route) &&
       html("/lab/").includes(experiment.route) &&
       html(guide.route).includes('<a href="/lab/">Lab</a>') &&
       html(work.route).includes(
@@ -159,10 +160,12 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
       ),
     "lab sections",
   );
+  const { topics } = JSON.parse(read("/knowledge/topics.json"));
+  const quality = topics.find((t: { id: string }) => t.id === "quality");
   ensure(
-    html("/topics/quality/").includes(work.route) &&
-      html("/topics/quality/").includes(guide.route) &&
-      !html("/topics/quality/").includes(experiment.route),
+    quality.resourceIds.includes(work.id) &&
+      quality.resourceIds.includes(guide.id) &&
+      !quality.resourceIds.includes(experiment.id),
     "topics",
   );
   const index = JSON.parse(read("/index.json"));
@@ -184,7 +187,7 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
       entry.title,
     );
   }
-  ensure(!html("/posts/archive/").includes(work.route), "archive");
+  ensure(!html("/posts/").includes(work.route), "articles only");
 });
 
 Deno.test("reject private destinations and conflicting output routes", async () => {

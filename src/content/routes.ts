@@ -1,4 +1,4 @@
-import type { Metadata } from "./types.ts";
+import { type Metadata, topics } from "./types.ts";
 export const origin = "https://dolfo.codes";
 export function identifier(value: unknown): asserts value is string {
   if (typeof value !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) {
@@ -49,35 +49,46 @@ export function external(value: string) {
 }
 
 export function inLab(e: Metadata) {
-  return e.type === "experiment" || e.type === "playbook" ||
-    (e.type === "article" && e.id === "docker-sandboxes");
+  return e.type === "experiment" || e.type === "playbook";
 }
 
 export function generatedRoutes(entries: readonly Metadata[]) {
   const routes = new Set([
-    "/tags/",
-    "/categories/",
-    ...tagGroups(entries).keys(),
     "/agents/",
     "/",
     "/posts/",
-    "/posts/archive/",
-    "/topics/",
   ]);
   for (const e of entries) {
     if (e.type === "project") routes.add("/projects/");
     if (inLab(e)) routes.add("/lab/");
-    for (const topic of e.topics) routes.add(`/topics/${topic}/`);
   }
   return routes;
 }
 
-// Permanent redirects. Retired articles also need an approved record in
-// docs/migration-retired.json.
-export const aliases = new Map([
-  ["/posts/page/1/", "/posts/"],
-  ["/posts/hello-world/", "/posts/"],
-]);
+// Permanent redirects to Dolfo Writes. Retired articles also need an approved
+// record in docs/migration-retired.json.
+const moved = [
+  "/posts/page/1/",
+  "/posts/hello-world/",
+  "/posts/archive/",
+  "/topics/",
+  ...Object.keys(topics).map((id) => `/topics/${id}/`),
+  "/tags/",
+  "/categories/",
+  "/lab/",
+];
+// Each tag keeps its feed, so its old page address comes from that feed. The
+// Lab address redirects only while Lab has no page of its own.
+export function redirects(files: Pick<Map<string, unknown>, "has" | "keys">) {
+  const tags = [...files.keys()].flatMap((path) =>
+    /^(\/tags\/[a-z0-9-]+\/)index\.xml$/.exec(path)?.[1] ?? []
+  ).sort();
+  return new Map(
+    [...moved, ...tags].filter((from) =>
+      from !== "/lab/" || !files.has("/lab/index.html")
+    ).map((from) => [from, "/posts/"]),
+  );
+}
 
 export function tagGroups<T extends Metadata>(entries: readonly T[]) {
   const groups = new Map<string, { title: string; entries: T[] }>();

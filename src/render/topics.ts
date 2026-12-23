@@ -6,24 +6,12 @@ import {
   topics,
 } from "../content/types.ts";
 import { escape } from "./html.ts";
-import type { Layout } from "./layout.ts";
 
 export function hubs(posts: Entry[]) {
   return (Object.keys(topics) as Topic[]).map((id) => ({
     id,
-    route: `/topics/${id}/`,
     posts: posts.filter((e) => e.topics.includes(id)),
   })).filter((group) => group.posts.length);
-}
-type Hub = ReturnType<typeof hubs>[number];
-
-export function topicLinks(ids: Topic[]) {
-  return ids.length
-    ? `<nav class="topics" aria-label="Topics">${
-      ids.map((id) => `<a href="/topics/${id}/">${escape(topics[id])}</a>`)
-        .join("")
-    }</nav>`
-    : "";
 }
 export function date(value: string) {
   return `<time datetime="${escape(value)}">${
@@ -80,29 +68,4 @@ export function list(entries: Entry[], compact = false) {
       }</div></li>`
     ).join("")
   }</ol>`;
-}
-export function topicIndex(layout: Layout, groups: Hub[]) {
-  return layout(
-    "/topics/",
-    "Topics",
-    `<h1>Topics</h1><ul class="directory">${
-      groups.map((g) =>
-        `<li><a href="${g.route}">${
-          escape(topics[g.id])
-        }</a> <span>${g.posts.length} ${
-          g.posts.length === 1 ? "entry" : "entries"
-        }</span></li>`
-      ).join("")
-    }</ul>`,
-  );
-}
-export function topicPage(layout: Layout, group: Hub) {
-  const title = topics[group.id];
-  return layout(
-    group.route,
-    title,
-    `<a href="/topics/">All topics</a><h1>${escape(title)}</h1>${
-      list(group.posts)
-    }`,
-  );
 }

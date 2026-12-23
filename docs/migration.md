@@ -50,7 +50,7 @@ the reason. Inventory tests allow only this retirement, and the frozen
 baseline does not change.
 
 To retire another article, get the owner's approval, follow
-[withdrawal](publishing.md), add its redirect to `aliases` in
+[withdrawal](publishing.md), add its redirect to `moved` in
 `src/content/routes.ts` and its record to the retirement file, then regenerate
 the map and update the tests that list what is approved.
 
@@ -61,8 +61,8 @@ Version 2 reports current metadata including publication and expiry dates, visib
 Paths are relative to the configured origin `https://dolfo.codes`. A saved index.html maps to its directory. Each row gives the old path, proposed destination and decision.
 
 - **preserve** keeps the path, subject to eligibility and asset review. Includes the root, posts, search, tags, categories, their existing feeds, JSON search, sitemap, robots and 404. Preserve the robots endpoint pending a policy decision.
-- **alias** redirects a retired article, and keeps the observed page-one behavior. Saved HTML refreshes from `/posts/page/1/` to `/posts/`. HTTP behavior is unknown. Use single-hop permanent redirects for confirmed URL changes and test for loops.
-- **verify-taxonomy** projects six tag slugs and corresponding feeds from dated source tags. Verify spellings, case, pagination and additional terms externally.
+- **alias** redirects a retired article or an old listing page, and keeps the observed page-one behavior. Saved HTML refreshes from `/posts/page/1/` to `/posts/`. HTTP behavior is unknown. Use single-hop permanent redirects for confirmed URL changes and test for loops.
+- **verify-taxonomy** projects six tag feeds from dated source tags. The tag pages are aliases. Verify spellings, case, pagination and additional terms externally.
 - **review** leaves the four fingerprinted theme bundles unresolved. Check inbound dependencies before retiring them.
 - **exclude-archived** withholds a private archived record that has no redirect.
 - **exclude-draft** withholds private drafts and associated files. A null destination never authorizes deletion.
@@ -88,14 +88,15 @@ items with the public manifest. The historical decisions remain unchanged.
 
 | Current map outcome | Paths | Local expectation |
 | --- | ---: | --- |
-| Preserve | 35 | 200 except for the error document, which returns 404 |
-| Inferred taxonomy | 12 | Six tag directories and their RSS feeds return 200 |
-| Permanent alias | 2 | `/posts/page/1/` and `/posts/hello-world/` return 308 directly to `/posts/` with the query intact |
+| Preserve | 33 | 200 except for the error document, which returns 404 |
+| Inferred taxonomy | 6 | Six tag RSS feeds return 200 |
+| Permanent alias | 20 | Page one, Hello World, Lab, the archive, categories, and the topic and tag pages return 308 directly to `/posts/` with the query intact |
 | Draft exclusions | 10 | 404 for both product drafts, the retrospective and its seven files |
 | Theme review | 4 | 404 pending inbound-link evidence |
 | Pending crawler policy | 1 | `/robots.txt` stays absent |
 
-The current total of 64 includes About, WorkChoir and the two staged products.
+The current total of 74 adds About, WorkChoir, the two staged products and
+ten redirected addresses that were never in the original site.
 The frozen inventory has 60.
 
 Historical tests use 2026-12-22. For a public project outside the frozen
@@ -109,10 +110,10 @@ preserved project route to resolve.
 Unknown paths serve the same accessible error document as `/404.html` with
 status 404. The error document has no canonical and stays out of the sitemap.
 
-Only public article tags produce compatibility listings. Lowercase ASCII
+Only public article tags produce compatibility feeds. Lowercase ASCII
 letters, digits and hyphen-separated words are supported after replacing
 spaces with hyphens. Ambiguous spellings fail the build. Other labels have
-no inferred URL. The empty categories directory points readers to Topics.
+no inferred URL. The categories feed is empty.
 
 ### Package a validated export offline
 
@@ -132,8 +133,8 @@ the original `www/` tree. The sole extra static file, `/revision.json`,
 contains just the full Git SHA in a `revision` field. Like the export, this
 marker identifies HEAD and cannot identify uncommitted changes.
 
-Alias rules precede directory normalization. Both forms of
-`/posts/page/1/` and `/posts/hello-world/` redirect directly to `/posts/` with 308. Directory
+Alias rules precede directory normalization. Every alias redirects directly
+to `/posts/` with 308, with or without its trailing slash. Directory
 redirects also use 308. Locations omit a query so the host can forward the
 original query. Directory URLs resolve to their own index documents.
 Direct requests for `/404.html` and filesystem misses use that document

@@ -6,8 +6,8 @@ import { selectPreview, selectPublic } from "./content/eligibility.ts";
 import { isSummaryOnlyProject } from "./content/types.ts";
 import { ensure } from "./content/validate.ts";
 import { markdown } from "./render/markdown.ts";
-import { hubs, topicIndex, topicPage } from "./render/topics.ts";
-import { archive, home, resource, writing } from "./render/pages.ts";
+import { hubs } from "./render/topics.ts";
+import { home, resource, writing } from "./render/pages.ts";
 import { search } from "./render/search.ts";
 import { searchRecord } from "./render/search_index.ts";
 import { fonts, generatedRoutes, inLab } from "./content/routes.ts";
@@ -108,7 +108,6 @@ async function render(
     ensure(Deno.lstatSync(path.slice(1)).isFile, "Invalid presentation asset");
     write(path, Deno.readFileSync(path.slice(1)));
   }
-  write("/posts/archive/index.html", archive(layout, posts));
   const groups = hubs(editorial);
   const mirrors = editorial.flatMap((e) => mirrorPath(e) ?? []);
   const knowledge = catalogs(editorial, groups);
@@ -117,10 +116,6 @@ async function render(
   }
   write("/llms.txt", discovery(publicRoutes, mirrors.length > 0));
   write("/agents/index.html", agents(layout, mirrors.length > 0));
-  write("/topics/index.html", topicIndex(layout, groups));
-  for (const group of groups) {
-    write(group.route + "index.html", topicPage(layout, group));
-  }
   if (work.length) write("/projects/index.html", projects(layout, work));
   if (practical.length) write("/lab/index.html", lab(layout, practical));
   write(
