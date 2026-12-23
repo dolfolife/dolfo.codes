@@ -3,13 +3,13 @@ import { origin } from "../content/routes.ts";
 
 export function metadata(e: Entry) {
   const parent = e.type === "article"
-    ? ["Writing", "/posts/"]
+    ? ["Dolfo Writes", "/posts/"]
     : e.type === "project"
-    ? ["Projects", "/projects/"]
+    ? ["Dolfo Codes", "/projects/"]
     : e.type === "page"
     ? undefined
     : ["Lab", "/lab/"];
-  const trail = [["Home", "/"], ...(parent ? [parent] : []), [
+  const trail = [["Dolfo", "/"], ...(parent ? [parent] : []), [
     e.title,
     e.route,
   ]];

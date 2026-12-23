@@ -40,14 +40,14 @@ export function compatibility(
   for (const [route, { title, entries }] of groups) {
     listing(route, title, entries);
   }
-  outputs.set("/index.xml", rss("/", "Latest writing", posts));
-  outputs.set("/posts/index.xml", rss("/posts/", "Writing", posts));
+  outputs.set("/index.xml", rss("/", "Dolfo Writes", posts));
+  outputs.set("/posts/index.xml", rss("/posts/", "Dolfo Writes", posts));
   outputs.set(
     "/404.html",
     layout(
       "/404.html",
       "Page not found",
-      '<h1>Page not found</h1><p>Try <a href="/search/">Search</a> or browse <a href="/posts/">Writing</a>.</p>',
+      '<h1>Page not found</h1><p>Try <a href="/search/">Search</a> or browse <a href="/posts/">Dolfo Writes</a>.</p>',
     ),
   );
   if (policy) {

@@ -91,7 +91,7 @@ and rebuild before promotion. Deployment requires separate authorization.
    The server accepts one private draft. Public, archived and unknown IDs
    fail. Only eligible public targets can satisfy its editorial relationships.
 3. Review the page, image descriptions, code, sources, dates and related
-   links. Check Writing archive, Projects or Lab as appropriate. Search for
+   links. Check the archive at `/posts/archive/`, Dolfo Codes or Lab as appropriate. Search for
    a distinctive phrase at `/search/` and inspect `/index.json`. Follow
    `/agents/` to the local resource, topic and project catalogs. Verify the
    ID and connected records. Use the draft's `previewPath` on this server.

@@ -334,7 +334,7 @@ Deno.test("each simulated private product preview isolates copy, links and media
     );
     const links = [...detail.matchAll(/<a [^>]*>.*?<\/a>/g)].map((m) => m[0]);
     const expected = [
-      '<a href="/projects/">Projects</a>',
+      '<a href="/projects/">Dolfo Codes</a>',
       monara
         ? '<a href="https://dev.monara.live/">Join the waitlist</a>'
         : '<a href="https://www.aihub.house/">Website</a>',

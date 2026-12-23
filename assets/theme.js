@@ -12,13 +12,11 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const button = document.querySelector("#theme");
-    const state = button?.querySelector("span");
     if (!button) return;
     const dark = () =>
       root.dataset.theme ? root.dataset.theme === "dark" : system.matches;
     const update = () => {
       button.setAttribute("aria-pressed", String(dark()));
-      if (state) state.textContent = dark() ? "On" : "Off";
     };
     button.addEventListener("click", () => {
       const choice = dark() ? "light" : "dark";

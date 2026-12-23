@@ -85,16 +85,16 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
         ),
       path + " early theme",
     );
-    const primary = html.split("<body>")[1].split("</nav>")[0]
-      .replace(/ aria-current="(page|location)"/g, "").replace(/\s+/g, " ");
+    const shell = html.replace(/ aria-current="(page|location)"/g, "")
+      .replace(/<svg.*?<\/svg>/, "<svg>");
     ensure(
-      primary === [
-        '<a class="skip" href="#site:main">Skip to content</a>',
-        '<header><nav aria-label="Primary"><a class="brand" href="/"><span aria-hidden="true">R.</span>Rodolfo / Dolfo</a>',
-        '<a href="/posts/">Writing</a>',
-        '<button id="theme" type="button" aria-label="Dark mode">Dark mode <span aria-hidden="true">Off</span></button>',
-      ].join(" "),
-      path + " primary order",
+      shell.includes(
+        '<header><nav aria-label="Main"><a class="brand" href="/">Dolfo</a><a href="/posts/" aria-label="Dolfo Writes">Writes</a><a href="/projects/" aria-label="Dolfo Codes">Codes</a><a href="/about/" aria-label="Dolfo About">About</a><button id="theme" type="button" aria-label="Dark mode"><svg></button></nav></header>',
+      ) &&
+        shell.includes(
+          '<footer><a href="mailto:me@dolfo.codes">Email</a><a href="https://github.com/dolfolife">GitHub</a><a href="https://www.linkedin.com/in/dolfolife">LinkedIn</a><a href="/search/">Search</a><a href="/posts/index.xml">RSS</a><a href="/agents/">For Agents</a></footer>',
+        ),
+      path + " header and footer",
     );
   }
   for (const [path, bytes] of files) {
@@ -105,6 +105,39 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
       "Evidence feature in " + path,
     );
   }
+  for (const [path, bytes] of files) {
+    if (!/\.(html|xml|txt)$/.test(path)) continue;
+    const text = new TextDecoder().decode(bytes);
+    ensure(
+      !/Rodolfo \/ Dolfo|>R\.<|· dolfo\.codes|on dolfo\.codes</.test(text),
+      "Old name in " + path,
+    );
+  }
+  for (
+    const [path, title] of [
+      ["/posts/", "Dolfo Writes"],
+      ["/projects/", "Dolfo Codes"],
+      ["/about/", "Dolfo About"],
+      ["/search/", "Search · Dolfo"],
+      ["/posts/introducing-workchoir/", "Why I built WorkChoir · Dolfo"],
+      ["/index.xml", "Dolfo Writes"],
+      ["/posts/index.xml", "Dolfo Writes"],
+      ["/tags/docker/index.xml", "Docker · Dolfo"],
+    ]
+  ) {
+    ensure(
+      (await get(path).text()).includes(`<title>${title}</title>`),
+      "Title of " + path,
+    );
+  }
+  const directory = await get("/llms.txt").text();
+  ensure(
+    directory.startsWith("# Dolfo\n") &&
+      ["[Dolfo Writes](", "[Dolfo Codes](", "[Dolfo About]("].every((name) =>
+        directory.includes(name)
+      ),
+    "Names for agents",
+  );
   const homepage = await get("/").text();
   const words = homepage.split("<main")[1].split("</main>")[0]
     .replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
@@ -199,7 +232,7 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     "Docker must use its article URL",
   );
   ensure(
-    about.includes('href="/about/" aria-current="page"') &&
+    about.includes('aria-label="Dolfo About" aria-current="page"') &&
       about.includes(docker.route) &&
       about.includes("<h2>Selected writing</h2>") &&
       !/Published|Updated|datePublished|dateModified|min read/.test(about) &&
@@ -207,16 +240,17 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
       get("/projects/").status === (hasProjects ? 200 : 404),
     "About and conditional projects",
   );
+  const profile = about.split("<main")[1].split("</main>")[0];
   ensure(
-    about.includes(
+    profile.includes(
       '<p class="lead">I’m Rodolfo (Dolfo) Sanchez, a Software Engineering Manager.</p>',
     ) &&
-      about.includes('<a href="https://github.com/dolfolife">GitHub</a>') &&
-      about.includes(
+      profile.includes('<a href="https://github.com/dolfolife">GitHub</a>') &&
+      profile.includes(
         '<a href="https://www.linkedin.com/in/dolfolife">LinkedIn</a>',
       ) &&
-      about.includes("<p>Email me at me@dolfo.codes.</p>") &&
-      !about.includes("mailto:"),
+      profile.includes("<p>Email me at me@dolfo.codes.</p>") &&
+      !profile.includes("mailto:"),
     "Approved About identity and contact",
   );
   for (const article of expected) {

@@ -11,18 +11,14 @@ function load(
   saved: string | null,
   matches: boolean,
   denyWrite = false,
-  icon = false,
 ) {
   const dataset: { theme?: string } = {};
   const document = Object.assign(new EventTarget(), {
     documentElement: { dataset },
     querySelector: (selector: string) => selector === "#theme" ? button : null,
   });
-  const state = { textContent: "Off" };
   let pressed = "";
   const button = Object.assign(new EventTarget(), {
-    querySelector: (selector: string) =>
-      !icon && selector === "span" ? state : null,
     setAttribute(name: string, value: string) {
       ensure(name === "aria-pressed", "toggle state");
       pressed = value;
@@ -51,9 +47,8 @@ function load(
     saved: () => saved,
     check(dark: boolean) {
       ensure(
-        pressed === String(dark) &&
-          (icon || state.textContent === (dark ? "On" : "Off")),
-        "announced and visible state",
+        pressed === String(dark),
+        "announced state",
       );
       ensure(
         (dataset.theme ?? (system.matches ? "dark" : "light")) ===
@@ -116,9 +111,9 @@ Deno.test("explicit dark colors stay identical to the contrast-tested system pal
   ensure(declarations(system) === declarations(explicit), "dark palette drift");
 });
 
-Deno.test("icon toggle follows system and retains overrides with or without storage", () => {
+Deno.test("toggle follows system and retains overrides with or without storage", () => {
   for (const blocked of [true, false]) {
-    const page = load(blocked ? null : "", false, blocked, true);
+    const page = load(blocked ? null : "", false, blocked);
     page.check(false);
     page.change();
     page.check(true);
@@ -128,6 +123,31 @@ Deno.test("icon toggle follows system and retains overrides with or without stor
     page.change();
     page.check(false);
     ensure(page.saved() === (blocked ? null : "light"), "saved choice");
-    if (!blocked) load(page.saved(), true, false, true).check(false);
+    if (!blocked) load(page.saved(), true).check(false);
+  }
+});
+
+Deno.test("the icon, color fade and page fade move only when motion is welcome", () => {
+  const css = Deno.readTextFileSync("assets/site.css");
+  const [still, moving] = css.split(
+    "@media (prefers-reduced-motion:no-preference)",
+  );
+  ensure(
+    !/transition:|animation|@view-transition/.test(still),
+    "always moving",
+  );
+  ensure(
+    moving.includes("@view-transition{navigation:auto}") &&
+      moving.includes("animation-duration:.18s"),
+    "page fade",
+  );
+  for (
+    const color of ["canvas", "surface", "text", "muted", "accent", "line"]
+  ) {
+    ensure(
+      moving.includes(`--${color} .3s`) &&
+        still.includes(`@property --${color}{syntax:"<color>"`),
+      "color fade " + color,
+    );
   }
 });

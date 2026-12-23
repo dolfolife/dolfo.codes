@@ -11,7 +11,7 @@
   "status": "published",
   "visibility": "public",
   "title": "Search",
-  "summary": "Search published articles on dolfo.codes."
+  "summary": "Search articles and projects by Dolfo."
 }
 ---
 
