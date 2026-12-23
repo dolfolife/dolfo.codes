@@ -11,7 +11,7 @@
   "topics": [],
   "status": "published",
   "visibility": "public",
-  "publishedAt": "2026-12-24",
+  "publishedAt": "2026-12-23",
   "markdownApproved": false,
   "lifecycle": "in-development"
 }

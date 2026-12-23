@@ -62,7 +62,7 @@ documents the review and preservation checks for that historical body.
 
 ## Project pages
 
-Monara and AI Hub House share the publication date 2026-12-24. Before that
+Monara and AI Hub House share the publication date 2026-12-23. Before that
 date in UTC, builds leave both out and packaging stops, so the release can't
 be made early by mistake. If the launch moves, change `publishedAt` in both
 files, run `deno task inventory` and build again.

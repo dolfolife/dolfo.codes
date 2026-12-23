@@ -105,7 +105,7 @@ items with the public manifest. The historical decisions remain unchanged.
 | Draft exclusions | 8 | 404 for the retrospective and its seven files |
 | Removed file | 1 | `/absolutes.jpg` returns 404 |
 | Theme review | 4 | 404 pending inbound-link evidence |
-| Pending crawler policy | 1 | `/robots.txt` stays absent |
+| Pending crawler policy | 1 | `/robots.txt` stays absent, as the owner decided on 2026-12-23 |
 
 The current total of 74 adds About, the three projects and
 ten redirected addresses that were never in the original site.

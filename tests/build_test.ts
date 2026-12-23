@@ -414,7 +414,7 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
 });
 
 Deno.test("Monara and AI Hub House go public together on launch day", async () => {
-  const { files } = await generate(new Date("2026-12-24"));
+  const { files } = await generate(new Date("2026-12-23"));
   const read = (path: string) => new TextDecoder().decode(files.get(path));
   ensure(
     read("/projects/index.html").includes(
@@ -434,7 +434,7 @@ Deno.test("Monara and AI Hub House go public together on launch day", async () =
 });
 
 Deno.test("projects stay out of every public artifact before their date", async () => {
-  const { files, manifest } = await generate(new Date("2026-12-23"));
+  const { files, manifest } = await generate(new Date("2026-12-22"));
   const privateCopy = /Monara|AI Hub House|aihub\.house|ai-hub-house/i;
   ensure(!privateCopy.test(JSON.stringify(manifest)), "Public manifest");
   for (const [path, bytes] of files) {
