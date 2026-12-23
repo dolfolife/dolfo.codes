@@ -5,6 +5,7 @@
   "lock": false,
   "nodeModulesDir": "none",
   "tasks": {
+    "prototype:pages": "python3 prototypes/page-layouts/build.py && deno run --no-remote --no-npm --no-prompt --allow-read=prototypes/page-layouts/www --allow-net=127.0.0.1:8004 prototypes/page-layouts/serve.ts",
     "prototype:home": "deno run --no-remote --no-npm --no-prompt --allow-read=prototypes/homepage-look --allow-net=127.0.0.1:8003 prototypes/homepage-look/serve.ts",
     "homepage:preview": "deno run --no-remote --no-npm --no-prompt --allow-read=content,static,assets/site.css,assets/homepage-review.css,assets/reading.js,assets/search.js,assets/theme.js --allow-run=pandoc --allow-net=127.0.0.1:8002 scripts/review_homepage.ts --preview",
     "homepage:review": "deno run --no-remote --no-npm --no-prompt --allow-read=content,static --allow-run=pandoc scripts/review_homepage.ts",

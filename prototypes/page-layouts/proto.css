@@ -1,0 +1,5 @@
+/* PROTOTYPE switcher only. Not part of the design. */
+#bar{position:fixed;bottom:1rem;left:50%;translate:-50%;z-index:9;display:flex;align-items:center;max-width:calc(100vw - 1rem);background:#000;border:2px solid #fff;border-radius:99px;box-shadow:0 4px 20px #0006;white-space:nowrap}
+#bar :is(button,select){height:44px;padding:0 14px;border:0;border-radius:99px;background:#000;color:#fff;font:600 14px/1 system-ui;cursor:pointer}
+#frame{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#777}
+#frame iframe{width:390px;height:min(844px,calc(100vh - 100px));border:0;border-radius:24px;margin-bottom:60px}
