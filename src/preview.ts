@@ -55,18 +55,35 @@ export function draftResponse(
   files: Map<string, Uint8Array>,
   request: Request,
 ) {
+  return privateResponse(files, request, "127.0.0.1:8001");
+}
+
+export const homepageBinding = { hostname: "127.0.0.1", port: 8002 } as const;
+
+export function homepageResponse(
+  files: Map<string, Uint8Array>,
+  request: Request,
+) {
+  const { hostname, port } = homepageBinding;
+  return privateResponse(files, request, hostname + ":" + port);
+}
+
+function privateResponse(
+  files: Map<string, Uint8Array>,
+  request: Request,
+  host: string,
+) {
   const url = new URL(request.url);
-  const host = "127.0.0.1:8001";
   const origin = request.headers.get("origin");
   if (
     url.origin !== "http://" + host ||
     (request.headers.get("host") ?? url.host) !== host ||
-    (origin && origin !== url.origin) ||
+    (origin !== null && origin !== url.origin) ||
     !["none", "same-origin", null].includes(
       request.headers.get("sec-fetch-site"),
     )
   ) {
-    return new Response(null, { status: 403 });
+    return new Response(null, { status: 403, headers });
   }
   const response = preview(files, request);
   response.headers.set("X-Robots-Tag", "noindex, nofollow");

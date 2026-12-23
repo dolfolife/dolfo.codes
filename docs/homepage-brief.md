@@ -1,4 +1,30 @@
-# Private homepage inventory
+# Private homepage proposal
+
+## Local owner review
+
+Run the preview from the repository root with the preinstalled tools. Use the
+same review instant for the preview and the inventory.
+
+```sh
+deno task homepage:preview 2026-12-23
+```
+
+Open `http://127.0.0.1:8002/` directly. Stop with Ctrl+C and restart to change
+the review instant. The preview replaces only the homepage in an in-memory copy
+of the public site. Article and About links open the existing local pages.
+Project actions lead to external sites. Keep the preview private and do not
+forward its port. Responses disable caching and indexing.
+
+The proposed introduction is “I’m Dolfo, a software engineering manager. I write
+about leading teams, delivering software and building with AI.”
+
+Review **Dolfo Codes** first, then **Recent writing** with the Dolfo byline and
+Lab label where applicable, then **Dolfo About**. Check the draft labels and
+proposed actions against the inventory below. Empty sections show a short
+message. Older articles stay out of the selection.
+
+Owner approval is pending. The preview leaves publication metadata, public
+output, feeds and search unchanged. It cannot establish live visibility.
 
 ## Content manager handoff
 

@@ -1,6 +1,12 @@
 import baseline from "../docs/migration-baseline.json" with { type: "json" };
 import { draftPreview, generate } from "../src/build.ts";
-import { draftResponse, preview, previewOptions } from "../src/preview.ts";
+import {
+  draftResponse,
+  homepageBinding,
+  homepageResponse,
+  preview,
+  previewOptions,
+} from "../src/preview.ts";
 import { loadCollection, parseLiveSource } from "../src/content/collection.ts";
 import { inspectSvg } from "../src/content/assets.ts";
 import { ensure } from "../src/content/validate.ts";
@@ -379,5 +385,40 @@ Deno.test("each simulated private product preview isolates copy, links and media
       ensure(!(await get(path).text()).includes(product.route), path);
     }
     assertUnchanged(before, await generate(clock, collection));
+  }
+});
+
+Deno.test("homepage review is restricted to its own loopback origin", async () => {
+  const local = "http://127.0.0.1:8002";
+  ensure(
+    homepageBinding.hostname === "127.0.0.1" && homepageBinding.port === 8002,
+    "Review binding",
+  );
+  const files = new Map([["/index.html", new TextEncoder().encode("private")]]);
+  for (
+    const request of [
+      new Request(base),
+      new Request("http://example.org/"),
+      new Request(local, { headers: { host: "example.org" } }),
+      new Request(local, { headers: { origin: base } }),
+      new Request(local, { headers: { "sec-fetch-site": "same-site" } }),
+      new Request(local, { headers: { "sec-fetch-site": "cross-site" } }),
+    ]
+  ) {
+    const response = homepageResponse(files, request);
+    ensure(response.status === 403 && !await response.text(), "Foreign access");
+  }
+  for (const path of ["/", "/missing"]) {
+    const response = homepageResponse(files, new Request(local + path));
+    const h = response.headers;
+    ensure(
+      response.status === (path === "/" ? 200 : 404) &&
+        h.get("cache-control") === "no-store" &&
+        h.get("x-robots-tag") === "noindex, nofollow" &&
+        h.get("referrer-policy") === "no-referrer" &&
+        h.get("cross-origin-resource-policy") === "same-origin" &&
+        h.get("content-security-policy")?.includes("frame-ancestors 'none'"),
+      "Review headers",
+    );
   }
 });
