@@ -116,10 +116,10 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
   );
   for (
     const label of [
-      "Project status · archived",
-      "2026-02-02",
-      "Repository",
-      "Documentation",
+      '<p class="status">Archived</p>',
+      '"dateModified":"2026-02-02"',
+      ">Repository</a>",
+      "<h2>Related work</h2>",
       "a=1&amp;b=2",
       experiment.route,
     ]
@@ -127,7 +127,9 @@ Deno.test("mixed resources use shared topics, optional metadata and reciprocal l
     ensure(html(work.route).includes(label), label);
   }
   ensure(
-    !/Repository|Documentation|Updated|Contribute/.test(html(minimal.route)),
+    !/Repository|Documentation|Related|class="primary"/.test(
+      html(minimal.route),
+    ),
     "invented project fields",
   );
   ensure(
@@ -246,8 +248,11 @@ Deno.test("website purpose alone selects the native project link label", async (
   ) {
     ensure(
       html(project.route).includes(
-        `<p class="artifacts"><a href="https://example.org/?a=1&amp;b=2">${label}</a></p>`,
-      ),
+        `<p><a class="primary" href="https://example.org/?a=1&amp;b=2">${label}</a></p>`,
+      ) &&
+        html("/projects/").includes(
+          `<p><a class="action" href="https://example.org/?a=1&amp;b=2">${label}</a></p>`,
+        ),
       project.id,
     );
   }
@@ -261,14 +266,18 @@ Deno.test("summary-only projects have one visible description and searchable tex
     website: "https://example.org/?a=1&b=2",
   }, "  ");
   const { html, read } = await render([work]);
-  const detail = html(work.route).split("<article>")[1].split("</article>")[0];
+  const detail = html(work.route).split('<article class="project">')[1].split(
+    "</article>",
+  )[0];
   ensure(
     detail.split("Unicycle &amp; &lt;sample&gt;").length === 2 &&
-      !/min read|class="prose"|Repository|Documentation/.test(detail),
+      !/min(ute)? read|<section|Repository|Documentation/.test(detail),
     detail,
   );
   ensure(
-    detail.includes('<a href="https://example.org/?a=1&amp;b=2">Website</a>'),
+    detail.includes(
+      '<a class="primary" href="https://example.org/?a=1&amp;b=2">Website</a>',
+    ),
     "Website link",
   );
   const index = JSON.parse(read("/index.json"));
@@ -345,76 +354,174 @@ Deno.test("Home selects three projects and About lists every eligible project al
   }
 });
 
-Deno.test("WorkChoir presents approved facts, links and contribution routes", async () => {
-  const { files } = await generate(clock);
-  const html = (route: string) =>
-    new TextDecoder().decode(files.get(route + "index.html"));
-  const summary =
-    "WorkChoir keeps a record of what people and agents are trying to finish, who gets to decide and what evidence they have so far.";
-  const route = "/projects/workchoir/";
-  for (const path of ["/", "/about/", "/projects/"]) {
+// The approved copy, status, main link and related articles for each project.
+const approved = [
+  {
+    id: "workchoir",
+    title: "WorkChoir",
+    status: "Early pre-release",
+    summary:
+      "WorkChoir keeps a record of what people and agents are trying to finish, who gets to decide and what evidence they have so far.",
+    link: ["https://github.com/WorkChoir/workchoir", "GitHub repository"],
+    text: [
+      "I used to work on integrations that took ten stages, and engineering owned three of them. The board said <em>Doing</em> while a contract waited for a signature. Then I gave some of the work to AI agents, and it got even harder to see who had the next decision.",
+      'WorkChoir runs on your own computer, for one person. You define what it takes to finish a piece of work, and it keeps the decisions and the evidence together. You can finish <a href="https://workchoir.github.io/workchoir/">the tutorial</a> without an account or an AI model.',
+      'It’s experimental, and parts of it will still change. If you try it, <a href="https://github.com/WorkChoir/workchoir/issues/new/choose">open an issue</a> and tell me what happens after engineering says it’s done.',
+    ],
+    related: [
+      "/posts/introducing-workchoir/",
+      "/posts/building-my-personal-agentic-platform-with-docker-sandboxes/",
+    ],
+  },
+  {
+    id: "monara",
+    title: "Monara",
+    status: "Private beta",
+    summary:
+      "Monara helps a group plan a trip together. Everyone sees the same day-by-day plan and can vote on changes.",
+    link: ["https://dev.monara.live/", "Join the waitlist"],
+    text: [
+      "Planning a trip with other people gets messy. The plan ends up spread across chats and links, one person does most of the work, and changes get missed.",
+      "Monara is a web app where a group shares one day-by-day plan, in the destination’s local time. When a change is up for discussion, everyone can vote. The trip’s owner decides and says why. It’s free during the beta.",
+      "Adding bookings by email, local weather and tips, and a live review that checks your plan against what’s happening and suggests changes. Nothing changes without your approval.",
+    ],
+    related: [],
+  },
+  {
+    id: "ai-hub-house",
+    title: "AI Hub House",
+    status: "In development",
+    summary:
+      "AI Hub House is a team of AI experts that helps a household run its home and its life.",
+    link: ["https://www.aihub.house/", "Website"],
+    text: [
+      "Running a home is work, and a lot of it falls on one busy person. I want something that takes work off them instead of giving them another list to manage.",
+      "It isn’t open to the public yet. The first expert looks after the kitchen. It suggests dinners from the household’s own recipes and keeps the shopping list and pantry up to date. The expert proposes, an adult decides, and every change can be undone.",
+      "Experts for home upkeep, school and life skills.",
+    ],
+    related: [],
+  },
+];
+
+// The collection as it will be once both drafts go public.
+function launched(website = true) {
+  return loadCollection().map((e) => {
+    if (e.type !== "project" || e.status === "published") return e;
+    const project: Entry = {
+      ...e,
+      status: "published",
+      visibility: "public",
+      publishedAt: "2026-12-21",
+    };
+    if (!website && e.id === "ai-hub-house") delete project.website;
+    return project;
+  });
+}
+
+Deno.test("Dolfo Codes and the project pages show the approved copy, order and links", async () => {
+  for (const website of [true, false]) {
+    const { files } = await generate(clock, launched(website));
+    const html = (route: string) =>
+      new TextDecoder().decode(files.get(route + "index.html"));
+    const codes = html("/projects/");
     ensure(
-      html(path).includes(summary) &&
-        html(path).includes('href="' + route + '"'),
-      path,
+      codes.includes("<title>Dolfo Codes</title>") &&
+        codes.includes('<h1 class="name">Dolfo <b>Codes</b></h1>') &&
+        codes.includes(
+          '<meta name="description" content="What I’m building: WorkChoir, Monara and AI Hub House, and where each one stands.">',
+        ),
+      "Dolfo Codes title and description",
     );
+    let from = 0;
+    for (
+      const { id, title, status, summary, link, text, related } of approved
+    ) {
+      const route = `/projects/${id}/`;
+      const linked = website || id !== "ai-hub-house";
+      const action = (style: string) =>
+        linked
+          ? `<p><a class="${style}" href="${link[0]}">${link[1]}</a></p>`
+          : "";
+      const row =
+        `<section class="row"><div><h2><a href="${route}">${title}</a></h2><p class="status">${status}</p></div><div><p>${summary}</p>${
+          action("action")
+        }</div></section>`;
+      const at = codes.indexOf(row, from);
+      ensure(at >= from, title + " is missing or out of order");
+      from = at + row.length;
+
+      const page = html(route);
+      ensure(
+        page.includes(`<title>${title} · Dolfo</title>`) &&
+          page.includes(`<meta name="description" content="${summary}">`) &&
+          page.includes(
+            `<h1>${title}</h1><p class="status">${status}</p><p class="lead">${summary}</p>`,
+          ) &&
+          page.includes(action("primary")) &&
+          page.split('class="primary"').length - 1 === (linked ? 1 : 0),
+        title + " header",
+      );
+      const rows = [
+        ...page.matchAll(
+          /<section class="row"><h2 id="[^"]+">(.*?)<\/h2><div class="prose">\s*<p>([\s\S]*?)<\/p>\s*<\/div><\/section>/g,
+        ),
+      ];
+      ensure(
+        rows.map((m) => m[1]).join() ===
+            "Why I’m building it,What it does today,What’s next" &&
+          rows.every((m, i) => m[2] === text[i]),
+        title + " copy",
+      );
+      const end = page.split('<aside class="more"><h2>Related articles</h2>');
+      ensure(
+        end.length === (related.length ? 2 : 1) &&
+          (!related.length ||
+            [...end[1].split("</aside>")[0].matchAll(/href="([^"]+)"/g)]
+                .map((m) => m[1]).join() === related.join()),
+        title + " related articles",
+      );
+      ensure(
+        !/On this page|Related work|Read Markdown|>Documentation</.test(page),
+        title + " leftovers",
+      );
+    }
   }
-  const page = html(route);
-  for (
-    const fact of [
-      '<p class="lead">' + summary + "</p>",
-      "Project status · early pre-release",
-      'Published <time datetime="2026-12-19">',
-      "WorkChoir 0.1.0 is intended for local use by a single owner",
-      "There is no tagged release",
-      "public repository uses the Apache-2.0 license",
-      'href="https://github.com/WorkChoir/workchoir">Repository',
-      'href="https://workchoir.github.io/workchoir/">Documentation',
-      'href="https://github.com/WorkChoir/workchoir/issues/new/choose"',
-      "follow CONTRIBUTING.md and target <code>main</code>",
-      "For security reports, follow SECURITY.md",
-      'href="/posts/introducing-workchoir/">Why I built WorkChoir',
-    ]
-  ) ensure(page.includes(fact), fact);
-  ensure(
-    !/Updated|dateModified|Read Markdown/.test(page),
-    "Unapproved project metadata",
-  );
 });
 
-Deno.test("approved product records contain only the supplied descriptions and website", () => {
+Deno.test("Dolfo Codes never names a private project", async () => {
+  const { files } = await generate(clock);
+  const codes = new TextDecoder().decode(files.get("/projects/index.html"));
+  const hidden = loadCollection().filter((e) =>
+    e.type === "project" && e.status !== "published"
+  );
+  ensure(hidden.every((e) => !codes.includes(e.title)), "Private project");
+  if (hidden.length === 2) {
+    ensure(
+      codes.includes(
+        'content="What I’m building: WorkChoir, and where it stands."',
+      ),
+      "Description with one project",
+    );
+  }
+});
+
+Deno.test("approved product records hold only the approved fields", () => {
   const entries = loadCollection();
   for (
-    const [id, title, summary, lifecycle, website, purpose] of [
-      [
-        "monara",
-        "Monara",
-        "Monara is a travel companion that helps people plan a trip and then adapts the plan live to weather, closures and delays, proposing better options and letting the traveler decide. Monara is in beta. You can join the waitlist.",
-        "beta",
-        "https://dev.monara.live/",
-        "waitlist",
-      ],
-      [
-        "ai-hub-house",
-        "AI Hub House",
-        "AI Hub House is a team of AI experts that helps a household run its home and its life. It is in development.",
-        "in-development",
-        "https://www.aihub.house/",
-        undefined,
-      ],
+    const [id, lifecycle, website, purpose] of [
+      ["monara", "private-beta", "https://dev.monara.live/", "waitlist"],
+      ["ai-hub-house", "in-development", "https://www.aihub.house/", undefined],
     ] as const
   ) {
     const entry = entries.find((e) => e.id === id);
     ensure(
-      entry?.type === "project" && entry.slug === id && entry.title === title &&
-        entry.summary === summary && !entry.body.trim() &&
+      entry?.type === "project" && entry.slug === id &&
         entry.lifecycle === lifecycle &&
         entry.website === website && entry.websitePurpose === purpose &&
-        !entry.repository &&
-        !entry.documentation &&
+        !entry.repository && !entry.documentation &&
         !entry.topics.length && !entry.related && !entry.references &&
-        !entry.projects &&
-        !entry.tags && !entry.cover && !entry.markdownApproved,
+        !entry.projects && !entry.tags && !entry.cover &&
+        !entry.markdownApproved,
       id,
     );
   }

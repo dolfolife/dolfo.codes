@@ -222,7 +222,7 @@
       "visibility": "private",
       "status": "draft",
       "tags": [],
-      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "bodySha256": "6f2e9d04a37edd8d5f66897b4a7bbc54738cbdc7c5c4314225210e1e71277b97"
     },
     {
       "path": "content/projects/monara.md",
@@ -238,7 +238,7 @@
       "visibility": "private",
       "status": "draft",
       "tags": [],
-      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "bodySha256": "ab932117b81718c861a15e8c704d6f55b5b2faf2321129bd7eda0eed5fe2456b"
     },
     {
       "path": "content/projects/workchoir.md",
@@ -254,7 +254,7 @@
       "visibility": "public",
       "status": "published",
       "tags": [],
-      "bodySha256": "d3d7644ec9444188354c33beb60f45b9914ba7a2851aa8623a2c4c80516d57fe"
+      "bodySha256": "eb1fe7a750cf07dccc4fda368417663987cf9907752a912d2707b52e6d62ac3f"
     },
     {
       "path": "content/search.md",

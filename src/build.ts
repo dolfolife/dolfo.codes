@@ -13,7 +13,7 @@ import { searchRecord } from "./render/search_index.ts";
 import { fonts, generatedRoutes, inLab } from "./content/routes.ts";
 import { connections } from "./render/reading.ts";
 import { createLayout } from "./render/layout.ts";
-import { projects } from "./render/projects.ts";
+import { ordered, projects } from "./render/projects.ts";
 import { lab } from "./render/lab.ts";
 import { compatibility, type RobotsPolicy } from "./render/compatibility.ts";
 import { sitemap } from "./render/feeds.ts";
@@ -56,7 +56,7 @@ async function render(
       ),
     "Search is a utility page",
   );
-  const work = editorial.filter((e) => e.type === "project");
+  const work = ordered(editorial);
   const practical = editorial.filter(inLab);
   const generated = [...generatedRoutes(editorial)];
   const routes = new Set([...generated, ...records.map((e) => e.route)]);

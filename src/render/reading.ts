@@ -33,6 +33,24 @@ export function rail(headings: Heading[]) {
     : "";
 }
 
+export function cover({ cover }: Entry) {
+  return cover
+    ? `<figure><img src="${escape(cover.image)}" alt="${escape(cover.alt)}">${
+      cover.caption ? `<figcaption>${escape(cover.caption)}</figcaption>` : ""
+    }</figure>`
+    : "";
+}
+
+export function references(e: Entry) {
+  return e.references?.length
+    ? `<h2>References</h2><ul>${
+      e.references.map((url) =>
+        `<li><a href="${escape(url)}">${escape(url)}</a></li>`
+      ).join("")
+    }</ul>`
+    : "";
+}
+
 export function connections(e: Entry) {
   return [...new Set([...(e.projects ?? []), ...(e.related ?? [])])];
 }

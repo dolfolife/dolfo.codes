@@ -19,10 +19,14 @@
 }
 ---
 
-WorkChoir 0.1.0 is intended for local use by a single owner. There is no tagged release. The public repository uses the Apache-2.0 license.
+## Why I’m building it
 
-## Contributing
+I used to work on integrations that took ten stages, and engineering owned three of them. The board said *Doing* while a contract waited for a signature. Then I gave some of the work to AI agents, and it got even harder to see who had the next decision.
 
-[Open an issue](https://github.com/WorkChoir/workchoir/issues/new/choose) to report a bug or suggest a change. For pull requests, follow CONTRIBUTING.md and target `main`.
+## What it does today
 
-For security reports, follow SECURITY.md.
+WorkChoir runs on your own computer, for one person. You define what it takes to finish a piece of work, and it keeps the decisions and the evidence together. You can finish [the tutorial](https://workchoir.github.io/workchoir/) without an account or an AI model.
+
+## What’s next
+
+It’s experimental, and parts of it will still change. If you try it, [open an issue](https://github.com/WorkChoir/workchoir/issues/new/choose) and tell me what happens after engineering says it’s done.

@@ -2,7 +2,14 @@ import { authors, type Entry } from "../content/types.ts";
 import { escape } from "./html.ts";
 import type { Layout } from "./layout.ts";
 import type { markdown } from "./markdown.ts";
-import { contents, keepReading, rail, sections } from "./reading.ts";
+import {
+  contents,
+  cover,
+  keepReading,
+  rail,
+  references,
+  sections,
+} from "./reading.ts";
 import { articles, longDate } from "./topics.ts";
 
 export function article(
@@ -15,7 +22,6 @@ export function article(
   const minutes = Math.ceil(content.trim().split(/\s+/).length / 220);
   const more = keepReading(e, entries);
   const original = entries.find((item) => item.id === e.translationOf);
-  const cover = e.cover;
   return layout(
     e.route,
     e.title,
@@ -31,27 +37,9 @@ ${original ? `<p><a href="${original.route}">Original version</a></p>` : ""}
       e.updatedAt ? ", updated " + longDate(e.updatedAt) : ""
     }, <span class="nowrap">${minutes} minute read</span></p></header>
 ${contents(headings)}
-${
-      cover
-        ? `<figure><img src="${escape(cover.image)}" alt="${
-          escape(cover.alt)
-        }">${
-          cover.caption
-            ? `<figcaption>${escape(cover.caption)}</figcaption>`
-            : ""
-        }</figure>`
-        : ""
-    }
+${cover(e)}
 <section class="prose serif">${html}</section>
-${
-      e.references?.length
-        ? `<h2>References</h2><ul>${
-          e.references.map((url) =>
-            `<li><a href="${escape(url)}">${escape(url)}</a></li>`
-          ).join("")
-        }</ul>`
-        : ""
-    }</article>
+${references(e)}</article>
 ${
       more.length
         ? `<aside class="more"><h2>Keep reading</h2>${

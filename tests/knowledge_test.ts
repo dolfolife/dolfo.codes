@@ -171,13 +171,12 @@ Deno.test("project lifecycle codes and public labels agree across projections", 
   const { files } = await generate(clock, [...base, ...entries]);
   const read = (path: string) => new TextDecoder().decode(files.get(path));
   for (const [code, label] of Object.entries(labels)) {
+    const shown = `<p class="status">${label[0].toUpperCase()}${
+      label.slice(1)
+    }</p>`;
     ensure(
-      read("/projects/sample-" + code + "/index.html").includes(
-        "Project status · " + label + "</p>",
-      ) &&
-        read("/projects/index.html").includes(
-          "project · " + label + "</strong>",
-        ),
+      read("/projects/sample-" + code + "/index.html").includes(shown) &&
+        read("/projects/index.html").includes(shown),
       code,
     );
   }

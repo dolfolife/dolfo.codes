@@ -49,7 +49,8 @@ Any change to this permission requires updating the expected mirror set in
 the discovery smoke test and the eligibility and migration tests.
 
 The article’s `projects` array points to `workchoir`. The project page derives
-the return link automatically. Keep the project description, lifecycle and
+the return link automatically. The Docker Sandboxes article links
+to the project the same way. Keep the project description, lifecycle and
 public links in `content/projects/workchoir.md`. Both records use 2026-12-19
 as their publication date and omit `updatedAt`.
 
@@ -66,15 +67,17 @@ Stop the first preview before starting the second.
 
 | Command | Preview path | Product status | External project links |
 | --- | --- | --- | --- |
-| `deno task preview:draft monara` | `/projects/monara/` | beta | [Join the waitlist](https://dev.monara.live/) |
-| `deno task preview:draft ai-hub-house` | `/projects/ai-hub-house/` | in development | Website at https://www.aihub.house/ |
+| `deno task preview:draft monara` | `/projects/monara/` | Private beta | [Join the waitlist](https://dev.monara.live/) |
+| `deno task preview:draft ai-hub-house` | `/projects/ai-hub-house/` | In development | Website at https://www.aihub.house/ |
 
 Monara’s waitlist is open. Joining it does not guarantee immediate access.
 Keep commercial plans, implementation details and other unapproved claims
 out of the preview. The beta does not establish a page publication date.
 
-Keep each approved summary as the only description. Omit contribution routes,
-update dates and Markdown mirrors. Both public paths must return 404 while
+The approved copy comes from the
+[redesign spec](https://github.com/dolfolife/dolfo.codes/issues/66). Omit
+update dates and Markdown mirrors. If the AI Hub House website does not work on
+launch day, remove its `website` field and the page shows no link. Both public paths must return 404 while
 the records remain private drafts. Review each separately on Home, About,
 Projects, Search and in the local catalogs.
 

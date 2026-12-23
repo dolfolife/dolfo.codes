@@ -1,10 +1,10 @@
 import { authors, type Entry, groups } from "../content/types.ts";
 import { article } from "./article.ts";
 import { escape } from "./html.ts";
-import { projectDetails } from "./projects.ts";
+import { project } from "./projects.ts";
 import { limitations } from "./lab.ts";
 import { introduction, type Layout, profileLinks } from "./layout.ts";
-import { contents, related } from "./reading.ts";
+import { contents, cover, references, related } from "./reading.ts";
 import { articles, date, list } from "./topics.ts";
 import type { markdown } from "./markdown.ts";
 
@@ -96,17 +96,15 @@ export function resource(
   entries: Entry[],
 ) {
   if (e.type === "article") return article(layout, e, rendered, entries);
+  if (e.type === "project") return project(layout, e, rendered, entries);
   const { html, headings, content, hasCode } = rendered;
   const minutes = Math.ceil(content.trim().split(/\s+/).length / 220);
   const more = related(e, entries);
-  const parent = e.type === "project"
-    ? '<a href="/projects/">Dolfo Codes</a>'
-    : e.type === "page"
+  const parent = e.type === "page"
     ? ""
     : `<a href="/lab/">Lab</a> · ${
       e.type === "experiment" ? "Experiment" : "Playbook"
     }`;
-  const cover = e.cover;
   return layout(
     e.route,
     e.title,
@@ -114,7 +112,6 @@ export function resource(
  <h1>${escape(e.title)}</h1>${
       e.summary ? `<p class="lead">${escape(e.summary)}</p>` : ""
     }
- ${e.type === "project" ? projectDetails(e) : ""}
  ${
       e.translationOf
         ? `<p><a href="${
@@ -128,30 +125,12 @@ export function resource(
       e.type === "page" || !html ? "" : ` · ${minutes} min read`
     }</p>
 </header>
- ${
-      cover
-        ? `<figure><img src="${escape(cover.image)}" alt="${
-          escape(cover.alt)
-        }">${
-          cover.caption
-            ? `<figcaption>${escape(cover.caption)}</figcaption>`
-            : ""
-        }</figure>`
-        : ""
-    }
+ ${cover(e)}
  ${contents(headings)}
  ${html ? `<section class="prose">${html}</section>` : ""}
  ${limitations(e)}
  ${e.route === "/about/" ? aboutSections(e, entries) : ""}
- ${
-      e.references?.length
-        ? `<h2>References</h2><ul>${
-          e.references.map((url) =>
-            `<li><a href="${escape(url)}">${escape(url)}</a></li>`
-          ).join("")
-        }</ul>`
-        : ""
-    }
+ ${references(e)}
  </article>
  ${more.length ? `<aside><h2>Related work</h2>${list(more, true)}</aside>` : ""}
  ${hasCode ? '<script type="module" src="/assets/reading.js"></script>' : ""}`,

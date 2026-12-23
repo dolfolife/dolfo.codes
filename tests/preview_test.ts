@@ -321,24 +321,25 @@ Deno.test("each simulated private product preview isolates copy, links and media
       product.id,
     );
     const html = await page.text();
-    const detail = html.split("<article>")[1].split("</article>")[0];
+    const detail =
+      html.split('<article class="project">')[1].split("</article>")[0];
     const monara = product.id === "monara";
-    const label = monara ? "beta" : "in development";
+    const label = monara ? "Private beta" : "In development";
     ensure(
       detail.includes("<h1>" + product.title + "</h1>") &&
         detail.includes('<p class="lead">' + product.summary + "</p>") &&
         detail.split(product.summary!).length === 2 &&
-        detail.includes("Project status · " + label) &&
-        !/Published|Updated|Contribut|Repository|Documentation|min read|Read Markdown|class="prose"/i
+        detail.includes(`<p class="status">${label}</p>`) &&
+        !/Published|Updated|Contribut|Repository|Documentation|min(ute)? read|Read Markdown/i
           .test(detail),
       product.id,
     );
     const links = [...detail.matchAll(/<a [^>]*>.*?<\/a>/g)].map((m) => m[0]);
     const expected = [
-      '<a href="/projects/">Dolfo Codes</a>',
+      '<a class="back" href="/projects/">Dolfo Codes</a>',
       monara
-        ? '<a href="https://dev.monara.live/">Join the waitlist</a>'
-        : '<a href="https://www.aihub.house/">Website</a>',
+        ? '<a class="primary" href="https://dev.monara.live/">Join the waitlist</a>'
+        : '<a class="primary" href="https://www.aihub.house/">Website</a>',
     ];
     ensure(
       html.split('href="https://dev.monara.live/"').length - 1 ===

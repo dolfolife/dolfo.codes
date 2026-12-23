@@ -1,8 +1,9 @@
 import authors from "../../data/authors.json" with { type: "json" };
 import featured from "../../data/featured.json" with { type: "json" };
 import groups from "../../data/groups.json" with { type: "json" };
+import projectOrder from "../../data/projects.json" with { type: "json" };
 import topics from "../../data/topics.json" with { type: "json" };
-export { authors, featured, groups, topics };
+export { authors, featured, groups, projectOrder, topics };
 export type Group = keyof typeof groups;
 export type Topic = keyof typeof topics;
 interface Common {

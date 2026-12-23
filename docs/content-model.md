@@ -43,7 +43,7 @@ drafts. Review route changes for redirects before merging.
 
 Project lifecycle values are `idea`, `exploring`, `prototype`, `beta`, `active`,
 `maintained`, `archived`, `early-pre-release`, `private-beta` and `in-development`.
-The last three appear as “early pre-release”, “private beta” and “in development”.
+The last three appear as “Early pre-release”, “Private beta” and “In development”.
 A public project may describe an archived codebase.
 Editorial archive status withdraws the page itself.
 
@@ -93,8 +93,10 @@ No migrated entry grants Markdown redistribution.
 
 Use the draft example above with a unique ID and slug, change `type` to
 `project` and add a verified `lifecycle`. Describe the problem, audience,
-motivation, decisions and lessons in Markdown as evidence allows. Add
-`repository`, `documentation` and `website` independently. Include contribution steps in
+motivation, decisions and lessons in Markdown as evidence allows. Add the
+ID to [projects](../data/projects.json) to set its place on Dolfo Codes. Each
+page shows one link, the `website` or else the `repository`. `documentation`
+appears only in Markdown copies, so link to it from the body. Include contribution steps in
 the body only when verified. Supply a project-specific publication date after
 owner approval and use `updatedAt` only for substantial revisions.
 
@@ -105,7 +107,7 @@ an ordinary homepage. Joining a waitlist does not imply immediate access.
 
 When the verified description fits in a project’s `summary`, leave the Markdown
 body blank. The renderer requires a nonempty summary in that case, shows it
-once above the project status and uses it for search. It omits the prose
+once below the project status and uses it for search. It omits the prose
 section and reading time. Articles and other substantive resources still
 require a body.
 

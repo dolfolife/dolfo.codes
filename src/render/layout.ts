@@ -52,6 +52,7 @@ export function createLayout(routes: ReadonlySet<string>) {
     main: string,
     language = "en",
     entry?: Entry,
+    summary?: string,
   ) {
     const current = (href: string) =>
       route === href
@@ -63,8 +64,10 @@ export function createLayout(routes: ReadonlySet<string>) {
       `<a href="${href}" aria-label="Dolfo ${name}"${current(href)}>${name}</a>`
     ).join("");
     const head = heads.get(route);
-    const description = head?.description ??
-      (entry?.type === "article" ? entry.summary : undefined);
+    const description = head?.description ?? summary ??
+      (entry?.type === "article" || entry?.type === "project"
+        ? entry.summary
+        : undefined);
     const markdown = entry && mirrorPath(entry);
     return `<!doctype html>
 <html lang="${escape(language)}"><head><meta charset="utf-8">

@@ -35,6 +35,7 @@ AUTHORS = json.loads((DATA / "authors.json").read_text())
 GROUPS = json.loads((DATA / "groups.json").read_text())
 FEATURED = json.loads((DATA / "featured.json").read_text())
 TOPICS = json.loads((DATA / "topics.json").read_text())
+PROJECTS = json.loads((DATA / "projects.json").read_text())
 
 
 def unique_object(pairs):
@@ -55,15 +56,25 @@ PROJECT_LINKS = {
     "/projects/monara/": [("https://dev.monara.live/", "Join the waitlist")],
     "/projects/ai-hub-house/": [("https://www.aihub.house/", "Website")],
     "/projects/workchoir/": [
-        ("https://github.com/WorkChoir/workchoir", "Repository"),
-        ("https://workchoir.github.io/workchoir/", "Documentation"),
-        ("https://github.com/WorkChoir/workchoir/issues/new/choose", "Open an issue"),
+        ("https://github.com/WorkChoir/workchoir", "GitHub repository"),
+        ("https://workchoir.github.io/workchoir/", "the tutorial"),
+        ("https://github.com/WorkChoir/workchoir/issues/new/choose", "open an issue"),
     ],
 }
 
 
-def valid_project_links(route, page):
-    return page.external_target is None and page.external_links == PROJECT_LINKS.get(route, [])
+# AI Hub House launches with its website link only if the website works.
+OPTIONAL_LINKS = PROJECT_LINKS["/projects/ai-hub-house/"]
+
+
+def valid_project_links(route, page, projects=()):
+    """A project page has its approved links. Dolfo Codes has the first link of each."""
+    if route == "/projects/":
+        expected = [link for project in projects for link in PROJECT_LINKS.get(project, [])[:1]]
+    else:
+        expected = PROJECT_LINKS.get(route, [])
+    without = [link for link in expected if link not in OPTIONAL_LINKS]
+    return page.external_target is None and page.external_links in (expected, without)
 
 
 def disclosure_markers(projects):
@@ -79,7 +90,7 @@ def disclosure_markers(projects):
 
 def valid_lifecycle(status, page):
     return (isinstance(status, str) and status in LIFECYCLES
-            and f"Project status · {LIFECYCLES[status]}" in page.text)
+            and page.statuses == [LIFECYCLES[status].capitalize()])
 
 
 def valid_resource_body(entry, page):
@@ -135,6 +146,7 @@ class Page(HTMLParser):
         self.has_body = False
         self.has_section = False
         self.leads = []
+        self.statuses = []
         self.reading_time = False
         self.paragraph = None
         self.errors = []
@@ -236,6 +248,8 @@ class Page(HTMLParser):
             self.featured[-1] = True
         if self.paragraph == "meta" and re.search(r" min(ute)? read", data):
             self.reading_time = True
+        if self.paragraph == "status":
+            self.statuses.append(data)
         if self.paragraph == "lead":
             self.leads.append(data)
         if self.landmarks == ["main", "article", "section"] and data.strip():
@@ -472,7 +486,8 @@ def check_site(root, manifest):
         return [r["route"] for r in resources if r["type"] == kind]
 
     articles = of_type("article")
-    projects = of_type("project")
+    projects = sorted(of_type("project"), key=lambda route: next(
+        (i for i, name in enumerate(PROJECTS) if route == f"/projects/{name}/"), len(PROJECTS)))
     lab = of_type("experiment") + of_type("playbook")
     if not articles:
         yield "missing articles"
@@ -568,7 +583,7 @@ def check_site(root, manifest):
             yield f"{route}: inconsistent Markdown links"
         if page.main_links.count(MIRROR_CATALOG) != int(bool(mirrors) and route == "/agents/"):
             yield f"{route}: inconsistent Markdown catalog link"
-        if route.startswith("/projects/") and not valid_project_links(route, page):
+        if route.startswith("/projects/") and not valid_project_links(route, page, projects):
             yield f"{route}: unapproved or missing project link"
         if route not in routes and page.metadata:
             yield f"{route}: unexpected JSON-LD"
@@ -582,7 +597,8 @@ def check_site(root, manifest):
         if route in routes:
             targets = ["#" + (h or "") for tag, h in page.headings if tag == "h2"]
             # Articles carry the list twice: beside the text and folded above it.
-            copies = 2 if route in articles else 1
+            # A project page is short and has none.
+            copies = 2 if route in articles else 0 if route in projects else 1
             if not all(h for _, h in page.headings) or page.toc != (targets * copies if len(targets) >= 3 else []):
                 yield f"{route}: invalid table of contents"
         if route in listings:
@@ -621,14 +637,16 @@ def check_site(root, manifest):
         if not page or page.title != entry["title"] or not valid_resource_body(entry, page):
             yield f"{route}: expected resource title and body"
             continue
+        project = entry["type"] == "project"
         if (page.metadata != [structured(entry)] or page.languages != [entry["language"]]
-                or not any(re.split(" · | on ", t)[0] == "By " + AUTHORS[entry["author"]]["name"] for t in page.text)
+                or not project and not any(re.split(" · | on ", t)[0] == "By " + AUTHORS[entry["author"]]["name"] for t in page.text)
                 or page.topic_links
                 or (entry.get("summary") and entry["summary"] not in page.text)):
             yield f"{route}: inconsistent JSON-LD or visible metadata"
-        if page.dates != [entry[key] for key in ("publishedAt", "updatedAt") if entry.get(key)]:
+        # Project dates stay in the page's structured data.
+        if page.dates != ([] if project else [entry[key] for key in ("publishedAt", "updatedAt") if entry.get(key)]):
             yield f"{route}: incorrect resource dates"
-        if entry["type"] == "project" and not valid_lifecycle(entry.get("lifecycle"), page):
+        if project and not valid_lifecycle(entry.get("lifecycle"), page):
             yield f"{route}: invalid lifecycle"
         if any(by_id.get(t, {}).get("type") != "project" for t in entry["projects"]):
             yield f"{route}: invalid project relationship"
@@ -637,9 +655,10 @@ def check_site(root, manifest):
             if (not original or original["route"] not in page.main_links or original["type"] != entry["type"]
                     or original["language"] == entry["language"] or "translationOf" in original):
                 yield f"{route}: invalid translation"
+        if (project or entry["type"] == "article") and page.descriptions != (
+                [entry["summary"]] if entry.get("summary") else []):
+            yield f"{route}: description differs from summary"
         if entry["type"] == "article":
-            if page.descriptions != ([entry["summary"]] if entry.get("summary") else []):
-                yield f"{route}: description differs from summary"
             if page.keep != keep_reading(entry, resources):
                 yield f"{route}: incorrect Keep reading list"
         # Keep reading stops at three, so an article may leave out a relationship.
