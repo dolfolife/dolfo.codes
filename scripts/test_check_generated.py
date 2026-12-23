@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from check_generated import Page, valid_project_links, valid_resource_body, valid_lifecycle
-from check_generated import THEME, READING, SEARCH, STYLES
+from check_generated import ICONS, THEME, READING, SEARCH, STYLES
 from check_generated import check_site, keep_reading, ORIGIN, ARTIFACTS, FONTS, FOOTER, THEME_BUTTON, DISCOVERY, CATALOGS, structured
 
 
@@ -66,7 +66,8 @@ class GeneratedSiteTests(unittest.TestCase):
             if url == "/agents/":
                 extra = "".join(f'<a href="{link}">Catalog</a>' for link in DISCOVERY)
             path.write_text(
-                '<html lang="en"><link rel="index" type="application/json" href="/knowledge/index.json">'
+                '<html lang="en">' + "".join("<link " + " ".join(f'{k}="{v}"' for k, v in i.items()) + ">" for i in ICONS) +
+                '<link rel="index" type="application/json" href="/knowledge/index.json">'
                 '<link rel="alternate" type="application/rss+xml" title="Dolfo Writes" href="/index.xml">'
                 '<a href="/agents/">For Agents</a>'
                 f'<script src="{THEME}"></script>'
@@ -308,6 +309,13 @@ class GeneratedSiteTests(unittest.TestCase):
         self.assertEqual(self.errors(), "")
         self.manifest["artifacts"].remove(THEME)
         self.assertIn("invalid generated routes or artifacts", self.errors())
+
+    def test_site_icon(self):
+        for old, new in (('href="/favicon.svg"', 'href="/other.svg"'), ('rel="manifest"', 'rel="other"')):
+            original = self.page.read_text()
+            self.page.write_text(original.replace(old, new))
+            self.assertIn("site icon", self.errors())
+            self.page.write_text(original)
 
     def test_old_styles(self):
         for path in (STYLES, THEME):

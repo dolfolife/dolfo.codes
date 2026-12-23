@@ -63,6 +63,7 @@ Deno.test("raw byte budgets separate search from catalogs and catch oversized pa
       ["/index.html", 40001, "largestPage"],
       ["/text.woff2", 160001, "fonts"],
       ["/site.css", 14001, "css"],
+      ["/image.svg", 200001, "largestMedia"],
     ] as const
   ) {
     const copy = new Map(files);
