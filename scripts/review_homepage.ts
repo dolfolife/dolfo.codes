@@ -20,7 +20,8 @@ for (const project of report.projects) {
 }
 if (preview) {
   const published = await generate(clock, entries);
-  const files = homepageReviewFiles(published.files, report, entries);
+  const styles = await Deno.readFile("assets/homepage-review.css");
+  const files = homepageReviewFiles(published.files, report, entries, styles);
   Deno.serve(homepageBinding, (request) => homepageResponse(files, request));
 } else {
   console.log(JSON.stringify(report, null, 2));

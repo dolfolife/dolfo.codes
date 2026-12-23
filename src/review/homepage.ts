@@ -6,6 +6,16 @@ import type { homepageInventory } from "./inventory.ts";
 
 type Report = Awaited<ReturnType<typeof homepageInventory>>;
 
+const stylesheet = "/assets/homepage-review.css";
+
+const themeButton = `<button id="theme" type="button" aria-label="Dark mode">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<g class="sun"><circle cx="12" cy="12" r="4"/>
+<path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+<path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+</svg>
+</button>`;
+
 function projectItem(project: Report["projects"][number]) {
   const notes = [project.lifecycle];
   if (project.visibility === "private" && project.status === "draft") {
@@ -31,12 +41,13 @@ ${links.length ? `<div class="artifacts">${links.join(" ")}</div>` : ""}</li>`;
 export function renderHomepageReview(
   report: Report,
   entries: readonly Entry[],
+  styled = true,
 ) {
   const groups = Map.groupBy(report.projects, (project) => project.group);
   const projects = Array.from(
     groups,
     ([group, items]) =>
-      `<h3>${escape(group)}</h3><ul class="entries">${
+      `<h3>${escape(group)}</h3><ul class="projects">${
         items.map(projectItem).join("")
       }</ul>`,
   );
@@ -61,11 +72,15 @@ ${article.summary ? `<p>${escape(article.summary)}</p>` : ""}</li>`;
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dolfo · Private homepage proposal</title>
+<script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/site.css">
+${styled ? `<link rel="stylesheet" href="${stylesheet}">` : ""}
 </head><body>
 <main id="site:main">
-<p class="eyebrow">Private homepage proposal · Pending owner review</p>
-<p class="meta">Review clock · ${escape(report.reviewedAt)}</p>
+<header class="review-bar"><div>
+<strong>Private homepage proposal · Pending owner review</strong>
+<p class="meta">Review clock · ${escape(report.reviewedAt)}</p></div>
+${styled ? themeButton : ""}</header>
 <h1>I’m Dolfo, a software engineering manager.</h1>
 <p class="lead">I write about leading teams, delivering software and building with AI.</p>
 <section><h2>Dolfo Codes</h2>
@@ -74,7 +89,7 @@ ${projects.join("") || "<p>No projects to review.</p>"}</section>
 <p class="meta">${report.window.start} through ${report.window.end} UTC</p>
 ${
     writing.length
-      ? `<ul class="entries">${writing.join("")}</ul>`
+      ? `<ul class="writing">${writing.join("")}</ul>`
       : "<p>No writing in this period.</p>"
   }</section>
 <section><h2>Dolfo About</h2>
@@ -87,11 +102,13 @@ export function homepageReviewFiles(
   published: ReadonlyMap<string, Uint8Array>,
   report: Report,
   entries: readonly Entry[],
+  styles?: Uint8Array,
 ) {
   const files = new Map(published);
+  if (styles) files.set(stylesheet, styles);
   files.set(
     "/index.html",
-    new TextEncoder().encode(renderHomepageReview(report, entries)),
+    new TextEncoder().encode(renderHomepageReview(report, entries, !!styles)),
   );
   return files;
 }
