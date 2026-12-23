@@ -1,3 +1,4 @@
+import { decisionDate, type evidenceReview } from "./evidence.ts";
 import { inLab } from "../content/routes.ts";
 import { authors, type Entry } from "../content/types.ts";
 import { ensure } from "../content/validate.ts";
@@ -111,4 +112,50 @@ export function homepageReviewFiles(
     new TextEncoder().encode(renderHomepageReview(report, entries, !!styles)),
   );
   return files;
+}
+
+interface OwnerSignOff {
+  leadershipOn: string;
+  orderedProjectsOn: string;
+  writingOn: string;
+  writingReviewInstant: string;
+  visualDesignOn: string;
+  visibilityExplanation: string;
+  visibilityEvidence: string;
+  visibilityReviewedOn: string;
+}
+
+export function homepageApproval(
+  report: Report,
+  evidence: ReturnType<typeof evidenceReview>,
+  decisions: Partial<OwnerSignOff> = {},
+) {
+  const owner = {
+    leadershipOn: decisions.leadershipOn ?? null,
+    orderedProjectsOn: decisions.orderedProjectsOn ?? null,
+    writingOn: decisions.writingOn ?? null,
+    writingReviewInstant: decisions.writingReviewInstant ?? null,
+    visualDesignOn: decisions.visualDesignOn ?? null,
+    visibilityExplanation: decisions.visibilityExplanation ?? null,
+    visibilityEvidence: decisions.visibilityEvidence ?? null,
+    visibilityReviewedOn: decisions.visibilityReviewedOn ?? null,
+  };
+  const checks = {
+    leadership: decisionDate(owner.leadershipOn),
+    orderedProjects: decisionDate(owner.orderedProjectsOn) &&
+      !report.projects.some((project) => project.needsClassification),
+    writing: decisionDate(owner.writingOn) &&
+      owner.writingReviewInstant === report.reviewedAt &&
+      owner.writingOn >= report.window.end,
+    visualDesign: decisionDate(owner.visualDesignOn),
+    visibility: decisionDate(owner.visibilityReviewedOn) &&
+      !!owner.visibilityExplanation?.trim() &&
+      !!owner.visibilityEvidence?.trim(),
+    evidence: evidence.outcome === "repair" || evidence.outcome === "remove",
+  };
+  return {
+    owner,
+    checks,
+    status: Object.values(checks).every(Boolean) ? "approved" : "pending",
+  };
 }

@@ -132,3 +132,25 @@ Hub” missing from the project section. Confirm the page, observation time and
 names in the [Developer review handoff](homepage-visibility-review.md). The
 private report’s `visibility` section separates that report from local
 eligibility. The Developer comparison requires separate owner approval.
+
+## Owner sign-off
+
+**Pending.** Keep a private copy of the dated report and record each owner
+decision with a date (`YYYY-MM-DD`) and reference. The command prints a fresh
+checklist each time and does not import annotations. The preview always
+identifies the proposal as pending.
+
+| Owner review | Evidence to attach | Decision and date |
+| --- | --- | --- |
+| Leadership | Exact introduction and Dolfo byline | Pending |
+| Ordered projects | Complete classified list, descriptions, status and actions | Pending |
+| Recent writing | Confirmed window convention, exact report `reviewedAt`, selected titles and dates | Pending |
+| Visual design | Responsive layout, focus, keyboard and theme checks above | Pending |
+| Visibility explanation | Reviewed explanation for each missing name with [comparison evidence](homepage-visibility-review.md) | Pending |
+| Evidence interaction | [Separate authorization, findings and reviewed repair or removal](homepage-evidence-review.md) | Pending |
+
+Use `approval.checks` to track the six requirements. Record approval dates
+only for affirmative decisions. Recalculate the writing selection before
+sign-off and repeat any affected review if the proposal changes. Keep the
+brief pending while any row lacks approval or supporting evidence. Approval
+of the brief grants no publication or deployment authority.
