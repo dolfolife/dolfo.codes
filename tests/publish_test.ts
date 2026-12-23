@@ -1,4 +1,4 @@
-import { type Host, publish } from "../scripts/publish.ts";
+import { type Host, publish, uploadProblem } from "../scripts/publish.ts";
 import { generate } from "../src/build.ts";
 import { origin } from "../src/content/routes.ts";
 import { ensure } from "../src/content/validate.ts";
@@ -194,4 +194,16 @@ Deno.test("a failed switch back asks for help", async () => {
     publish(revision, files, host),
     "(Vercel answered 402). Restore it in Vercel now",
   );
+});
+
+Deno.test("a refused upload gives the reason without private values", () => {
+  const reason = uploadProblem(
+    "Vercel CLI\n\x1b[31mError:\x1b[39m No access to team_1 with SECRET, see https://vercel.com/a/SECRET\nInspect: https://vercel.com/owner/site\n",
+    ["SECRET", "team_1"],
+  );
+  ensure(
+    reason === "Error: No access to [hidden] with [hidden], see [address]",
+    reason,
+  );
+  ensure(uploadProblem("", []) === "no reason given", "Empty");
 });

@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from "node:util";
 import { origin } from "../src/content/routes.ts";
 import { ensure } from "../src/content/validate.ts";
 import { candidateFiles, verifyDeployment } from "./verify_deployment.ts";
@@ -118,6 +119,15 @@ export async function publish(revision: string, files: Files, host: Host) {
   }
 }
 
+/** Vercel's own error lines, without addresses or private values. */
+export function uploadProblem(stderr: string, hidden: string[]) {
+  let text = stripVTControlCharacters(stderr);
+  for (const value of hidden) text = text.replaceAll(value, "[hidden]");
+  return text.replace(/https?:\/\/\S+/g, "[address]").split("\n")
+    .map((line) => line.trim()).filter((line) => /^error/i.test(line))
+    .join(" ").slice(0, 500) || "no reason given";
+}
+
 /** Talks to Vercel and GitHub. Messages never include addresses or credentials. */
 function connect(site: string): Host {
   const env = (name: string) => {
@@ -180,24 +190,26 @@ function connect(site: string): Host {
       return sha;
     },
     async upload() {
-      const { success, stdout } = await new Deno.Command("vercel", {
+      const { success, stdout, stderr } = await new Deno.Command("vercel", {
         args: [
           "deploy",
           "--prebuilt",
           "--prod",
           "--skip-domain",
           "--yes",
-          "--token",
-          token,
         ],
         cwd: site,
-        stderr: "null",
       }).output();
-      const url = new TextDecoder().decode(stdout).trim();
-      ensure(
-        success && /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(url),
-        "Vercel refused the upload",
-      );
+      const [url] = new TextDecoder().decode(stdout).match(
+        /https:\/\/[a-z0-9-]+\.vercel\.app\b/,
+      ) ?? [];
+      if (!success || !url) {
+        const reason = uploadProblem(
+          new TextDecoder().decode(stderr),
+          [token, team, project],
+        );
+        throw Error("Vercel refused the upload: " + reason);
+      }
       const found = await (await vercel(
         "Look up the upload",
         "/v13/deployments/" + new URL(url).hostname,
