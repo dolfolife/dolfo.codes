@@ -25,8 +25,29 @@ names in page order, and `data/featured.json` holds the featured articles in
 the spec's order. A private draft without a group appears under "No group
 yet" in its local preview.
 
+### Dolfo Codes and project pages
+
+Dolfo Codes shows each project's name and status on the left, with its
+summary and one link on the right. [The project list](../data/projects.json)
+sets the order, and only the owner decides it. A project missing from the list
+goes last. Below 62rem everything stacks.
+
+A project page shows the name, status, summary and the same link as a filled
+button. Each main heading in the body then sits beside its text. The page ends
+with **Related articles**, which lists explicit connections in either
+direction and nothing else. Dates and author stay in the structured data.
+
+The one link is the `website`, or the `repository` when there is no website.
+It reads **Join the waitlist** when `websitePurpose` is `waitlist`,
+**Website** otherwise, and **GitHub repository** for a GitHub address. With
+neither field there is no link. AI Hub House works either way.
+
+The description of Dolfo Codes names only the projects on the page, so a
+private draft is never mentioned. It becomes the approved sentence once all
+three projects are public.
+
 About lists all eligible projects using the same
-summary rows as Home and Projects, followed by selected writing. It omits
+summary rows as Home, followed by selected writing. It omits
 the project section when empty. The undated About page keeps the full name,
 role and selectable email in Markdown. Profile links come from the author
 registry, preserving the Dolfo byline on historical articles. Curated IDs
@@ -35,13 +56,8 @@ in `src/render/pages.ts` resolve only against eligible records.
 Lab has no page today because it has no entries. Publishing an experiment or
 playbook brings `/lab/` back. Until then it redirects.
 
-Project rows show lifecycle alongside the date. Project details expose available artifact
-links, and experiments can end with a separate limitations section.
-
-For summary-only projects, show the description once on the detail page.
-Use a standard **Website** link unless `websitePurpose` is `waitlist`.
-In that case, label the link **Join the waitlist**. The project lifecycle
-alone does not determine the link label.
+Project rows on Home and About show the status alongside the date. Experiments
+can end with a separate limitations section.
 
 ### Old addresses
 
@@ -180,7 +196,7 @@ column in `src/render/pages.ts`.
 An approved article advertises its Markdown copy with a `rel="alternate"`
 link in the page head. Nothing visible links to it.
 
-Projects, experiments, playbooks and pages end with **Related work**. It
+Experiments, playbooks and pages end with **Related work**. It
 shows all explicit connections, starting with projects, then related IDs in
 source order, then incoming links. Topic matches fill the remaining places
 up to three.
@@ -277,15 +293,15 @@ under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 17 pages | 150,035 | 220,000 |
+| HTML across 17 pages | 151,578 | 220,000 |
 | Largest HTML page | 31,689 | 40,000 |
-| Stylesheet | 10,578 | 14,000 |
+| Stylesheet | 11,422 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
 | JavaScript across three files | 7,895 | 8,000 |
-| Search index at `/index.json` | 111,342 | 150,000 |
+| Search index at `/index.json` | 112,065 | 150,000 |
 | Media including icons, without fonts | 540,580 | 770,000 |
 | Largest media file, `/favicon.svg` | 306,492 | 385,000 |
-| Entire public tree | 1,004,515 | 1,200,000 |
+| Entire public tree | 1,007,655 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

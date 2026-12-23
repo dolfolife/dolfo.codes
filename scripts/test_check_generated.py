@@ -105,7 +105,19 @@ class GeneratedSiteTests(unittest.TestCase):
                            link.replace(url, url + "?tracking=1"),
                            link + '<a href="https://example.org/">More</a>'):
                 self.page.write_text(markup)
-                self.assertEqual(valid_project_links(route, Page(self.page)), markup == link)
+                allowed = markup == link or (not markup and route == "/projects/ai-hub-house/")
+                self.assertEqual(valid_project_links(route, Page(self.page)), allowed)
+
+    def test_dolfo_codes_links(self):
+        shown = ["/projects/workchoir/", "/projects/monara/", "/projects/ai-hub-house/"]
+        links = [f'<a href="{url}">{label}</a>' for url, label in (
+            ("https://github.com/WorkChoir/workchoir", "GitHub repository"),
+            ("https://dev.monara.live/", "Join the waitlist"), ("https://www.aihub.house/", "Website"))]
+        for projects, markup, allowed in (
+            (shown, links, True), (shown, links[:2], True), (shown, links[::-1], False),
+            (shown, links[:1], False), (shown[:1], links[:1], True), (shown[:1], links[:2], False)):
+            self.page.write_text("".join(markup))
+            self.assertEqual(valid_project_links("/projects/", Page(self.page), projects), allowed)
 
     def test_disclosure(self):
         for path, marker in [(self.page, b"Private local preview"), (self.image, b"PRIVATE_FIXTURE_IMAGE"),
@@ -151,7 +163,7 @@ class GeneratedSiteTests(unittest.TestCase):
         labels.update({"early-pre-release": "early pre-release", "private-beta": "private beta",
                        "in-development": "in development"})
         for code, label in labels.items():
-            self.page.write_text(f'<p class="lifecycle">Project status · {label}</p>')
+            self.page.write_text(f'<article><p class="status">{label.capitalize()}</p></article>')
             page = Page(self.page)
             self.assertTrue(valid_lifecycle(code, page), code)
             self.assertFalse(valid_lifecycle("released", page))

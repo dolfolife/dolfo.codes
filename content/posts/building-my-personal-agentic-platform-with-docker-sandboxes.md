@@ -24,6 +24,9 @@
     "software engineering",
     "workflows"
   ],
+  "projects": [
+    "workchoir"
+  ],
   "related": [
     "workchoir-origin"
   ]

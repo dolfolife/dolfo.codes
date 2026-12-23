@@ -86,7 +86,8 @@ export async function smoke(
     );
     ensure(
       graph && page.includes('rel="canonical" href="' + item.canonical + '"') &&
-        page.includes("By " + item.author.name),
+        (item.type === "project" ||
+          page.includes("By " + item.author.name)),
       "Missing citation",
     );
     const node = JSON.parse(graph[1])["@graph"][0];
@@ -137,6 +138,7 @@ export async function smokeReal(files: Map<string, Uint8Array>) {
   );
   ensure(result.projects.join() === "workchoir", "Missing WorkChoir project");
   const docker = await smoke(files, "ai", "docker-sandboxes");
+  ensure(docker.projects.join() === "workchoir", "Missing Docker link");
   return [result, docker];
 }
 

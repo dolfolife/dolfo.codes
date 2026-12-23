@@ -8,7 +8,7 @@ Keep these questions outside public output. The [frozen inventory](migration-bas
 - [x] The owner approved the About name, role, profiles and email. Omit employer details and retain the Dolfo byline.
 - [x] Added the approved WorkChoir project dated 2026-12-19. Only its origin article has Markdown approval. The project has no update date or tagged release.
 - [x] Staged both approved product descriptions as undated private drafts for [individual preview](publishing.md#product-review).
-- [x] The owner confirmed Monara is in beta and approved [Join the waitlist](https://dev.monara.live/) as its only external project link.
+- [x] The owner confirmed Monara is in private beta and approved [Join the waitlist](https://dev.monara.live/) as its only external project link.
 - [ ] Confirm the Monara page go-live date before publication on dolfo.codes.
 - [ ] Confirm the AI Hub House page go-live date independently. Keep only the approved website link.
 - [ ] Review the nine new summaries, including Search. Confirm substantive update dates, translation links and redistribution rights individually.

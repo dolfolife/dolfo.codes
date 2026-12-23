@@ -189,7 +189,7 @@ Deno.test("real discovery requires the sole origin mirror and reciprocal WorkCho
       "/knowledge/projects.json",
       encode(
         decode("/knowledge/projects.json").replace(
-          '["workchoir-origin"]',
+          '["workchoir-origin","docker-sandboxes"]',
           "[]",
         ),
       ),
