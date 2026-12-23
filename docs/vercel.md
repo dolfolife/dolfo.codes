@@ -1,8 +1,8 @@
 # Checking a Vercel release
 
 GitHub Actions builds a candidate when the configured production branch and
-isolated runner gates pass. Candidate upload does not publish the site. Production
-remains frozen. Preview requires manual approval. The active Vercel configuration, deployment
+isolated runner gates pass. Candidate upload does not publish the site. Preview and
+production require independent manual approval. The active Vercel configuration, deployment
 and domain assignment require separate evidence.
 
 ## Read-only settings audit
@@ -63,6 +63,46 @@ separately approved cutover.
    reviewed candidate and confirm the production domain assignment and
    deployment ID stayed unchanged. Record these observations separately.
    Production still requires independent authorization and a crawler decision.
+
+## Promote or restore
+
+Protect the GitHub `production` environment with the owner as required
+reviewer, self-review and administrator bypass disabled, and only the protected
+`PRODUCTION_BRANCH` allowed. Restrict changes to workflow code and environment
+settings. Configure production-scoped Vercel credentials and IDs with the same
+names as preview, for the audited project, with production promotion access.
+Verify no competing publisher can move the domain. Set `RELEASE_OWNER` to the
+exact reviewing GitHub login. Leave `CRAWLER_POLICY` unset until the owner
+explicitly approves omission, then set it to `approved-omit-robots.txt`.
+A different policy requires a reviewed package and verifier change.
+
+Record a tested, ready production deployment in the environment variable
+`KNOWN_GOOD`. Use JSON with string fields `id` (Vercel deployment ID),
+`revision` (full SHA), `artifactId` (Actions candidate ID) and `digest`
+(lowercase archive SHA-256 without prefix). Keep that archive available in
+Actions throughout the recovery window. Expiry blocks release and rollback.
+If the current site lacks a matching verified package and revision marker,
+stop cutover until the owner establishes a compatible recovery baseline.
+
+1. Dispatch `deploy-production` from the current protected branch tip.
+   For `release`, supply the latest successful branch preview run ID in
+   `preview_run`, its `approved_sha`, `artifact_id` and `archive_sha256`,
+   plus the current dolfo.codes deployment ID in `current_id`. It must
+   equal the recovery ID. Review all inputs before granting approval.
+   Use a new dispatch for each attempt.
+2. The serialized job verifies preview evidence and checks the recovery
+   deployment against its archive. It stages the same reviewed output with
+   domain assignment skipped. It checks the immutable URL, rechecks branch,
+   preview and alias, promotes by ID and probes the public site without a
+   bypass. Confirm the alias and public revision independently. Retain
+   `production-<run>-1` with the run conclusion and preview evidence.
+3. On a post-promotion failure, inspect the actual alias before acting.
+   For an authorized restoration or drill, dispatch `rollback` with the
+   current live ID and the recorded recovery SHA, artifact ID and digest.
+   Omit the preview run. Obtain fresh owner approval. The job probes and
+   promotes the recorded ID directly and repeats the public checks. If
+   verification fails, withhold sign-off and escalate. Keep the prior
+   record until sign-off and a tested replacement are available.
 
 ## Verify the reviewed candidate
 

@@ -1,4 +1,8 @@
-import { verifyCandidate } from "../scripts/verify_candidate.ts";
+import {
+  verifyCandidate,
+  verifyPreview,
+  verifyRelease,
+} from "../scripts/verify_candidate.ts";
 import { verifyProtectedPreview } from "../scripts/verify_deployment.ts";
 import { ensure } from "../src/content/validate.ts";
 
@@ -149,4 +153,108 @@ Deno.test("preview probes require protection before sending a bypass header", as
     }
     ensure(calls === (status === 200 ? 1 : 2), "unexpected requests");
   }
+});
+
+Deno.test("production requires owner, resolved omission, fresh head and recorded recovery", () => {
+  const rollback = {
+    id: "dpl_good",
+    revision: "c".repeat(40),
+    digest: "d".repeat(64),
+    artifactId: "12",
+  };
+  const release = {
+    ...selection,
+    operation: "release",
+    owner: "owner",
+    crawler: "approved-omit-robots.txt",
+    reviews: [{
+      state: "approved",
+      user: { login: "owner" },
+      environments: [{ name: "production" }],
+    }],
+    head: revision,
+    dispatch: revision,
+    previous: rollback.id,
+    rollback,
+  };
+  verifyRelease(release);
+  for (
+    const change of [
+      { reviews: [] },
+      { owner: "another" },
+      { reviews },
+      { crawler: "" },
+      { crawler: "publish" },
+      { attempt: "2" },
+      { head: rollback.revision },
+      { revision: rollback.revision },
+      { previous: "dpl_newer" },
+      { rollback: { ...rollback, id: "" } },
+      { rollback: { ...rollback, digest: "" } },
+      { operation: "rollback" },
+      { operation: "unknown" },
+    ]
+  ) rejects(() => verifyRelease({ ...release, ...change }));
+  const recovery = {
+    ...release,
+    ...rollback,
+    operation: "rollback",
+    previous: "dpl_bad",
+  };
+  verifyRelease(recovery);
+  rejects(() => verifyRelease({ ...recovery, digest }));
+  rejects(() => verifyRelease({ ...recovery, revision }));
+});
+
+Deno.test("preview must prove this exact package passed protected hosting checks", () => {
+  const preview = {
+    ...run,
+    event: "workflow_dispatch",
+    path: ".github/workflows/deploy-preview.yaml",
+    run_attempt: 1,
+  };
+  const deployment = {
+    deploymentId: "dpl_preview",
+    url: "https://site.vercel.app",
+  };
+  const checks =
+    `2026-12-23T00:00:00Z ${deployment.url} ${revision} 40 hosting checks passed\n`;
+  const check = (
+    change = {},
+    evidence: Record<string, unknown> = selection,
+    log = checks,
+  ) =>
+    verifyPreview(
+      selection,
+      { ...preview, ...change },
+      "21",
+      evidence,
+      deployment,
+      log,
+    );
+  check();
+  for (
+    const change of [
+      { conclusion: "failure" },
+      { event: "push" },
+      { id: 22 },
+      { run_attempt: 2 },
+      { path: run.path },
+      { head_sha: "" },
+    ]
+  ) rejects(() => check(change));
+  for (
+    const evidence of [{}, { ...selection, digest: "" }, {
+      ...selection,
+      artifactId: "46",
+    }]
+  ) rejects(() => check({}, evidence));
+  rejects(() => check({}, selection, ""));
+  rejects(() =>
+    check(
+      {},
+      selection,
+      checks.replace(deployment.url, "https://other.vercel.app"),
+    )
+  );
 });

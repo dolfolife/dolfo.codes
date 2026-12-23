@@ -1,4 +1,4 @@
-# Migration baseline and release freeze
+# Migration baseline and release controls
 
 Source revision `7d7759fb89bc4a87cd479ab89969e27c8478e47f` pins PaperMod at `3bb0ca281fd17eff8e3489011a444f326d7c4c72`. The [earlier audit](../homelab-drafts/new-me-audit.md) records ten rendered posts with Hugo Extended 0.147.9. That measurement belongs to the historical Hugo build. The removed deployment steps used 0.101.0, below the recorded theme minimum of 0.146.0.
 
@@ -61,11 +61,11 @@ Obtain an authorized dated crawl with statuses, redirect chains, canonical URLs,
 
 ## Release and recovery
 
-The manual production workflow intentionally fails without checkout, credentials or release actions. The [manual preview workflow](vercel.md#approve-a-preview) verifies an approved candidate on a separate GitHub-hosted runner and skips domain assignment. A successful preview provides review evidence only. Independently verify Vercel Git integration and other host triggers before relying on the freeze. Keep the domain and provider unchanged.
+The [manual preview](vercel.md#approve-a-preview) checks an approved candidate without assigning the domain. The [production workflow](vercel.md#promote-or-restore) independently checks the owner review, source revision, archive, preview evidence and recovery target before staging that package. Keep competing host triggers disabled during cutover. The provider and domain stay unchanged.
 
-Before cutover, retain a verified known-good deployment or immutable artifact externally and record its ID and restoration test. None is verified here. Require separate owner approvals for preview and production of the reviewed public artifact. Check redirects, content types, cache headers, critical paths and draft exclusions in preview and again after release.
+Before cutover, record the current known-good production ID, its matching candidate archive and a restoration test. None is verified here. Compare redirects, content types, cache headers, critical paths and draft exclusions during preview, staging, public verification and recovery.
 
-If checks regress, halt promotion or restore the verified prior deployment under authorization and repeat those checks. For source recovery use the recorded content, configuration and theme pin with the historical validator. Keep the production freeze in place and avoid restoring old push workflows. The localhost snapshot is unsuitable for rollback.
+If checks regress after promotion, obtain fresh rollback approval and restore the recorded deployment. For source recovery use the recorded content, configuration and theme pin with the historical validator. Avoid restoring old push workflows. The localhost snapshot is unsuitable for rollback.
 
 ## Local compatibility check · 2026-12-22
 
