@@ -39,13 +39,15 @@ export function longDate(value: string) {
     months[month - 1]
   } ${day}, ${year}</time>`;
 }
-export function articles(entries: Entry[]) {
+export function articles(entries: Entry[], mark = true) {
   return `<ul class="list">${
     entries.map((e) =>
       `<li><h3><a href="${escape(e.route)}">${escape(e.title)}</a></h3>${
-        e.publishedAt
+        e.type === "project"
+          ? `<p class="meta">Project, ${lifecycleLabel(e.lifecycle)}</p>`
+          : e.publishedAt
           ? `<p class="meta">${longDate(e.publishedAt)}${
-            featured.includes(e.id) ? " <strong>Featured</strong>" : ""
+            mark && featured.includes(e.id) ? " <strong>Featured</strong>" : ""
           }</p>`
           : ""
       }${e.summary ? `<p>${escape(e.summary)}</p>` : ""}</li>`

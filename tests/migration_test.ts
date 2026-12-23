@@ -122,7 +122,7 @@ Deno.test("all 82 historical heading IDs remain on their original pages", async 
     const ids = [...html.matchAll(/<h[2-6] id="([^"]+)"/g)].map((m) => m[1]);
     for (const id of page.headingIds) {
       ensure(
-        ids.includes(id) && html.includes(`href="#${id}"`),
+        ids.includes(id),
         page.route + "#" + id,
       );
       count++;

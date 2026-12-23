@@ -71,7 +71,7 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     const expectedScripts = ["/assets/theme.js"];
     if (path === "/search/index.html") {
       expectedScripts.push("/assets/search.js");
-    } else if (html.includes("<pre")) {
+    } else if (html.includes("<pre") || html.includes('class="rail"')) {
       expectedScripts.push("/assets/reading.js");
     }
     ensure(
@@ -248,10 +248,17 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     "Approved About identity and contact",
   );
   for (const article of expected) {
+    const html = await get(article.route).text();
+    const time = `<time datetime="${article.publishedAt}">`;
     ensure(
-      (await get(article.route).text()).includes(
-        '<p class="meta">By Dolfo · Published ',
-      ),
+      html.includes(`<p class="meta">By Dolfo on ${time}`) &&
+        / \d{4}<\/time>, <span class="nowrap">\d+ minute read<\/span>/.test(
+          html,
+        ) &&
+        html.includes(
+          `<meta name="description" content="${escape(article.summary!)}">`,
+        ) &&
+        !/Read Markdown|aria-label="Topics"|Related work/.test(html),
       article.route,
     );
   }

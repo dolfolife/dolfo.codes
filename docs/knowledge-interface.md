@@ -45,7 +45,7 @@ The three existing v1 schemas are closed. To preserve compatibility, a separate 
 {"version":1,"mirrors":[{"id":"workchoir-origin","markdownUrl":"https://dolfo.codes/knowledge/content/workchoir-origin.md"}]}
 ```
 
-The catalog contains only these keys. Its rows follow content order, each with a unique ID and the exact absolute URL for that ID. `scripts/check_knowledge.ts` validates this additional contract. Each approved canonical page links to its own file as **Read Markdown**. If the catalog or matching row is absent, use HTML. Never infer availability from an ID.
+The catalog contains only these keys. Its rows follow content order, each with a unique ID and the exact absolute URL for that ID. `scripts/check_knowledge.ts` validates this additional contract. Each approved canonical page advertises its own file with `<link rel="alternate" type="text/markdown">` in the page head. If the catalog or matching row is absent, use HTML. Never infer availability from an ID.
 
 Preview returns `text/markdown; charset=utf-8`. Read the JSON line between the opening and closing `---` lines. It includes version 1, ID, type, title, language, author ID and name, canonical URL, publication date, optional update date and a references array. Projects include lifecycle and any repository, documentation and website links. For an approved summary-only project the body contains the plain-text summary escaped for Markdown. Experiments include supplied limitations. The normalized CommonMark body uses absolute destinations, including canonical HTML anchors, and preserves code examples. Cite the HTML and retain the original date precision. Availability alone conveys no reuse license.
 

@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from check_generated import Page, valid_project_links, valid_resource_body, valid_lifecycle
-from check_generated import check_site, ORIGIN, ARTIFACTS, FONTS, FOOTER, THEME_BUTTON, DISCOVERY, CATALOGS, structured
+from check_generated import check_site, keep_reading, ORIGIN, ARTIFACTS, FONTS, FOOTER, THEME_BUTTON, DISCOVERY, CATALOGS, structured
 
 
 class GeneratedSiteTests(unittest.TestCase):
@@ -221,12 +221,38 @@ class GeneratedSiteTests(unittest.TestCase):
         (self.root / "tags/index.html").write_text(raw)
         self.assertIn("file set differs from manifest", self.errors())
 
+    def test_keep_reading(self):
+        def entry(key, kind="article", group="building", related=(), projects=()):
+            return dict(id=key, route=key, type=kind, group=group, related=list(related), projects=list(projects))
+        current = entry("current", related=["related"], projects=["project"])
+        rows = [entry("new"), entry("incoming", group="other", related=["current"]), current,
+                entry("project", "project", None), entry("related", group="other"), entry("old")]
+        self.assertEqual(keep_reading(current, rows), ["project", "related", "incoming"])
+        self.assertEqual(keep_reading(entry("current"), rows), ["incoming", "new", "old"])
+
     def test_reading_contract(self):
+        raw = self.page.read_text()
         self.page.write_text(self.page.read_text().replace("Text",
             '<h2 id="x">First</h2><h2 id="x">Second</h2><script type="module">bad()</script>'))
         errors = self.errors()
-        for error in ("duplicate ID", "table of contents", "unexpected script"):
+        for error in ("duplicate ID", "unexpected script"):
             self.assertIn(error, errors)
+        reading = '<script type="module" src="/assets/reading.js"></script>'
+        body = "".join(f'<h2 id="{x}">{x}</h2>' for x in "abc") + '<h3 id="d">d</h3>'
+        toc = '<nav aria-label="On this page">' + "".join(f'<a href="#{x}">{x}</a>' for x in "abc") + "</nav>"
+        for lists, valid in ((toc * 2, True), (toc, False), ("", False),
+                             (toc.replace("</nav>", '<a href="#d">d</a></nav>') * 2, False)):
+            self.page.write_text(lists + raw.replace("Text", "Text" + body) + reading)
+            self.assertEqual("table of contents" not in self.errors(), valid)
+        self.page.write_text(lists + raw.replace("Text", "Text" + toc * 2 + body))
+        self.assertIn("unexpected script", self.errors())
+        self.page.write_text(raw)
+        for extra, error in (('<meta name="description" content="Other">', "description differs"),
+                             ('<aside><a href="/posts/">Post</a></aside>', "Keep reading"),
+                             ('<link rel="alternate" type="text/markdown" href="/x.md">', "Markdown links")):
+            self.page.write_text(raw + extra)
+            self.assertIn(error, self.errors())
+        self.page.write_text(raw)
         writes = self.root / "posts/index.html"
         writes.write_text(writes.read_text().replace('/posts/example/', '/posts/'))
         self.assertIn("incorrect resource listing", self.errors())

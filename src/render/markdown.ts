@@ -8,6 +8,7 @@ async function pandoc(input: string, from: string, to: string) {
       "--sandbox",
       "--fail-if-warnings",
       "--wrap=none",
+      "--syntax-highlighting=none",
       "--from=" + from,
       "--to=" + to,
     ],
@@ -101,10 +102,13 @@ export async function markdown(
   visit(tree);
   const json = JSON.stringify(tree);
   // Make horizontal overflow reachable by keyboard, including without JS.
-  const html = (await pandoc(json, "json", "html5")).replaceAll(
-    /<(table|pre)(?=[ >])/g,
-    '<$1 tabindex="0"',
-  );
+  const html = (await pandoc(json, "json", "html5"))
+    .replaceAll(
+      /<table(?=[ >])/g,
+      '<div class="scroll" role="group" aria-label="Table" tabindex="0"><table',
+    ).replaceAll("</table>", "</table></div>")
+    .replaceAll(/<pre(?=[ >])/g, '<div class="code"><pre tabindex="0"')
+    .replaceAll("</pre>", "</pre></div>");
   const content = await pandoc(json, "json", "plain");
   ensure(content && html, "Empty article " + id);
   return { html, content, headings, hasCode };

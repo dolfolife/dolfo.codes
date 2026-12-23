@@ -102,6 +102,10 @@ class Page(HTMLParser):
         self.ids = set()
         self.headings = []
         self.toc = []
+        self.descriptions = []
+        self.markdown = []
+        self.keep = []
+        self.in_aside = False
         self.nav = None
         self.primary = []
         self.footer = []
@@ -152,8 +156,16 @@ class Page(HTMLParser):
             self.paragraph = attrs.get("class")
         if tag == "html":
             self.languages.append(attrs.get("lang"))
-        if tag == "link" and attrs.get("rel") != "canonical" and attrs.get("rel") != "stylesheet":
+        if tag == "link" and attrs.get("type") == "text/markdown":
+            self.markdown.append(attrs.get("href"))
+        elif tag == "link" and attrs.get("rel") != "canonical" and attrs.get("rel") != "stylesheet":
             self.indexes.append(attrs)
+        if tag == "meta" and attrs.get("name") == "description":
+            self.descriptions.append(attrs.get("content"))
+        if tag == "aside":
+            self.in_aside = True
+        if tag == "a" and self.in_aside:
+            self.keep.append(attrs.get("href"))
         if tag == "a" and self.nav == "Topics":
             self.topic_links.append(attrs.get("href"))
         if tag == "h1":
@@ -174,7 +186,7 @@ class Page(HTMLParser):
         if tag == "a" and self.nav == "On this page":
             self.toc.append(attrs.get("href"))
         if tag in ("h2", "h3", "h4", "h5", "h6") and "section" in self.landmarks:
-            self.headings.append(attrs.get("id"))
+            self.headings.append((tag, attrs.get("id")))
         if tag == "pre":
             self.code = True
         if tag == "link" and attrs.get("rel") == "stylesheet":
@@ -222,7 +234,7 @@ class Page(HTMLParser):
         self.text.append(data)
         if data == "Featured" and self.featured:
             self.featured[-1] = True
-        if self.paragraph == "meta" and " min read" in data:
+        if self.paragraph == "meta" and re.search(r" min(ute)? read", data):
             self.reading_time = True
         if self.paragraph == "lead":
             self.leads.append(data)
@@ -239,6 +251,8 @@ class Page(HTMLParser):
             self.paragraph = None
         if tag == "nav":
             self.nav = None
+        if tag == "aside":
+            self.in_aside = False
         if tag == "footer":
             self.in_footer = False
         if tag == "script":
@@ -425,6 +439,15 @@ def check_xml(root, expected, resources, feeds):
                 yield f"{path}: inconsistent RSS item"
 
 
+def keep_reading(entry, resources):
+    linked = entry["projects"] + entry["related"]
+    others = [r for r in resources if r["id"] != entry["id"]]
+    ranked = [r["route"] for key in linked for r in others if r["id"] == key]
+    ranked += [r["route"] for r in others if entry["id"] in r["projects"] + r["related"]]
+    ranked += [r["route"] for r in others if r["type"] == "article" and r.get("group") == entry.get("group")]
+    return list(dict.fromkeys(ranked))[:3]
+
+
 def check_site(root, manifest):
     resources = manifest["resources"]
     routes = [a["route"] for a in resources]
@@ -540,8 +563,8 @@ def check_site(root, manifest):
                 or ("link", "/agents/") not in page.references
                 or (route == "/agents/" and not set(DISCOVERY).issubset(page.main_links))):
             yield f"{route}: invalid discovery links"
-        advertised = [ref for _, ref in page.references if "/knowledge/content/" in ref]
-        if advertised != ([mirrors[route]] if route in mirrors else []):
+        visible = any("/knowledge/content/" in ref for _, ref in page.references)
+        if visible or page.markdown != ([mirrors[route]] if route in mirrors else []):
             yield f"{route}: inconsistent Markdown links"
         if page.main_links.count(MIRROR_CATALOG) != int(bool(mirrors) and route == "/agents/"):
             yield f"{route}: inconsistent Markdown catalog link"
@@ -552,13 +575,15 @@ def check_site(root, manifest):
         allowed = [[{"src": "/assets/theme.js"}, ""]]
         if route == "/search/":
             allowed.append([{"type": "module", "src": "/assets/search.js"}, ""])
-        elif route in routes and page.code:
+        elif route in routes and (page.code or (route in articles and page.toc)):
             allowed.append([{"type": "module", "src": "/assets/reading.js"}, ""])
         if page.scripts != allowed:
             yield f"{route}: unexpected script or missing required script"
         if route in routes:
-            targets = ["#" + (h or "") for h in page.headings]
-            if not all(page.headings) or page.toc != (targets if len(targets) >= 2 else []):
+            targets = ["#" + (h or "") for tag, h in page.headings if tag == "h2"]
+            # Articles carry the list twice: beside the text and folded above it.
+            copies = 2 if route in articles else 1
+            if not all(h for _, h in page.headings) or page.toc != (targets * copies if len(targets) >= 3 else []):
                 yield f"{route}: invalid table of contents"
         if route in listings:
             linked = [ref for ref in page.main_links if ref in routes]
@@ -597,7 +622,7 @@ def check_site(root, manifest):
             yield f"{route}: expected resource title and body"
             continue
         if (page.metadata != [structured(entry)] or page.languages != [entry["language"]]
-                or not any(t.split(" · ", 1)[0] == "By " + AUTHORS[entry["author"]]["name"] for t in page.text)
+                or not any(re.split(" · | on ", t)[0] == "By " + AUTHORS[entry["author"]]["name"] for t in page.text)
                 or page.topic_links
                 or (entry.get("summary") and entry["summary"] not in page.text)):
             yield f"{route}: inconsistent JSON-LD or visible metadata"
@@ -612,10 +637,17 @@ def check_site(root, manifest):
             if (not original or original["route"] not in page.main_links or original["type"] != entry["type"]
                     or original["language"] == entry["language"] or "translationOf" in original):
                 yield f"{route}: invalid translation"
+        if entry["type"] == "article":
+            if page.descriptions != ([entry["summary"]] if entry.get("summary") else []):
+                yield f"{route}: description differs from summary"
+            if page.keep != keep_reading(entry, resources):
+                yield f"{route}: incorrect Keep reading list"
+        # Keep reading stops at three, so an article may leave out a relationship.
         for target in entry["related"] + entry["projects"]:
             dest = by_id.get(target, {}).get("route")
-            if (dest == route or dest not in pages or dest not in page.main_links
-                    or route not in pages[dest].main_links):
+            if (dest == route or dest not in pages
+                    or (entry["type"] != "article" and dest not in page.main_links)
+                    or (by_id[target]["type"] != "article" and route not in pages[dest].main_links)):
                 yield f"{route}: invalid relationship"
 
     if "/index.json" in files:
