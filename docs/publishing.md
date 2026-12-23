@@ -60,32 +60,24 @@ including HTML image blocks. Use Markdown images with meaningful
 alternative text and an approved asset path. The [article edits](migration.md#reviewed-article-edits)
 documents the review and preservation checks for that historical body.
 
-## Product review
+## Project pages
 
-Use the [local review procedure](#local-draft-review) with one command at a time.
-Stop the first preview before starting the second.
+Monara and AI Hub House share the publication date 2026-12-24. Before that
+date in UTC, builds leave both out and packaging stops, so the release can't
+be made early by mistake. If the launch moves, change `publishedAt` in both
+files, run `deno task inventory` and build again.
 
-| Command | Preview path | Product status | External project links |
-| --- | --- | --- | --- |
-| `deno task preview:draft monara` | `/projects/monara/` | Private beta | [Join the waitlist](https://dev.monara.live/) |
-| `deno task preview:draft ai-hub-house` | `/projects/ai-hub-house/` | In development | Website at https://www.aihub.house/ |
+| Project | Status | Link |
+| --- | --- | --- |
+| WorkChoir | Early pre-release | [GitHub repository](https://github.com/WorkChoir/workchoir) |
+| Monara | Private beta | [Join the waitlist](https://dev.monara.live/) |
+| AI Hub House | In development | None until https://www.aihub.house/ works |
 
-Monara’s waitlist is open. Joining it does not guarantee immediate access.
-Keep commercial plans, implementation details and other unapproved claims
-out of the preview. The beta does not establish a page publication date.
-
-The approved copy comes from the
-[redesign spec](https://github.com/dolfolife/dolfo.codes/issues/66). Omit
-update dates and Markdown mirrors. If the AI Hub House website does not work on
-launch day, remove its `website` field and the page shows no link. Both public paths must return 404 while
-the records remain private drafts. Review each separately on Home,
-Dolfo Codes, Search and in the local catalogs.
-
-For each activation, obtain that page’s confirmed go-live date from the owner.
-Set only that record to published and public with the confirmed calendar date
-as `publishedAt`. Never derive it from a build or merge. Regenerate the
-inventory and rerun validation. If the schedule moves, correct the source date
-and rebuild before promotion. Deployment requires separate authorization.
+To add the AI Hub House link, set `"website": "https://www.aihub.house/"` in
+its file. No other link is approved. The approved copy comes from the
+[redesign spec](https://github.com/dolfolife/dolfo.codes/issues/66). Keep
+commercial plans and implementation details out of it. Joining Monara's
+waitlist does not guarantee access.
 
 ## Local draft review
 

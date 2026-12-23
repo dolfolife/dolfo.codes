@@ -11,7 +11,7 @@ import { ensure } from "../src/content/validate.ts";
 import { preview } from "../src/preview.ts";
 
 const revision = "a".repeat(40);
-const clock = "2026-12-23T00:00:00Z";
+const clock = "2026-12-24T00:00:00Z";
 const encode = (text: string) => new TextEncoder().encode(text);
 
 async function fails(run: () => Promise<unknown>, diagnostic: string) {
@@ -164,7 +164,11 @@ Deno.test("hosting checks use only injected HTTP responses", async (t) => {
       "expected HTTP 404",
     ],
     ["/manifest.json", () => new Response("SECRET"), "expected HTTP 404"],
-    ["/projects/monara/", () => new Response("draft"), "expected HTTP 404"],
+    [
+      "/posts/a-year-of-building-with-ai/",
+      () => new Response("draft"),
+      "expected HTTP 404",
+    ],
   ];
   for (const [path, change, diagnostic] of faults) {
     await t.step(

@@ -12,7 +12,7 @@ import { ensure } from "../src/content/validate.ts";
 import { preview } from "../src/preview.ts";
 
 const revision = "b".repeat(40);
-const clock = "2026-12-23T00:00:00Z";
+const clock = "2026-12-24T00:00:00Z";
 const encode = (s: string) => new TextEncoder().encode(s);
 
 async function fixture(

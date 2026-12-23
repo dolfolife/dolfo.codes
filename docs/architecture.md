@@ -46,7 +46,7 @@ warmups. They leave out loading, excerpts and drawing the page.
 | TDD | 60.91 | 285.21 | 2 | Test-Driven Development |
 | Docker | 53.66 | 281.98 | 2 | Docker Sandboxes |
 | WorkChoir | 59.87 | 280.81 | 2 | Why I built WorkChoir |
-| Monara, AI Hub House | 47.22, 55.20 | 280.24, 850.20 | 0 | None, both are private drafts |
+| Monara, AI Hub House | 47.22, 55.20 | 280.24, 850.20 | 0 | None, both were private then |
 
 Ranking puts the TDD and Docker articles first, where the plain match lists
 another article. This small sample gives no estimate of speed on a phone.

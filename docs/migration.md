@@ -99,15 +99,15 @@ items with the public manifest. The historical decisions remain unchanged.
 
 | Current map outcome | Paths | Local expectation |
 | --- | ---: | --- |
-| Preserve | 32 | 200 except for the error document, which returns 404 |
+| Preserve | 34 | 200 except for the error document, which returns 404 |
 | Inferred taxonomy | 6 | Six tag RSS feeds return 200 |
 | Permanent alias | 20 | Page one, Hello World, Lab, the archive, categories, and the topic and tag pages return 308 directly to `/posts/` with the query intact |
-| Draft exclusions | 10 | 404 for both product drafts, the retrospective and its seven files |
+| Draft exclusions | 8 | 404 for the retrospective and its seven files |
 | Removed file | 1 | `/absolutes.jpg` returns 404 |
 | Theme review | 4 | 404 pending inbound-link evidence |
 | Pending crawler policy | 1 | `/robots.txt` stays absent |
 
-The current total of 74 adds About, WorkChoir, the two staged products and
+The current total of 74 adds About, the three projects and
 ten redirected addresses that were never in the original site.
 The frozen inventory has 60.
 

@@ -2,7 +2,7 @@
 
 ## Offline discovery evidence
 
-The [knowledge interface](knowledge-interface.md) exposes three v1 catalogs, a For Agents guide and experimental `/llms.txt`. The local build has nine articles, one undated About page and one public project, WorkChoir. Monara and AI Hub House join when they are published. Structured metadata uses the author registry’s ID and display name. It leaves out external profiles.
+The [knowledge interface](knowledge-interface.md) exposes three v1 catalogs, a For Agents guide and experimental `/llms.txt`. The local build has nine articles, one undated About page and three projects. Structured metadata uses the author registry’s ID and display name. It leaves out external profiles.
 
 The in-memory preview test follows discovery through the AI topic to Docker Sandboxes and checks the canonical URL, byline and date. Synthetic tests cover project relationships, translations, private entries and hostile text in JSON-LD. Independent checks compare the catalogs and rendered HTML with the private build manifest. Run `deno task inventory:check` and `deno task validate` offline.
 

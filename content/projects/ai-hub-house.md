@@ -9,11 +9,11 @@
   "language": "en",
   "author": "dolfo",
   "topics": [],
-  "status": "draft",
-  "visibility": "private",
+  "status": "published",
+  "visibility": "public",
+  "publishedAt": "2026-12-24",
   "markdownApproved": false,
-  "lifecycle": "in-development",
-  "website": "https://www.aihub.house/"
+  "lifecycle": "in-development"
 }
 ---
 
