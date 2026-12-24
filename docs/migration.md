@@ -32,7 +32,10 @@ also check the original dates, cover, attribution, routes, tags and ordering.
 
 Seven articles have small edits, approved in the redesign spec: fixed typos,
 the shared series opening cut from three articles, and the meme image removed
-from the TDD article. The other bodies match their originals exactly.
+from the TDD article. The WorkChoir origin article includes a dated update
+for versions 0.2.0 and 0.3.0 and revised tutorial instructions. Its original
+publication date, URL and Markdown permission are unchanged. The other
+bodies match their originals exactly.
 
 The [edit record](migration-edits.json) lists each edit in order, with the
 text before, the text after and the reason. It also holds the fingerprint of

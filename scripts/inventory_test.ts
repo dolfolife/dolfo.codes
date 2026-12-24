@@ -29,7 +29,7 @@ Deno.test("legacy corpus and snapshot discrepancies", async () => {
   const current = await inventory();
   assert(
     edits.map((e) => e.id).sort().join() ===
-        "cohesion,delegation,delivery-modes,hiring,mentoring,tdd,weakness" &&
+        "cohesion,delegation,delivery-modes,hiring,mentoring,tdd,weakness,workchoir-origin" &&
       edits.every((e) =>
         e.beforeSha256 === sources.find((s) => s.id === e.id)?.bodySha256 &&
         e.edits.length && e.edits.every((edit) => edit.reason.trim())

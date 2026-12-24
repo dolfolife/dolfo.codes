@@ -282,5 +282,42 @@
         "reason": "Fix a typo."
       }
     ]
+  },
+  {
+    "id": "workchoir-origin",
+    "beforeSha256": "b5de07de950112990938da498e90bdf26173336323b7bf17bb78f414ce9bba32",
+    "afterSha256": "c94a4530819a08306e6f1d2b9f6e6ea2ea8269affbf83d9299b9a0db2089b26b",
+    "edits": [
+      {
+        "before": "In [my last post]",
+        "after": "In [an earlier post]",
+        "reason": "Keep the reference accurate as new posts appear."
+      },
+      {
+        "before": "The Developer can prepare the change.",
+        "after": "Remember that card stuck in *Doing*? Now I can [bring in tickets](https://github.com/WorkChoir/workchoir/blob/v0.3.0/docs/backlog-sync.md) from GitHub Issues, GitHub Projects, Jira Cloud or Markdown in a repository. If one GitHub project says *In progress* and another says *Done*, I see both answers on one card. The sync is read-only. I get to ask why they disagree before anybody changes the ticket.\n\nThe Developer can prepare the change.",
+        "reason": "Show how an external ticket can inform a decision without starting a Case."
+      },
+      {
+        "before": "Once it’s there, the article is published. I still want the Case open while I read the X and LinkedIn drafts. Saying I’m happy with the copy is a separate decision from letting a tool post under my name.",
+        "after": "Once Home Lab verifies the article is live, the social media manager can [prepare drafts for X and LinkedIn](https://workchoir.github.io/workchoir/workflows.html#handoff). The article is published. The Case stays open for my review of both drafts. Home Lab stops there. Posting is up to me.",
+        "reason": "Distinguish the existing handoff from posting to a social account."
+      },
+      {
+        "before": "## The smallest example I could think of",
+        "after": "## My site still shows the old homepage\n\n*December 24, 2026 · What changed in [WorkChoir 0.2.0](https://github.com/WorkChoir/workchoir/releases/tag/v0.2.0) and [0.3.0](https://github.com/WorkChoir/workchoir/releases/tag/v0.3.0)*\n\nWhile I was moving this site off Hugo, I opened Claude and asked why Vercel was still showing the old homepage.\n\nI’d just built a place to work with agents. Why had I gone somewhere else to ask for help?\n\nIn Home Lab, I could pick an agent, describe the steps and tell it what a good result looked like. I knew exactly one of those things. I wanted to see the new homepage.\n\nIf I’d asked a developer on my team to look into it, I’d have expected a question back. “Which change were you expecting to see?”\n\nTake the first line of [my homepage](/). “I lead software teams, and I still build.”\n\nIf that sentence is missing, I can look up the commit that added it. Does the revision behind `dolfo.codes` include that commit? If it doesn’t, I’d check which deployment the domain points to. If it does, I’d open the HTML we built and search for the sentence. Same complaint, two different places to start.\n\nThat’s where **Ask** comes in. I can start with the problem, talk it through with a Domain advisor or a specialist and review the plan we come up with. A Skill like *Investigate* helps separate what I saw from what I think caused it.\n\nTo let the Developer [read the Vercel deployment](https://github.com/WorkChoir/workchoir/blob/v0.3.0/docs/team-tools.md#verify-what-vercel-serves), I have to connect the project, grant that Agent access and select the deployment for that message.\n\nI can run the plan once. If the same check would help after the next release, I can save it as a **Workflow**. A check that runs every Monday is an **Automation**. I can make that decision later.\n\n## What happens when I come back tomorrow?\n\nSuppose the fix takes two pull requests. The first changes how we build the site. The second removes the old templates. While the first is in review, I change a paragraph on the homepage and merge it into `main`.\n\nI want the next agent to start with the new build and my paragraph intact.\n\nIn the [Developer workflow](https://workchoir.github.io/workchoir/workflows.html#delivery), I review the design and the order of the changes once. Each patch gets its own review. Before the next worker starts, WorkChoir checks the evidence that the approved change merged and makes sure the latest `main` contains that merge. If the evidence is missing, I can see the pull request and why the next change is waiting.\n\nI can bookmark [one work thread](https://workchoir.github.io/workchoir/workflows.html#thread). Its graph shows which changes merged, where a worker got stuck and what needs my attention, even if I’ve revised the plan. That’s what I wanted from a persistent agent. The worker can finish its session. Tomorrow I know where to pick up.\n\nThere’s one [lesson I’d keep](https://workchoir.github.io/workchoir/workflows.html#lessons). “When I say the site is stale, ask me for one sentence I expected to see.” If I approve it, the Developer can use it in another Case on this site. The rest of the conversation stays with this one.\n\nAnd when both pull requests have merged? I still open the homepage and look for the sentence.\n\n## The smallest example I could think of",
+        "reason": "Explain the 0.2.0 and 0.3.0 releases through a stale homepage, a reviewed plan, sequential changes and a reusable lesson."
+      },
+      {
+        "before": "git clone https://github.com/WorkChoir/workchoir.git",
+        "after": "git clone --branch v0.3.0 https://github.com/WorkChoir/workchoir.git",
+        "reason": "Pin the exercise to the version shown."
+      },
+      {
+        "before": "Open the local link printed in the terminal. In **Community library → Backlog**, look for the Saturday hours. The [walkthrough](https://workchoir.github.io/workchoir/#step-3) takes you through building the diagram and reviewing the evidence. You can finish the exercise without Docker, a model or any credentials.",
+        "after": "Open the **local planning sheet** link printed in the terminal. In **Community library → Ask**, you’ll find a conversation about people turning up after closing. Try this reply.\n\n> The sign on the door says 2 pm. The newsletter says 4 pm. I want both to show the hours the owner confirms.\n\nChoose **Send reply → Review plan**. Now imagine both notices already say 2 pm. Where did the visitor see 4 pm? What would you change in the plan?\n\nThe [planning exercise](https://workchoir.github.io/workchoir/#conversation) works without Docker, a model or any credentials. It uses a local worksheet. The researcher stays in draft. To see the difference between running once and saving a Workflow, try these two scripted examples in a second terminal from the same directory.\n\n```sh\nnpm run example:conversation\nnpm run example:conversation -- --save\n```\n\nThe first stops for review. The second saves an inactive draft in memory. Neither changes your workspace. The [next step](https://workchoir.github.io/workchoir/#step-3) walks you through building the Lifecycle.",
+        "reason": "Walk readers through the offline planning sheet and both scripted choices."
+      }
+    ]
   }
 ]
