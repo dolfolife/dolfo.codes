@@ -19,7 +19,7 @@
   "visibility": "public",
   "title": "Why I built WorkChoir",
   "publishedAt": "2026-12-19",
-  "summary": "Engineering owned three of ten stages in an integration. A missing blog post reminded me why I wanted a different way to track work with AI agents.",
+  "summary": "A missing article taught me to track what happens after an agent finishes. A stale homepage taught me to let people start with a question.",
   "tags": [
     "AI",
     "open source",
@@ -42,7 +42,7 @@ Then I started giving some of the work to agents. Who do you ask when the agent 
 
 ## A post nobody was writing
 
-In [my last post](/posts/building-my-personal-agentic-platform-with-docker-sandboxes/) I wrote about reviewing LinkedIn drafts and leaving a comment with the topic I wanted to write about. I accepted the work. The run ended. There was no assignment to write the article.
+In [an earlier post](/posts/building-my-personal-agentic-platform-with-docker-sandboxes/) I wrote about reviewing LinkedIn drafts and leaving a comment with the topic I wanted to write about. I accepted the work. The run ended. There was no assignment to write the article.
 
 I had managed to reproduce a coordination problem from a company with several teams on a personal project with one person. Me.
 
@@ -54,9 +54,47 @@ Here’s how I want a single article to move through Home Lab.
 
 Say I get three interesting ideas on Monday. I want to keep all three, and I have time to write one. Choosing one opens a **Case**. That gives the article a history of its own. I can come back to the other two ideas next month without finding two stale assignments in somebody’s queue.
 
+Remember that card stuck in *Doing*? Now I can [bring in tickets](https://github.com/WorkChoir/workchoir/blob/v0.3.0/docs/backlog-sync.md) from GitHub Issues, GitHub Projects, Jira Cloud or Markdown in a repository. If one GitHub project says *In progress* and another says *Done*, I see both answers on one card. The sync is read-only. I get to ask why they disagree before anybody changes the ticket.
+
 The Developer can prepare the change. I can review a diff. If the pull request gets merged and the site fails to build, I still owe you an article. The useful check at that point is to open the public URL and find the post I approved.
 
-Once it’s there, the article is published. I still want the Case open while I read the X and LinkedIn drafts. Saying I’m happy with the copy is a separate decision from letting a tool post under my name.
+Once Home Lab verifies the article is live, the social media manager can [prepare drafts for X and LinkedIn](https://workchoir.github.io/workchoir/workflows.html#handoff). The article is published. The Case stays open for my review of both drafts. Home Lab stops there. Posting is up to me.
+
+## My site still shows the old homepage
+
+*December 24, 2026 · What changed in [WorkChoir 0.2.0](https://github.com/WorkChoir/workchoir/releases/tag/v0.2.0) and [0.3.0](https://github.com/WorkChoir/workchoir/releases/tag/v0.3.0)*
+
+While I was moving this site off Hugo, I opened Claude and asked why Vercel was still showing the old homepage.
+
+I’d just built a place to work with agents. Why had I gone somewhere else to ask for help?
+
+In Home Lab, I could pick an agent, describe the steps and tell it what a good result looked like. I knew exactly one of those things. I wanted to see the new homepage.
+
+If I’d asked a developer on my team to look into it, I’d have expected a question back. “Which change were you expecting to see?”
+
+Take the first line of [my homepage](/). “I lead software teams, and I still build.”
+
+If that sentence is missing, I can look up the commit that added it. Does the revision behind `dolfo.codes` include that commit? If it doesn’t, I’d check which deployment the domain points to. If it does, I’d open the HTML we built and search for the sentence. Same complaint, two different places to start.
+
+That’s where **Ask** comes in. I can start with the problem, talk it through with a Domain advisor or a specialist and review the plan we come up with. A Skill like *Investigate* helps separate what I saw from what I think caused it.
+
+To let the Developer [read the Vercel deployment](https://github.com/WorkChoir/workchoir/blob/v0.3.0/docs/team-tools.md#verify-what-vercel-serves), I have to connect the project, grant that Agent access and select the deployment for that message.
+
+I can run the plan once. If the same check would help after the next release, I can save it as a **Workflow**. A check that runs every Monday is an **Automation**. I can make that decision later.
+
+## What happens when I come back tomorrow?
+
+Suppose the fix takes two pull requests. The first changes how we build the site. The second removes the old templates. While the first is in review, I change a paragraph on the homepage and merge it into `main`.
+
+I want the next agent to start with the new build and my paragraph intact.
+
+In the [Developer workflow](https://workchoir.github.io/workchoir/workflows.html#delivery), I review the design and the order of the changes once. Each patch gets its own review. Before the next worker starts, WorkChoir checks the evidence that the approved change merged and makes sure the latest `main` contains that merge. If the evidence is missing, I can see the pull request and why the next change is waiting.
+
+I can bookmark [one work thread](https://workchoir.github.io/workchoir/workflows.html#thread). Its graph shows which changes merged, where a worker got stuck and what needs my attention, even if I’ve revised the plan. That’s what I wanted from a persistent agent. The worker can finish its session. Tomorrow I know where to pick up.
+
+There’s one [lesson I’d keep](https://workchoir.github.io/workchoir/workflows.html#lessons). “When I say the site is stale, ask me for one sentence I expected to see.” If I approve it, the Developer can use it in another Case on this site. The rest of the conversation stays with this one.
+
+And when both pull requests have merged? I still open the homepage and look for the sentence.
 
 ## The smallest example I could think of
 
@@ -77,13 +115,26 @@ That’s the part of building with AI that has surprised me. I can design a usef
 With Git, npm and Node.js 22.13 or newer on macOS or Linux, run these commands.
 
 ```sh
-git clone https://github.com/WorkChoir/workchoir.git
+git clone --branch v0.3.0 https://github.com/WorkChoir/workchoir.git
 cd workchoir
 npm ci --ignore-scripts
 npm run tutorial
 ```
 
-Open the local link printed in the terminal. In **Community library → Backlog**, look for the Saturday hours. The [walkthrough](https://workchoir.github.io/workchoir/#step-3) takes you through building the diagram and reviewing the evidence. You can finish the exercise without Docker, a model or any credentials.
+Open the **local planning sheet** link printed in the terminal. In **Community library → Ask**, you’ll find a conversation about people turning up after closing. Try this reply.
+
+> The sign on the door says 2 pm. The newsletter says 4 pm. I want both to show the hours the owner confirms.
+
+Choose **Send reply → Review plan**. Now imagine both notices already say 2 pm. Where did the visitor see 4 pm? What would you change in the plan?
+
+The [planning exercise](https://workchoir.github.io/workchoir/#conversation) works without Docker, a model or any credentials. It uses a local worksheet. The researcher stays in draft. To see the difference between running once and saving a Workflow, try these two scripted examples in a second terminal from the same directory.
+
+```sh
+npm run example:conversation
+npm run example:conversation -- --save
+```
+
+The first stops for review. The second saves an inactive draft in memory. Neither changes your workspace. The [next step](https://workchoir.github.io/workchoir/#step-3) walks you through building the Lifecycle.
 
 Then change the example. Take one task you did last week and write down the first moment when you had to ask somebody else a question. Give that decision a place in your lifecycle. What would you need to see to move past it?
 
