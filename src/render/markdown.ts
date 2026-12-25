@@ -1,6 +1,7 @@
 import type { Heading } from "./reading.ts";
 import { external } from "../content/routes.ts";
 import { ensure } from "../content/validate.ts";
+import { escape } from "./html.ts";
 
 async function pandoc(input: string, from: string, to: string) {
   const child = new Deno.Command("pandoc", {
@@ -38,6 +39,15 @@ function label(node: unknown): string {
   return label(node.c);
 }
 
+// A first column of bold cells holds the names of its rows.
+function namesRows(rows: unknown) {
+  return Array.isArray(rows) && rows.length > 0 && rows.every((row) => {
+    const blocks = row[1]?.[0]?.[4];
+    return blocks?.length === 1 && blocks[0].c?.length === 1 &&
+      blocks[0].c[0].t === "Strong";
+  });
+}
+
 // Inspect the exact parsed tree used by both writers, including links inside tables.
 export async function markdown(
   id: string,
@@ -53,13 +63,32 @@ export async function markdown(
   );
   const headings: Heading[] = [];
   let hasCode = false;
+  // Names each table and code block after its heading, and numbers repeats.
+  const names: Record<"Table" | "Code", string[]> = { Table: [], Code: [] };
+  function name(kind: keyof typeof names) {
+    const base = kind + (headings.length ? ": " + headings.at(-1)!.label : "");
+    const repeats =
+      names[kind].filter((used) =>
+        used === base || used.startsWith(base + " (")
+      ).length;
+    names[kind].push(repeats ? `${base} (${repeats + 1})` : base);
+  }
   function visit(node: unknown) {
     if (!node || typeof node !== "object") return;
     ensure(
       !("t" in node) || (node.t !== "RawBlock" && node.t !== "RawInline"),
       "Raw markup is unsupported",
     );
-    if ("t" in node && node.t === "CodeBlock") hasCode = true;
+    if ("t" in node && node.t === "CodeBlock") {
+      hasCode = true;
+      name("Code");
+    }
+    if (
+      "t" in node && node.t === "Table" && "c" in node && Array.isArray(node.c)
+    ) {
+      name("Table");
+      for (const body of node.c[4]) if (namesRows(body[3])) body[1] = 1;
+    }
     if (
       "t" in node && node.t === "Header" && "c" in node &&
       Array.isArray(node.c)
@@ -105,9 +134,22 @@ export async function markdown(
   const html = (await pandoc(json, "json", "html5"))
     .replaceAll(
       /<table(?=[ >])/g,
-      '<div class="scroll" role="group" aria-label="Table" tabindex="0"><table',
+      () =>
+        `<div class="scroll" role="group" aria-label="${
+          escape(names.Table.shift()!)
+        }" tabindex="0"><table`,
+    ).replaceAll("<th></th>", "<td></td>")
+    .replaceAll(
+      /<tbody>[^]*?<\/tbody>/g,
+      (body) => body.replaceAll("<th>", '<th scope="row">'),
     ).replaceAll("</table>", "</table></div>")
-    .replaceAll(/<pre(?=[ >])/g, '<div class="code"><pre tabindex="0"')
+    .replaceAll(
+      /<pre(?=[ >])/g,
+      () =>
+        `<div class="code"><pre tabindex="0" role="group" aria-label="${
+          escape(names.Code.shift()!)
+        }"`,
+    )
     .replaceAll("</pre>", "</pre></div>");
   const content = await pandoc(json, "json", "plain");
   ensure(content && html, "Empty article " + id);

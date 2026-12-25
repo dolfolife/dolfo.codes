@@ -125,8 +125,8 @@ The skip link targets main content. The header has one row: **Dolfo**, which
 leads home, then Writes, Codes, About and the theme icon. Codes and About
 appear only when their pages exist. The current section is underlined and
 marked with `aria-current`. Screen readers hear the full names, such as
-"Dolfo Writes". The footer has Email, GitHub, LinkedIn, Search, RSS and For
-Agents. The row wraps when the text is enlarged.
+"Dolfo Writes". The footer has Email, GitHub, LinkedIn, Search, RSS, For
+Agents, Privacy and a short copyright line. The row wraps when the text is enlarged.
 
 Browser titles end with "· Dolfo". Dolfo Writes, Dolfo Codes and Dolfo About
 use their names alone. Both main feeds are called Dolfo Writes. "dolfo.codes"
@@ -260,8 +260,9 @@ around a matching word. The status line says how many there are, or "No
 matches. Try fewer or different words." Screen readers announce it, and focus
 stays in the box. Enter moves to the first result.
 
-The address keeps the search in `q`, such as `/search/?q=Docker`, so it can be
-shared. Older links with `type`, `topic` or `language` still open Search, but
+The address keeps the search after `#`, such as `/search/#q=Docker`, so it can be
+shared without the words reaching the host. Older `?q=` links still work and
+are rewritten. Older links with `type`, `topic` or `language` still open Search, but
 those filters are gone and have no effect.
 
 ## Review

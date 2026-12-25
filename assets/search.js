@@ -7,10 +7,21 @@ export function words(text) {
   return new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
 }
 
+// Browsers don't send the part of an address after "#", so searches stay
+// private. Links made before that change have the search in "?q=".
+/** @param {URL} url */
+export function queryOf(url) {
+  return new URLSearchParams(
+    url.hash.startsWith("#q=") ? url.hash.slice(1) : url.search,
+  )
+    .get("q") ?? "";
+}
+
 /** @param {URL} url @param {string} q */
 export function withQuery(url, q) {
-  if (q) url.searchParams.set("q", q);
-  else url.searchParams.delete("q");
+  if (url.searchParams.has("q")) url.searchParams.delete("q");
+  if (q) url.hash = "q=" + encodeURIComponent(q);
+  else if (url.hash.startsWith("#q=")) url.hash = "";
   return url;
 }
 
@@ -108,11 +119,14 @@ async function enhance() {
       }
     };
     const restore = () => {
-      input.value = new URLSearchParams(location.search).get("q") ?? "";
+      input.value = queryOf(new URL(location.href));
       update();
     };
     restore();
-    addEventListener("popstate", restore);
+    addEventListener("popstate", () => {
+      // The skip link also changes the address, but it isn't a new search.
+      if (!location.hash || location.hash.startsWith("#q=")) restore();
+    });
     form.addEventListener("input", update);
     form.addEventListener("submit", (event) => {
       event.preventDefault();

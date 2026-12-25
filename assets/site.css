@@ -136,7 +136,8 @@ img{max-width:100%;height:auto}
 .scroll{font-size:1rem;line-height:1.5}
 table{border-collapse:collapse;min-width:100%}
 td,th{min-width:9rem;padding:.7rem var(--lg) .7rem 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-weight:600;border-color:var(--text)}
+th{font-weight:600}
+thead :is(th,td){border-color:var(--text)}
 pre{margin:0;padding:1.1rem 1.25rem;tab-size:4;border-radius:.6rem}
 .code{position:relative}
 .code [role=status]{position:absolute;clip-path:inset(100%)}

@@ -1,7 +1,15 @@
 # Reviewing a publication
 
 The local TypeScript build enforces publication and redistribution decisions.
-Never commit secrets or confidential drafts to a shared repository.
+
+**This repository is public.** Anyone can read everything in it, including drafts,
+their images, these notes and all past versions. `draft` and `private` only keep
+an entry off the website. Deleting a file later doesn't remove it from the
+history or from copies. Never commit secrets, confidential drafts or other
+people's personal details here.
+
+The owner decided on 2026-12-25 to leave the retrospective draft in place and
+treat it as public.
 
 1. Prepare a [versioned record](content-model.md) locally with draft status,
    private visibility and Markdown approval false. Check claims, project
@@ -78,6 +86,15 @@ link disappears. No other link is approved. The approved copy comes from the
 [redesign spec](https://github.com/dolfolife/dolfo.codes/issues/66). Keep
 commercial plans and implementation details out of it. Joining Monara's
 waitlist does not guarantee access.
+
+## Privacy page
+
+`content/privacy.md` tells visitors what happens to their data. Update it, and
+its "Last changed" date, in the same change as anything that affects it: a new
+host, mailbox, form, embed, analytics or stored item. The security policy in
+`src/content/routes.ts` blocks files from other sites, so adding one needs a
+change there too. The full name appears only on Dolfo About and Privacy, and
+the checks enforce this.
 
 ## Local draft review
 

@@ -49,5 +49,5 @@ Merging a pull request into `main` publishes the site after every check passes. 
 
 ## License
 
-Content is © Rodolfo Sanchez. Code is available under the MIT license.
+Content is © Rodolfo Sanchez, all rights reserved. Code is available under the [MIT license](LICENSE).
 

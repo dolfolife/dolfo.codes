@@ -209,6 +209,22 @@
       "bodySha256": "118161b4ec888523f4ef3b9551e1952c14744fbf4145ca96033b05f345292e86"
     },
     {
+      "path": "content/privacy.md",
+      "id": "privacy",
+      "slug": "privacy",
+      "author": "dolfo",
+      "kind": "page",
+      "route": "/privacy/",
+      "title": "Privacy",
+      "date": null,
+      "updatedAt": null,
+      "expiresAt": null,
+      "visibility": "public",
+      "status": "published",
+      "tags": [],
+      "bodySha256": "a6c32cb29798d6284b17c3de1fdd88faa9172023a73bcb0fedc56f642e7bc79b"
+    },
+    {
       "path": "content/projects/ai-hub-house.md",
       "id": "ai-hub-house",
       "slug": "ai-hub-house",
@@ -933,6 +949,13 @@
       "inSnapshot": true,
       "inSavedSitemap": true,
       "to": "/posts/weakness/",
+      "decision": "preserve"
+    },
+    {
+      "from": "/privacy/",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/privacy/",
       "decision": "preserve"
     },
     {

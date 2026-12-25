@@ -58,7 +58,10 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
     const response = get(path);
     ensure(
       response.headers.get("content-type")?.startsWith(type) &&
-        response.headers.get("x-content-type-options") === "nosniff",
+        response.headers.get("x-content-type-options") === "nosniff" &&
+        response.headers.get("content-security-policy")?.startsWith(
+          "default-src 'none'; script-src 'self'; style-src 'self'",
+        ),
       path,
     );
   }
@@ -89,7 +92,7 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
         '<header><nav aria-label="Main"><a class="brand" href="/">Dolfo</a><a href="/posts/" aria-label="Dolfo Writes">Writes</a><a href="/projects/" aria-label="Dolfo Codes">Codes</a><a href="/about/" aria-label="Dolfo About">About</a><button id="theme" type="button" aria-label="Dark mode"><svg></button></nav></header>',
       ) &&
         shell.includes(
-          '<footer><a href="mailto:me@dolfo.codes">Email</a><a href="https://github.com/dolfolife">GitHub</a><a href="https://www.linkedin.com/in/dolfolife">LinkedIn</a><a href="/search/">Search</a><a href="/posts/index.xml">RSS</a><a href="/agents/">For Agents</a></footer>',
+          '<footer><a href="mailto:me@dolfo.codes">Email</a><a href="https://github.com/dolfolife">GitHub</a><a href="https://www.linkedin.com/in/dolfolife">LinkedIn</a><a href="/search/">Search</a><a href="/posts/index.xml">RSS</a><a href="/agents/">For Agents</a><a href="/privacy/">Privacy</a><small>Writing © Dolfo</small></footer>',
         ),
       path + " header and footer",
     );
