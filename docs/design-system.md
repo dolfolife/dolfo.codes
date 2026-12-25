@@ -174,7 +174,9 @@ keyboard focus on scrollable code and tables.
 
 ## Site icon
 
-The icon is the D logo with code brackets, white on black.
+The icon is the D logo with code brackets, white on the light theme's accent,
+`#0a6b4a`. The same colors serve light and dark browser tabs, and
+`tests/icon_test.ts` keeps the green matched to `--accent`.
 `static/favicon.svg` is the drawing, made of shapes only. The other icon files
 are made from it:
 
@@ -280,21 +282,21 @@ that spacing. Review CSS changes with the palette, reflow and payload checks.
 
 ## Static payload budgets
 
-These are the uncompressed byte counts of a build for 2026-12-23. Individual
+These are the uncompressed byte counts of a build for 2026-12-25. Individual
 limits catch a single large page or asset even when the collection stays
 under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 19 pages | 164,333 | 220,000 |
+| HTML across 19 pages | 169,978 | 220,000 |
 | Largest HTML page | 31,957 | 40,000 |
 | Stylesheet | 12,161 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
 | JavaScript across three files | 6,904 | 8,000 |
-| Search index at `/index.json` | 114,304 | 150,000 |
-| Media including icons, without fonts | 161,690 | 770,000 |
+| Search index at `/index.json` | 119,949 | 150,000 |
+| Media including icons, without fonts | 170,698 | 770,000 |
 | Largest media file, `/images/workchoir/library.png` | 117,885 | 200,000 |
-| Entire public tree | 644,664 | 1,200,000 |
+| Entire public tree | 669,491 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache
