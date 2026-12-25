@@ -47,6 +47,9 @@ export function contactLine() {
   }.`;
 }
 
+// The Privacy page says what others may do with the work.
+export const rights = "Writing © Dolfo";
+
 export type Layout = ReturnType<typeof createLayout>;
 export function createLayout(routes: ReadonlySet<string>) {
   const sections = [
@@ -74,7 +77,7 @@ export function createLayout(routes: ReadonlySet<string>) {
     const head = heads.get(route);
     const description = head?.description ?? summary ??
       (entry?.type === "article" || entry?.type === "project" ||
-          route === "/about/"
+          route === "/about/" || route === "/privacy/"
         ? entry?.summary
         : undefined);
     const markdown = entry && mirrorPath(entry);
@@ -118,7 +121,11 @@ ${entry ? metadata(entry) : ""}
       current("/search/")
     }>Search</a><a href="/posts/index.xml">RSS</a><a href="/agents/"${
       current("/agents/")
-    }>For Agents</a></footer>
+    }>For Agents</a>${
+      routes.has("/privacy/")
+        ? `<a href="/privacy/"${current("/privacy/")}>Privacy</a>`
+        : ""
+    }<small>${rights}</small></footer>
 </body></html>\n`;
   };
 }

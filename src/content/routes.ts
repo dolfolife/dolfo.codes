@@ -137,9 +137,27 @@ export function cacheControl(file: string) {
     : checkAlways;
 }
 
+// Pages may load only the site's own files, and no other site may frame them.
+// The JSON-LD in each page is data, so the policy doesn't need to allow it.
+export const contentPolicy = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self'",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "manifest-src 'self'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 export function responseHeaders(file?: string) {
   return {
     "Cache-Control": file ? cacheControl(file) : checkAlways,
+    "Content-Security-Policy": contentPolicy,
+    "Permissions-Policy": "camera=(), geolocation=(), microphone=()",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Content-Type-Options": "nosniff",
   };
 }

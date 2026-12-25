@@ -2,6 +2,7 @@ import { generate } from "../src/build.ts";
 import {
   excerpt,
   loadIndex,
+  queryOf,
   rank,
   withQuery,
   words,
@@ -66,17 +67,23 @@ Deno.test("strongest field wins, ties retain input order and all terms are requi
   ensure(words("Práctica-de-TDD").has("práctica"), "Unicode words");
 });
 
-Deno.test("the address keeps the query and unrelated parts", () => {
-  const url = withQuery(
-    new URL("https://dolfo.codes/search/?from=home#top"),
-    "Docker & practice",
-  );
-  ensure(
-    new URL(url.href).searchParams.get("q") === "Docker & practice",
-    "round trip",
-  );
+Deno.test("the address keeps the search after # where servers can't see it", () => {
+  const page = "https://dolfo.codes/search/";
+  const q = "Docker & 100% práctica + #1";
+  const url = withQuery(new URL(page + "?from=home"), q);
+  ensure(url.search === "?from=home", "nothing is sent");
+  ensure(queryOf(new URL(url.href)) === q, "round trip");
   withQuery(url, "");
-  ensure(url.search === "?from=home" && url.hash === "#top", "clear");
+  ensure(url.href === page + "?from=home", "clear");
+  const old = new URL(page + "?q=Docker+practice");
+  ensure(queryOf(old) === "Docker practice", "older links still work");
+  ensure(
+    withQuery(old, queryOf(old)).href === page + "#q=Docker%20practice",
+    "older links are rewritten",
+  );
+  const skipped = new URL(page + "#site:main");
+  ensure(queryOf(skipped) === "", "other fragments aren't searches");
+  ensure(withQuery(skipped, "").hash === "#site:main", "and are kept");
 });
 
 Deno.test("only a compatible successful index can replace the static listing", async () => {

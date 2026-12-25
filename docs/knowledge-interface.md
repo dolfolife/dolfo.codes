@@ -82,5 +82,5 @@ Keep quotations distinct from interpretation. Preserve the difference between pe
 
 Local preview uses `application/rss+xml` for feeds and `application/xml`
 for the sitemap, both UTF-8. These responses use `Cache-Control: no-cache`
-and `X-Content-Type-Options: nosniff`. Production headers and crawler
+and the [security headers](vercel.md#security-headers). Production headers and crawler
 directives remain unverified. See the [migration checks](migration.md).

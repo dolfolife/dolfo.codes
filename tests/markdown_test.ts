@@ -23,9 +23,10 @@ const x = 1;
   ensure(
     !html.includes("<script>") && html.includes("&lt;script&gt;") &&
       html.includes(
-        '<div class="scroll" role="group" aria-label="Table" tabindex="0"><table',
+        '<div class="scroll" role="group" aria-label="Table: What&#39;s next?" tabindex="0"><table',
       ) &&
-      html.includes('<pre tabindex="0"') && html.includes("</pre></div>") &&
+      html.includes('<pre tabindex="0" role="group" aria-label="Code: What') &&
+      html.includes("</pre></div>") &&
       !html.includes("sourceCode") &&
       html.includes('id="whats-next"') &&
       html.includes("/posts/example/#section") && content.includes("const x"),
@@ -36,6 +37,25 @@ const x = 1;
       "&lt;img src=&quot;x&quot;&gt;",
     ),
     "escape title",
+  );
+});
+Deno.test("tables and code have distinct names, and bold first cells name rows", async () => {
+  const table = "| | One |\n|---|---|\n| **Row** | cell |\n";
+  const { html } = await markdown(
+    "example",
+    `${table}\n## A "b"\n\n${table}\n${table}\n| x | y |\n|---|---|\n| **z** w | v |\n`,
+    [],
+  );
+  const names = [...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]);
+  ensure(
+    names.join("|") ===
+      "Table|Table: A &quot;b&quot;|Table: A &quot;b&quot; (2)|Table: A &quot;b&quot; (3)",
+    names.join("|"),
+  );
+  ensure(
+    html.split('<th scope="row"><strong>Row</strong></th>').length === 4 &&
+      !html.includes("<th></th>") && html.includes("<td><strong>z</strong> w"),
+    html,
   );
 });
 Deno.test("reject unsafe destinations including references", async () => {

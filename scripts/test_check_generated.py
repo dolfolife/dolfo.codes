@@ -59,7 +59,8 @@ class GeneratedSiteTests(unittest.TestCase):
             def link(href, label, attrs=""):
                 mark = f' aria-current="{state}"' if href == section else ""
                 return f'<a href="{href}"{attrs}{mark}>{label}</a>'
-            footer = "".join(link(*item) for item in FOOTER)
+            footer = "".join(link(*item) if item[0] else f"<small>{item[1]}</small>"
+                             for item in FOOTER if item[0] != "/privacy/")
             extra = ""
             if url == route:
                 extra = f'<script type="application/ld+json">{json.dumps(structured(entry))}</script>'

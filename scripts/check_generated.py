@@ -22,7 +22,8 @@ THEME_BUTTON = (
 )
 FOOTER = [(EMAIL, "Email"), ("https://github.com/dolfolife", "GitHub"),
           ("https://www.linkedin.com/in/dolfolife", "LinkedIn"),
-          ("/search/", "Search"), ("/posts/index.xml", "RSS"), ("/agents/", "For Agents")]
+          ("/search/", "Search"), ("/posts/index.xml", "RSS"), ("/agents/", "For Agents"),
+          ("/privacy/", "Privacy"), (None, "Writing © Dolfo")]
 
 ICONS = [dict(rel="icon", href="/favicon.ico", sizes="32x32"),
          dict(rel="icon", href="/favicon.svg", type="image/svg+xml"),
@@ -206,7 +207,7 @@ class Page(HTMLParser):
             self.nav = attrs.get("aria-label")
         if tag == "footer":
             self.in_footer = True
-        if tag == "a" and self.in_footer:
+        if tag in ("a", "small") and self.in_footer:
             self.footer.append([attrs.get("href"), ""])
         if tag == "a" and (self.nav == "Main" or self.in_footer):
             if self.nav == "Main":
@@ -553,7 +554,8 @@ def check_site(root, manifest):
         yield "invalid generated routes or artifacts"
     primary = [("/", None), *((r, name) for r, name in (
         ("/posts/", "Dolfo Writes"), ("/projects/", "Dolfo Codes"), ("/about/", "Dolfo About")) if r in expected)]
-    marked = {r for r, _ in primary} | {"/search/", "/agents/"}
+    marked = {r for r, _ in primary} | {"/search/", "/agents/", "/privacy/"}
+    footer = [(href, text) for href, text in FOOTER if href != "/privacy/" or href in expected]
     for path in (THEME, READING, SEARCH, STYLES, *FONTS):
         file = root / path[1:]
         source = re.sub(r"\.[0-9a-f]{16}\.", ".", path[1:])
@@ -590,7 +592,7 @@ def check_site(root, manifest):
     for route, page in pages.items():
         section = "/" if route == "/" else "/" + route.split("/")[1] + "/"
         state = "page" if route == "/" or section == route else "location"
-        if (page.primary != primary or [tuple(link) for link in page.footer] != FOOTER
+        if (page.primary != primary or [tuple(link) for link in page.footer] != footer
                 or page.theme_buttons != 1
                 or page.current != ([(section, state)] if section in marked else [])
                 or ("link", "#site:main") not in page.references or page.h1_count != 1
@@ -682,7 +684,7 @@ def check_site(root, manifest):
             if (not original or original["route"] not in page.main_links or original["type"] != entry["type"]
                     or original["language"] == entry["language"] or "translationOf" in original):
                 yield f"{route}: invalid translation"
-        if (project or about or entry["type"] == "article") and page.descriptions != (
+        if (project or about or route == "/privacy/" or entry["type"] == "article") and page.descriptions != (
                 [entry["summary"]] if entry.get("summary") else []):
             yield f"{route}: description differs from summary"
         if entry["type"] == "article":
@@ -697,8 +699,8 @@ def check_site(root, manifest):
                 yield f"{route}: invalid relationship"
 
     named = {route for route, page in pages.items() if "Rodolfo" in " ".join(page.text)}
-    if named - {"/about/"}:
-        yield "full name outside Dolfo About"
+    if named - {"/about/", "/privacy/"}:
+        yield "full name outside Dolfo About and Privacy"
 
     if "/index.json" in files:
         index = json.loads((root / "index.json").read_text(encoding="utf-8"))

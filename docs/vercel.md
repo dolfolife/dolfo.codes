@@ -83,6 +83,14 @@ draft previews use `no-store`, so browsers keep nothing from them.
 
 The hosting checks compare these headers exactly.
 
+## Security headers
+
+Every response carries the headers set by `responseHeaders` in
+`src/content/routes.ts`. The content policy lets pages load only the site's own
+scripts, styles, fonts and images, and stops other sites from framing them.
+Inline scripts and `style` attributes are blocked. Vercel adds
+`Strict-Transport-Security` itself.
+
 ## Check a deployment by hand
 
 Download the `site-<sha>-<run>-<attempt>` artifact of a Publish site run and
