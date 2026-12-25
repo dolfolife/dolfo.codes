@@ -19,6 +19,17 @@ Deno.test("the site icon is a small vector drawing", () => {
   );
 });
 
+Deno.test("the site icon is white on the light theme's accent", () => {
+  const accent = Deno.readTextFileSync("assets/site.css").match(
+    /:root\[data-theme="light"\][^}]*--accent:(#[0-9a-f]{6})/,
+  )?.[1];
+  const fills = [...read("/favicon.svg").matchAll(/fill="([^"]+)"/g)];
+  ensure(
+    accent && fills.map((m) => m[1]).join() === accent + ",#fff",
+    "Expected white on " + accent,
+  );
+});
+
 Deno.test("every page links the icon and a manifest named Dolfo", () => {
   for (const path of files.keys()) {
     if (!path.endsWith(".html")) continue;
