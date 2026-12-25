@@ -156,7 +156,12 @@ form{max-width:42rem;font-weight:600}
 form~[role=status]{margin:1.25rem 0 2.5rem;color:var(--muted)}
 
 main:has(.intro){max-width:none}
-.intro h1{font-size:clamp(2.75rem,7.4vw,6.75rem);line-height:1;letter-spacing:-.04em;max-width:11em;margin:clamp(3.5rem,9vw,8rem) 0 clamp(1.75rem,3vw,2.5rem)}
+.meet{display:grid;gap:1.25rem}
+.meet h1{margin-top:0}
+.portrait{position:relative;isolation:isolate;justify-self:center}
+.portrait::before{content:"";position:absolute;z-index:-1;inset:-6% -11% 0;background:radial-gradient(closest-side,color-mix(in oklab,var(--accent) 34%,transparent),color-mix(in oklab,var(--accent) 20%,transparent) 45%,color-mix(in oklab,var(--accent) 5%,transparent) 78%,transparent)}
+.portrait img{display:block;width:auto;height:clamp(14.5rem,42vw,24rem)}
+.intro h1{font-size:clamp(2.75rem,7.4vw,6.75rem);line-height:1;letter-spacing:-.04em;max-width:11em;margin-bottom:clamp(1.75rem,3vw,2.5rem)}
 .intro .lead{max-width:36ch}
 .intro .topics{gap:var(--sm) 1.75rem;margin-top:2rem}
 .intro .topics a:not(.primary){padding-inline:0;background:none}
@@ -174,7 +179,12 @@ a.primary:hover{background:var(--text)}
 @media (min-width:48rem){.code:has(button) pre{padding:1.1rem 6rem 1.1rem 1.25rem}
 .entries li:not([hidden]){grid-template-columns:8rem minmax(0,1fr);column-gap:var(--lg)}
 }
-@media (min-width:62rem){.pair{display:grid;grid-template-columns:max-content 1fr;column-gap:1.25rem;margin-top:9rem}
+@media (min-width:62rem){.meet{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:2rem}
+.meet .portrait{order:1}
+.portrait img{width:100%;height:auto}
+.about .portrait{width:75%}
+.intro h1{font-size:clamp(3rem,5.6vw,5rem)}
+.pair{display:grid;grid-template-columns:max-content 1fr;column-gap:1.25rem;margin-top:9rem}
 .pair .name{position:sticky;top:3rem;align-self:start;font-weight:600}
 .pair>.name{display:block}
 .pair section{display:grid;grid-template-columns:minmax(17rem,24vw) 1fr;margin:0}

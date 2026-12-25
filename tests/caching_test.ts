@@ -75,7 +75,7 @@ Deno.test("browsers keep files and check pages on every visit", () => {
   for (const path of files.keys()) {
     const expected = /^\/assets\/[a-z]+\.[0-9a-f]{16}\.(css|js)$/.test(path)
       ? year
-      : /\.(woff2|svg|png|jpg|ico)$/.test(path)
+      : /\.(woff2|svg|png|jpg|webp|ico)$/.test(path)
       ? day
       : "no-cache";
     ensure(cacheControl(path) === expected, path);

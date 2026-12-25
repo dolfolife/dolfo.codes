@@ -10,6 +10,22 @@ description live in `src/render/layout.ts`, and the description reuses the
 introduction. Tests in `tests/build_test.ts` hold the copy word for word.
 Old links to `/#approach` still open Home.
 
+The portrait sits beside the introduction from 62rem. On smaller screens it
+comes first, small enough that the whole headline shows with it on a phone.
+
+### Portrait
+
+`portrait` in `src/render/layout.ts` is the one picture of Dolfo. It opens Home
+and Dolfo About, three quarters of the size on Dolfo About, and appears on no
+other page. `static/images/dolfo.webp` is a real photo with the background
+removed. Its left and bottom edges fade to transparent in the file, so it
+blends into both themes. The glow behind it is a CSS gradient in the accent
+color. It stays inside the side margins so the page never scrolls sideways.
+
+Keep the original photo out of the repository. A replacement needs a
+transparent background, no other people, no location or camera data, and no
+more than 200,000 bytes. A test rejects image metadata.
+
 Featured articles come from `data/featured.json`, in order. Projects come from
 the same ordered list as Dolfo Codes, with the same status and link. With no
 public project, the Codes section and its links are left out. Lab entries do
@@ -55,7 +71,7 @@ three projects are public.
 ### Dolfo About
 
 `content/about.md` holds the text. Whatever comes before its first heading
-opens the page in large type. Each heading then sits beside its text, as on
+opens the page in large type, with the portrait beside it. Each heading then sits beside its text, as on
 project pages. `src/render/about.ts` adds the contact panel and the two closing
 links, so an email link never has to be allowed in Markdown. The homepage uses
 the same contact sentence.
@@ -101,7 +117,7 @@ source for their values.
   load.
 - Body text is 18px with line height 1.6, or 1.7 in Literata. Headings are
   semibold with tight spacing. The homepage headline scales from 44px to
-  108px and the contact heading from 40px to 80px.
+  80px and the contact heading from 40px to 80px.
 
 ### Header and appearance
 
@@ -288,15 +304,15 @@ under budget. Fonts have their own limit and do not count as media.
 
 | Public output | Measured bytes | Maximum bytes |
 | --- | ---: | ---: |
-| HTML across 19 pages | 169,978 | 220,000 |
+| HTML across 19 pages | 170,275 | 220,000 |
 | Largest HTML page | 31,957 | 40,000 |
-| Stylesheet | 12,161 | 14,000 |
+| Stylesheet | 12,847 | 14,000 |
 | Fonts, all four files | 145,652 | 160,000 |
 | JavaScript across three files | 6,904 | 8,000 |
 | Search index at `/index.json` | 119,949 | 150,000 |
-| Media including icons, without fonts | 170,698 | 770,000 |
-| Largest media file, `/images/workchoir/library.png` | 117,885 | 200,000 |
-| Entire public tree | 669,491 | 1,200,000 |
+| Media including icons, without fonts | 296,984 | 770,000 |
+| Largest media file, `/images/dolfo.webp` | 126,286 | 200,000 |
+| Entire public tree | 796,760 | 1,200,000 |
 
 The tree total counts each file once and includes feeds, catalogs and
 other formats. These sizes describe disk output. Browser transfer, cache

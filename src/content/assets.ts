@@ -5,9 +5,11 @@ import type { Entry } from "./types.ts";
 
 function verifyAsset(path: string) {
   ensure(
-    /^\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.(?:png|svg|ico|jpg|webmanifest)$/.test(
-      path,
-    ) && !path.startsWith("/images/year-building-ai/") &&
+    /^\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.(?:png|svg|ico|jpg|webp|webmanifest)$/
+      .test(
+        path,
+      ) &&
+      !path.startsWith("/images/year-building-ai/") &&
       !path.startsWith("/drafts/"),
     "Unsafe asset " + path,
   );

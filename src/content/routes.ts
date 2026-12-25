@@ -132,7 +132,7 @@ export function hashedName(file: string, bytes: Uint8Array) {
 
 export function cacheControl(file: string) {
   if (hashedAsset.test(file)) return "public, max-age=31536000, immutable";
-  return /\.(woff2|svg|png|jpg|ico)$/.test(file)
+  return /\.(woff2|svg|png|jpg|webp|ico)$/.test(file)
     ? "public, max-age=86400"
     : checkAlways;
 }
@@ -156,6 +156,7 @@ const types: Record<string, string> = {
   svg: "image/svg+xml",
   png: "image/png",
   jpg: "image/jpeg",
+  webp: "image/webp",
   ico: "image/x-icon",
   woff2: "font/woff2",
 };
