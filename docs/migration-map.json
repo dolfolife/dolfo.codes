@@ -305,6 +305,11 @@
       "draftAssociated": false
     },
     {
+      "path": "static/images/dolfo.webp",
+      "route": "/images/dolfo.webp",
+      "draftAssociated": false
+    },
+    {
       "path": "static/images/workchoir/article.svg",
       "route": "/images/workchoir/article.svg",
       "draftAssociated": false
@@ -732,6 +737,13 @@
       "inSnapshot": false,
       "inSavedSitemap": false,
       "to": "/images/docker-sandboxes/publication.svg",
+      "decision": "preserve"
+    },
+    {
+      "from": "/images/dolfo.webp",
+      "inSnapshot": false,
+      "inSavedSitemap": false,
+      "to": "/images/dolfo.webp",
       "decision": "preserve"
     },
     {

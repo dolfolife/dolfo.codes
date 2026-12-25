@@ -1,5 +1,5 @@
 import type { Entry } from "../content/types.ts";
-import { contactLine, type Layout } from "./layout.ts";
+import { contactLine, type Layout, portrait } from "./layout.ts";
 import type { markdown } from "./markdown.ts";
 import { rows } from "./reading.ts";
 
@@ -17,8 +17,8 @@ export function about(
   return layout(
     e.route,
     e.title,
-    `<article class="about"><h1 class="name">Dolfo <b>About</b></h1>
-<div class="opening">${html.slice(0, end)}</div>
+    `<article class="about"><div class="meet">${portrait}<div><h1 class="name">Dolfo <b>About</b></h1>
+<div class="opening">${html.slice(0, end)}</div></div></div>
 ${rows(html.slice(end))}
 <section class="contact"><h2 id="contact">Get in touch</h2>
 <p>${contactLine()} If we’re going to work together, <a href="${manual}">my user manual</a> explains how I work best.</p></section>

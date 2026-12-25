@@ -5,7 +5,7 @@ import { article } from "./article.ts";
 import { escape } from "./html.ts";
 import { type Project, project, projectList } from "./projects.ts";
 import { limitations } from "./lab.ts";
-import { contactLine, introduction, type Layout } from "./layout.ts";
+import { contactLine, introduction, type Layout, portrait } from "./layout.ts";
 import { contents, cover, references, related } from "./reading.ts";
 import { articles, date, list, titles } from "./topics.ts";
 import type { markdown } from "./markdown.ts";
@@ -25,11 +25,11 @@ export function home(
   return layout(
     "/",
     "Home",
-    `<div class="intro"><h1>I lead software teams, and I still build.</h1>
+    `<div class="intro meet">${portrait}<div><h1>I lead software teams, and I still build.</h1>
 <p class="lead">${escape(introduction)}</p>
 <div class="topics"><a class="primary" href="/posts/">Read Dolfo Writes</a>
 ${projects.length ? '<a href="/projects/">Explore Dolfo Codes</a>' : ""}
-<a href="#contact">Get in touch</a></div></div>
+<a href="#contact">Get in touch</a></div></div></div>
 <div class="pair"><div class="name" aria-hidden="true">Dolfo</div><div>
 ${half("Writes", picks.length ? titles(picks) : "", "/posts/")}
 ${

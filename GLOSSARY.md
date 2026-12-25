@@ -24,6 +24,10 @@ _Avoid_: Projects, Portfolio
 The person, and the name of the whole site. The domain dolfo.codes is only its address.
 _Avoid_: Rodolfo / Dolfo, dolfo.codes as a site name
 
+**Portrait**:
+The picture of Dolfo, alone, that introduces the person behind the site.
+_Avoid_: Avatar, headshot, hero image
+
 **Featured article**:
 An article chosen to represent Dolfo Writes to a first-time visitor.
 _Avoid_: Start here, top post

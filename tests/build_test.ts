@@ -163,6 +163,23 @@ Deno.test("public snapshot, search contract and isolated preview", async () => {
       '<a href="/about/">Dolfo About</a>',
     ]
   ) ensure(homepage.includes(markup), "Homepage " + markup);
+  const portrait =
+    '<img src="/images/dolfo.webp" width="1000" height="1060" alt="Dolfo smiling, in a dark jacket">';
+  const withPortrait = [...files].filter(([path, bytes]) =>
+    path.endsWith(".html") && new TextDecoder().decode(bytes).includes(portrait)
+  ).map(([path]) => path).sort();
+  ensure(
+    withPortrait.join() === "/about/index.html,/index.html",
+    "Portrait on " + withPortrait,
+  );
+  const picture = get("/images/dolfo.webp");
+  ensure(
+    picture.headers.get("content-type") === "image/webp" &&
+      !/Exif|EXIF|XMP |ICCP/.test(
+        new TextDecoder("latin1").decode(await picture.arrayBuffer()),
+      ),
+    "Portrait type or metadata",
+  );
   const docker = expected.find((e) => e.id === "docker-sandboxes")!;
   ensure(
     words.includes(

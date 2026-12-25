@@ -40,6 +40,11 @@ export function profileLinks(author: Entry["author"]) {
   });
 }
 
+// The same picture opens the homepage and Dolfo About. Its edges fade to
+// transparent in the file, so it blends into either theme.
+export const portrait =
+  '<div class="portrait"><img src="/images/dolfo.webp" width="1000" height="1060" alt="Dolfo smiling, in a dark jacket"></div>';
+
 // The same sentence on the homepage and Dolfo About.
 export function contactLine() {
   return `Email me at <a href="mailto:me@dolfo.codes">me@dolfo.codes</a>, or find me on ${
